@@ -1,11 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import ComingSoon from '../../../components/ComingSoon.astro';
+import Neurocompass from '../../../components/Neurocompass.astro';
+import { nc } from '../../../i18n/neurocompass';
 ---
-<Base title="Neurocompass" description="“Neurocompass”, Shena Dji’s own deck of metaphorical cards.">
-  <ComingSoon lang="en" eyebrow="Metaphor cards" title="Neurocompass"
-    text="Shena’s own deck of metaphorical cards for self-practice and work with a specialist. This page is in progress; you can already order the deck via the Telegram bot."
-    action="Order via Telegram bot">
-    <p>Deck price: 1369 UAH.</p>
-  </ComingSoon>
+<Base title={nc.en.meta.title} description={nc.en.meta.description}>
+  <Neurocompass lang="en" />
 </Base>
