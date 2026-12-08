@@ -8,5 +8,8 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,
+  // а він вимагає цей блок.
+  "previews": {}
 }
