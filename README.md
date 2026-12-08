@@ -14,7 +14,7 @@ npm run dev      # http://localhost:4321
 npm run build    # збірка в dist/
 ```
 
-Node 24 (`.nvmrc`). Astro 7 не запускається на Node 22 старшому за 22.23.4, а Cloudflare для «22» бере старішу версію.
+Node 22.23.4 або новіший (`.nvmrc`). Wrangler не стоїть у залежностях: Cloudflare запускає його через `npx` (так `npm ci` не падає на розсинхроні lock-файла).
 
 ## Cloudflare
 
