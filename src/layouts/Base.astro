@@ -1,0 +1,58 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { NOINDEX } from '../site';
+import { getLang, switchLang, type Lang } from '../i18n/utils';
+import { t } from '../i18n/ui';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Адреса цієї сторінки іншою мовою, якщо slug відрізняється. */
+  alternate?: string;
+}
+
+const lang: Lang = getLang(Astro.url);
+const other: Lang = lang === 'uk' ? 'en' : 'uk';
+const tr = t(lang);
+const { title, description = tr('site.description') } = Astro.props;
+const alternate = Astro.props.alternate ?? switchLang(Astro.url, other);
+const fullTitle = title ? `${title} · Shena Dji` : tr('site.title');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {NOINDEX && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#102A5C" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_US'} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === 'uk' ? 'До змісту' : 'Skip to content'}</a>
+    <slot name="announce" />
+    <Header lang={lang} alternate={alternate} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

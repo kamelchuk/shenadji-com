@@ -1,0 +1,19 @@
+---
+import { BOT_URL } from '../site';
+import { localize, type Lang } from '../i18n/utils';
+import { t } from '../i18n/ui';
+
+interface Props { lang: Lang; eyebrow: string; title: string; text: string; action?: string }
+const { lang, eyebrow, title, text, action } = Astro.props;
+const tr = t(lang);
+---
+<section class="page-hero"><div class="wrap">
+  <span class="eyebrow">{eyebrow}</span>
+  <h1>{title}</h1>
+  <p>{text}</p>
+  <div class="actions">
+    <a class="btn btn-cta" href={BOT_URL} target="_blank" rel="noopener">{action ?? tr('cta.bot')}</a>
+    <a class="btn btn-ghost" href={localize('/', lang)}>{tr('404.home')}</a>
+  </div>
+</div></section>
+<section><div class="wrap prose"><slot /></div></section>
