@@ -1,0 +1,202 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import heroPhoto from '../assets/photos/hero-sea-namaste.jpg';
+import aboutPhoto from '../assets/photos/about-portrait.png';
+import freePhoto from '../assets/photos/free-practice.jpg';
+import { BOT_URL, FEATURES } from '../site';
+import { home } from '../i18n/home';
+import { pathFor, type Lang } from '../i18n/utils';
+import { t } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = home[lang];
+const tr = t(lang);
+const ext = { target: '_blank', rel: 'noopener' };
+---
+{FEATURES.announce && (
+  <div class="announce"><div class="wrap"><b>{h.announce.label}</b><span>{h.announce.text}</span></div></div>
+)}
+
+<section class="hero on-cobalt" id="top">
+  <svg class="cracks" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 440 L180 400 L240 430 L420 320 L470 350 L640 230" fill="none" stroke="#C99396" stroke-width="1.3" />
+    <path d="M420 320 L400 240 L450 170" fill="none" stroke="#C99396" stroke-width="1" />
+  </svg>
+  <div class="wrap">
+    <div>
+      <div class="trust"><span class="stars" aria-hidden="true">★★★★★</span><span>{h.hero.trust}</span></div>
+      <h1>{h.hero.titleA} <em>{h.hero.titleB}</em></h1>
+      <p class="lead">{h.hero.lead}</p>
+      <div class="actions">
+        <a class="btn btn-cta" href={BOT_URL} {...ext}>{tr('cta.book')}</a>
+        <a class="btn btn-ghost" href="#free">{h.hero.secondary}</a>
+      </div>
+    </div>
+    <div class="portrait">
+      <Image src={heroPhoto} alt={h.hero.photoAlt} widths={[420, 720]} sizes="(max-width: 860px) 420px, 480px" loading="eager" fetchpriority="high" />
+      <div class="tag"><div><b>{h.hero.tagName}</b>{h.hero.tagRole}</div><span class="badge">{h.hero.tagBadge}</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="stats on-cobalt"><div class="wrap">
+  {h.stats.map((s) => <div class="stat"><b>{s.n}</b><span>{s.label}</span></div>)}
+</div></div>
+
+<section style="padding-bottom:2.5rem"><div class="wrap">
+  <div class="head" style="margin-bottom:1.4rem"><div><span class="eyebrow">{h.requests.eyebrow}</span><h2 style="margin-top:.5rem">{h.requests.title}</h2></div></div>
+  <div class="chips">
+    {h.requests.items.map((r) => <a class="chip" href="#programs">{r}</a>)}
+  </div>
+</div></section>
+
+<section id="programs" style="padding-top:2.5rem"><div class="wrap">
+  <div class="head">
+    <div><span class="eyebrow">{h.programs.eyebrow}</span><h2 style="margin-top:.5rem">{h.programs.title}</h2><p>{h.programs.text}</p></div>
+    <a class="btn btn-line" href={BOT_URL} {...ext}>{h.programs.pick}</a>
+  </div>
+  <div class="programs">
+    {h.programs.items.map((p) => (
+      <article class="prog" id={`program-${p.id}`}>
+        <div class="cover">{'badge' in p && p.badge && <span class="badge">{p.badge}</span>}<Icon name={p.icon} /></div>
+        <div class="body">
+          <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+          <div class="foot"><span>{p.price}</span><a href={BOT_URL} {...ext}>{p.action} →</a></div>
+        </div>
+      </article>
+    ))}
+  </div>
+</div></section>
+
+<section id="learning" style="padding-top:0"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">{h.learning.eyebrow}</span><h2 style="margin-top:.5rem">{h.learning.title}</h2><p>{h.learning.text}</p></div></div>
+  <div class="learn">
+    <article class="card dark">
+      <span class="badge">{h.learning.neuro.badge}</span>
+      <h3>{h.learning.neuro.title}</h3>
+      <p>{h.learning.neuro.text}</p>
+      <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{h.learning.neuro.action}</a>
+    </article>
+    <article class="card light">
+      <span class="badge soft">{h.learning.runes.badge}</span>
+      <h3>{h.learning.runes.title}</h3>
+      <p>{h.learning.runes.text}</p>
+      <a class="btn btn-line" href={pathFor('runes', lang)}>{h.learning.runes.action}</a>
+    </article>
+  </div>
+</div></section>
+
+{FEATURES.membership && (
+  <section class="member" id="member"><div class="wrap member-grid">
+    <div>
+      <span class="eyebrow">{h.member.eyebrow}</span>
+      <h2 style="margin-top:.5rem">{h.member.title}</h2>
+      <p style="margin-top:.8rem;color:var(--ink-soft);max-width:48ch">{h.member.text}</p>
+      <ul class="incl">{h.member.items.map((i) => <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4 10-10" /></svg><span>{i}</span></li>)}</ul>
+    </div>
+    <div class="plan">
+      <div class="price"><b>{h.member.price}</b></div>
+      <a class="btn btn-cta" href={BOT_URL} {...ext}>{h.member.action}</a>
+    </div>
+  </div></section>
+)}
+
+<section id="free" style="padding-top:0"><div class="wrap">
+  <div class="free on-cobalt">
+    <div>
+      <span class="eyebrow">{h.free.eyebrow}</span>
+      <h2 style="margin-top:.5rem">{h.free.title}</h2>
+      <p>{h.free.text}</p>
+      <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{h.free.action}</a>
+    </div>
+    <div class="photo"><Image src={freePhoto} alt={h.free.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 560px" /></div>
+  </div>
+</div></section>
+
+<section id="about"><div class="wrap about-grid">
+  <div class="photo"><Image src={aboutPhoto} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" /></div>
+  <div>
+    <span class="eyebrow">{h.about.eyebrow}</span>
+    <h2 style="margin-top:.5rem">{h.about.title}</h2>
+    <p class="sub">{h.about.subtitle}</p>
+    {h.about.paragraphs.map((p) => <p>{p}</p>)}
+    <p>{h.about.also}</p>
+  </div>
+</div></section>
+
+<section id="why" style="padding-top:1rem"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">{h.why.eyebrow}</span><h2 style="margin-top:.5rem">{h.why.title}</h2></div></div>
+  <div class="why">
+    {h.why.items.map((w) => (
+      <article><h3>{w.title}</h3><p>{w.text}</p><ul>{w.points.map((x) => <li>{x}</li>)}</ul></article>
+    ))}
+  </div>
+</div></section>
+
+<section class="reviews" id="reviews"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">{h.reviews.eyebrow}</span><h2 style="margin-top:.5rem">{h.reviews.title}</h2></div></div>
+  <div class="quotes">
+    {h.reviews.items.map((r) => (
+      <figure class="quote">
+        <p>«{r.text}»</p>
+        <figcaption class="by"><span class="ava" aria-hidden="true">{r.name[0]}</span><span><b>{r.name}</b>{r.role} · <span class="date">{r.date}</span></span></figcaption>
+      </figure>
+    ))}
+  </div>
+</div></section>
+
+{FEATURES.events && (
+  <section id="events"><div class="wrap">
+    <div class="head"><div><span class="eyebrow">{h.events.eyebrow}</span><h2 style="margin-top:.5rem">{h.events.title}</h2></div></div>
+    <div class="events">
+      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={BOT_URL} {...ext}>{h.events.action} →</a></div>)}
+    </div>
+  </div></section>
+)}
+
+<section class="shop-bg" id="shop"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">{h.shop.eyebrow}</span><h2 style="margin-top:.5rem">{h.shop.title}</h2><p>{h.shop.text}</p></div></div>
+  <div class="products">
+    {h.shop.items.map((p) => (
+      <article class="prod">
+        <div class="img">
+          {'badge' in p && p.badge && <span class="badge">{p.badge}</span>}
+          <svg viewBox="0 0 100 130" aria-hidden="true"><rect x="16" y="10" width="68" height="110" rx="4" fill="#102A5C" /><path d="M30 60 L45 70 L40 85 L55 100" stroke="#C99396" stroke-width="2" fill="none" /></svg>
+        </div>
+        <div class="body">
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+          <div class="row">
+            <span>{p.price}</span>
+            {'href' in p && p.href
+              ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
+              : <a class="btn btn-cta" href={BOT_URL} {...ext}>{p.action}</a>}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</div></section>
+
+<section id="ethics"><div class="wrap">
+  <div class="head"><div><span class="eyebrow">{h.rules.eyebrow}</span><h2 style="margin-top:.5rem">{h.rules.title}</h2><p>{h.rules.text}</p></div></div>
+  <div class="rules">
+    {h.rules.items.map((r, i) => <div class="rule"><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{r.title}</h3><p>{r.text}</p></div>)}
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap faq">
+  <div>
+    <span class="eyebrow">{h.faq.eyebrow}</span>
+    <h2 style="margin-top:.5rem">{h.faq.title}</h2>
+    <p style="margin-top:.8rem;color:var(--ink-soft)">{h.faq.text}</p>
+    <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{tr('cta.bot')}</a>
+  </div>
+  <div>
+    {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </div>
+</div></section>

@@ -1,3 +1,64 @@
 # shenadji.com
 
-Сайт Шени Джи (Shena Dji). Код каркаса приходить PR-ом з гілки claude/project-thread-xyxtf0.
+Сайт Шени Джи (Shena Dji, Майстер Шена) на Astro + Cloudflare Workers. Замінює старий сайт на Weblium.
+
+- Прев'ю: https://shenadji-com.kamelchuk-yuriy.workers.dev (noindex)
+- Мови: українська (`/`) і англійська (`/en/`)
+- Запис і замовлення: Telegram-бот [@shenateabadzibot](https://t.me/shenateabadzibot)
+
+## Запуск
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # збірка в dist/
+```
+
+Node 22.23.4 або новіший (`.nvmrc`).
+
+## Cloudflare
+
+Worker `shenadji-com` (`wrangler.jsonc`) віддає статичний `dist/`.
+
+- Команда збірки: `npm run build`
+- Команда деплою: `npx wrangler deploy`
+
+Домен shenadji.com ще НЕ підключено. Перед підключенням:
+1. `NOINDEX = false` у `src/site.ts`;
+2. прибрати `public/_headers` і `Disallow: /` у `public/robots.txt`.
+
+## Структура
+
+```
+src/
+  site.ts              налаштування: noindex, бот, соцмережі, увімкнені блоки
+  i18n/ui.ts           спільні підписи UA/EN (меню, кнопки, футер)
+  i18n/home.ts         тексти головної UA/EN
+  i18n/utils.ts        мовні шляхи (localize, pathFor)
+  layouts/Base.astro   <head>, хедер, футер, hreflang
+  components/          Home, Header, Footer, ComingSoon, Icon
+  pages/               index, neurocompass, programs/24-runy, 404
+  pages/en/            англійські відповідники
+  assets/photos/       фото з архіву старого сайту (Astro стискає у webp)
+```
+
+### Що де
+
+| Сторінка | UA | EN | Стан |
+|---|---|---|---|
+| Головна | `/` | `/en/` | за макетом редизайну |
+| Нейрокомпас | `/neurocompass` | `/en/neurocompass` | заглушка, повний лендінг окремим PR |
+| 24 руни | `/programs/24-runy` | `/en/programs/24-runes` | заглушка «скоро» |
+| LMS | `/learn` | `/en/learn` | шлях зарезервовано, не будуємо |
+
+Блоки без даних вимикаються в `FEATURES` (`src/site.ts`): смуга-оголошення про ретрит, членство «Коло Шени», календар подій.
+
+Плейсхолдери `[ ціна ]`, `[ N ]`, `[ дата ]` в `src/i18n/home.ts` замінити, коли будуть дані.
+
+## LMS (план, не зараз)
+
+Власна LMS житиме на `/learn`. Тоді додамо адаптер `@astrojs/cloudflare`, D1 для курсів і прогресу, вхід за email. Статичні сторінки при цьому лишаються статичними.
+
+## Архів старого сайту
+
+Повна копія shenadji.com з Weblium (08.12.2026): тексти, фото, HTML. Лежить у файлах проєкту: `shena-sajt/archive-shenadji-2026-12-08/`.

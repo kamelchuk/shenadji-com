@@ -1,0 +1,12 @@
+{
+  // Worker "shenadji-com": віддає зібраний статичний сайт з dist/.
+  // Прев'ю: https://shenadji-com.kamelchuk-yuriy.workers.dev
+  // Домен shenadji.com НЕ підключено: робимо лише після підтвердження Юрія.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shenadji-com",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

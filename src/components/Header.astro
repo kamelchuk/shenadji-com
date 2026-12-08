@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-shena-dji-white.png';
+import { BOT_URL } from '../site';
+import { localize, pathFor, type Lang } from '../i18n/utils';
+import { t } from '../i18n/ui';
+
+interface Props { lang: Lang; alternate: string }
+const { lang, alternate } = Astro.props;
+const tr = t(lang);
+const home = localize('/', lang);
+---
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href={home} aria-label="Shena Dji">
+      <Image src={logo} alt="Shena Dji" height={44} loading="eager" />
+    </a>
+    <nav class="main" aria-label={tr('nav.label')}>
+      <a href={`${home}#programs`}>{tr('nav.programs')}</a>
+      <a href={pathFor('neurocompass', lang)}>{tr('nav.neurocompass')}</a>
+      <a href={`${home}#about`}>{tr('nav.about')}</a>
+      <a href={`${home}#shop`}>{tr('nav.shop')}</a>
+      <a href={`${home}#faq`}>{tr('nav.faq')}</a>
+    </nav>
+    <a class="lang" href={alternate} hreflang={lang === 'uk' ? 'en' : 'uk'} title={tr('lang.switch')}>{tr('lang.switchShort')}</a>
+    <a class="btn btn-cta" href={BOT_URL} target="_blank" rel="noopener">{tr('cta.bookShort')}</a>
+  </div>
+</header>

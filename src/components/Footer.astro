@@ -1,0 +1,56 @@
+---
+import { SOCIAL, BOT_HANDLE } from '../site';
+import { localize, pathFor, type Lang } from '../i18n/utils';
+import { t } from '../i18n/ui';
+import { home as homeText } from '../i18n/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tr = t(lang);
+const h = homeText[lang];
+const home = localize('/', lang);
+---
+<footer>
+  <div class="wrap">
+    <div class="brand">
+      <a class="logo" href={home}>Shena Dji</a>
+      <p style="margin-top:.8rem;max-width:34ch">{tr('footer.about')}</p>
+    </div>
+    <div>
+      <h4>{tr('footer.programs')}</h4>
+      <ul>
+        {h.programs.items.slice(0, 5).map((p) => <li><a href={`${home}#programs`}>{p.title}</a></li>)}
+        <li><a href={pathFor('runes', lang)}>{h.learning.runes.title}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>{tr('footer.shena')}</h4>
+      <ul>
+        <li><a href={`${home}#about`}>{tr('nav.about')}</a></li>
+        <li><a href={`${home}#ethics`}>{tr('footer.ethics')}</a></li>
+        <li><a href={`${home}#faq`}>{tr('nav.faq')}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>{tr('footer.shop')}</h4>
+      <ul>
+        <li><a href={pathFor('neurocompass', lang)}>{tr('nav.neurocompass')}</a></li>
+        <li><a href={`${home}#shop`}>{lang === 'uk' ? 'Книга «Кінцугі»' : '“Kintsugi” book'}</a></li>
+        <li><a href={`${home}#shop`}>Shena Tea</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>{tr('footer.social')}</h4>
+      <ul class="social-list">
+        <li><a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram · @master.shena</a></li>
+        <li><a href={SOCIAL.tiktok} target="_blank" rel="noopener">TikTok · @master.shena</a></li>
+        <li><a href={SOCIAL.youtube} target="_blank" rel="noopener">YouTube</a></li>
+        <li><a href={SOCIAL.telegramBot} target="_blank" rel="noopener">Telegram · {BOT_HANDLE}</a></li>
+      </ul>
+    </div>
+    <div class="legal">
+      <span>{tr('footer.legal')}</span>
+      <span>{lang === 'uk' ? 'Етичний кодекс · Політика конфіденційності · Оферта' : 'Code of ethics · Privacy policy · Terms'} ({tr('soon').toLowerCase()})</span>
+    </div>
+  </div>
+</footer>

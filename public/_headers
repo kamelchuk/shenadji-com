@@ -1,0 +1,4 @@
+# Поки сайт на прев'ю, просимо пошуковики не індексувати.
+# Прибрати разом з NOINDEX у src/site.ts, коли підключимо shenadji.com.
+/*
+  X-Robots-Tag: noindex, nofollow
