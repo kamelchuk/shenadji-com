@@ -14,7 +14,7 @@ npm run dev      # http://localhost:4321
 npm run build    # збірка в dist/
 ```
 
-Node 22.23.4 або новіший (`.nvmrc`).
+Node 22.23.4 або новіший (`.nvmrc`). Wrangler не стоїть у залежностях: Cloudflare запускає його через `npx` (так `npm ci` не падає на розсинхроні lock-файла).
 
 ## Cloudflare
 
