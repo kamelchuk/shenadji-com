@@ -1,0 +1,235 @@
+---
+import '../styles/neurocompass.css';
+import { BOT_URL } from '../site';
+import { nc, PRICE_UAH } from '../i18n/neurocompass';
+import { localize, type Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = nc[lang];
+const img = (f: string) => `/neurocompass/${f}`;
+const fmt = (n: number) => `${n.toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US')} ${c.order.currency}`;
+const price = fmt(PRICE_UAH);
+const aboutHref = `${localize('/', lang)}#about`;
+---
+<div class="nc" data-lang={lang}>
+  <div class="nc-sub" aria-label={lang === 'uk' ? 'Розділи сторінки' : 'Page sections'}>
+    <div class="wrap">{c.sub.map(([href, label]) => <a href={href}>{label}</a>)}</div>
+  </div>
+
+  <header class="nc-hero" id="top">
+    <div class="wrap hgrid">
+      <div class="ttl">
+        <h1>{c.hero.title}</h1>
+        <p class="lead">{c.hero.lead}</p>
+      </div>
+      <div class="hphoto"><img src={img('hero-shena-cutout.webp')} alt={c.hero.photoAlt} width="931" height="1396" fetchpriority="high" /></div>
+      <div class="offer">
+        <p>{c.hero.offerA} <b>{c.hero.offerB}</b></p>
+        <div class="row"><a class="btn" href="#order">{c.hero.cta}</a><span class="nc-price">{price}</span></div>
+        <small>{c.hero.terms}</small>
+      </div>
+    </div>
+    <img class="wordmark" src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} width="2263" height="263" />
+  </header>
+
+  <section class="band" id="how">
+    <div class="wrap how">
+      <div class="card" aria-label={c.how.card.label}>
+        <span class="tag">{c.how.card.tag}</span><span class="n">{c.how.card.n}</span>
+        <div class="ph">{c.how.card.ph}</div>
+        <div class="pr"><b>{c.how.card.prB}</b> {c.how.card.pr}</div>
+        <div class="be">{c.how.card.be}</div>
+      </div>
+      <div>
+        <h2>{c.how.title}</h2>
+        <p style="margin-top:16px;font-size:18px;color:var(--mute)">{c.how.text}</p>
+        <ul class="steps">
+          {c.how.steps.map(([b, t], i) => <li><i>{i + 1}</i><div><b>{b}</b>{t}</div></li>)}
+        </ul>
+        <p class="nc-quote">{c.how.quote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band draw" id="draw">
+    <div class="wrap dgrid">
+      <button class="flip" id="nc-flip" type="button" aria-label={c.draw.flipLabel}>
+        <div class="fin">
+          <div class="face back"><span>{c.draw.back}</span></div>
+          <div class="face front"><div class="card" id="nc-dcard" aria-live="polite"></div></div>
+        </div>
+      </button>
+      <div>
+        <h2>{c.draw.title}</h2>
+        <p style="margin-top:16px">{c.draw.text}</p>
+        <div class="row"><button class="btn" id="nc-again" type="button">{c.draw.again}</button><a class="btn ghost" href="#order">{c.draw.whole}</a></div>
+        <p class="small">{c.draw.small}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="args">
+    <div class="wrap">
+      <h2>{c.args.title}</h2>
+      <div class="args">
+        {c.args.items.slice(0, 2).map(([h, p]) => <div class="arg"><h3>{h}</h3><p>{p}</p></div>)}
+        <div class="arg ph"><img src={img('shena-wall-with-deck.webp')} alt={c.args.photoAlt} loading="lazy" /></div>
+        {c.args.items.slice(2).map(([h, p]) => <div class="arg"><h3>{h}</h3><p>{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band who" id="who">
+    <div class="wrap">
+      <h2>{c.who.title}</h2>
+      <div class="wgrid">
+        {c.who.items.map((w) => (
+          <div class="wcard"><img src={img(w.img)} alt="" loading="lazy" style={`object-position:${w.pos}`} /><div><span class="lbl">{w.lbl}</span><h3>{w.h}</h3><p>{w.p}</p></div></div>
+        ))}
+      </div>
+      <img class="fan" src={img('cards-fan-blue.webp')} alt={c.who.fanAlt} loading="lazy" />
+      <p style="text-align:center;font-family:Prata,serif;font-size:22px;color:var(--cob);margin-top:10px">{c.who.fan}</p>
+    </div>
+  </section>
+
+  <section class="band" id="compare">
+    <div class="wrap">
+      <h2>{c.cmp.title}</h2>
+      <div class="cmp">
+        <div class="k k0"></div>
+        <div class="hd"><img src={img('mak-box-comparison.webp')} alt="" loading="lazy" /><b>{c.cmp.mak[0]}</b><span>{c.cmp.mak[1]}</span></div>
+        <div class="hd ncc"><img src={img('box-mockup.webp')} alt="" loading="lazy" /><b>{c.cmp.nc[0]}</b><span>{c.cmp.nc[1]}</span></div>
+        {c.cmp.rows.map((r) => (
+          <>
+            <div class="k">{r.k}</div>
+            <div class:list={[{ flow: 'flow' in r }]}>{r.a}</div>
+            <div class:list={['ncc', { flow: 'flow' in r }]}>{r.b}</div>
+          </>
+        ))}
+        <div class="k">{c.cmp.fitK}</div>
+        <div><ul>{c.cmp.fitA.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="ncc"><ul>{c.cmp.fitB.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band order" id="order">
+    <div class="wrap ogrid">
+      <div>
+        <h2>{c.order.title}</h2>
+        <p style="margin-top:16px;opacity:.85;font-size:18px">{c.order.text}</p>
+        <ul class="inbox">{c.order.inbox.map((x) => <li>{x}</li>)}</ul>
+        <img src={img('box-pair-mockup.webp')} alt={c.order.boxAlt} loading="lazy" style="max-width:380px" />
+      </div>
+      <form class="oform" id="nc-form" novalidate data-price={PRICE_UAH} data-bot={BOT_URL}>
+        <h3>{c.order.form.title}</h3>
+        <p style="color:var(--mute);font-size:15px;margin:0">{c.order.form.product}</p>
+        <div class="fld"><label for="f-name">{c.order.form.name}</label><input id="f-name" name="name" autocomplete="name" placeholder={c.order.form.namePh} required /></div>
+        <div class="fld"><label for="f-tel">{c.order.form.tel}</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" placeholder={c.order.form.telPh} required /></div>
+        <div class="fld"><label for="f-np">{c.order.form.np}</label><input id="f-np" name="np" placeholder={c.order.form.npPh} required /></div>
+        <div class="fld"><label for="f-qty">{c.order.form.qty}</label><select id="f-qty" name="qty"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
+        <div class="fld"><span style="font-size:14px;font-weight:600">{c.order.form.pay}</span>
+          <div class="pay">{c.order.form.payOpts.map(([v, l], i) => <label><input type="radio" name="pay" value={v} checked={i === 0} /> {l}</label>)}</div>
+        </div>
+        <div class="tot"><span>{c.order.form.total}</span><span class="nc-price" id="nc-total">{price}</span></div>
+        <button class="btn" type="submit">{c.order.form.submit}</button>
+        <div class="ok" id="nc-ok" role="status"></div>
+        <p class="seller">{c.order.form.seller}</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band" id="author">
+    <div class="wrap agrid">
+      <div class="pics"><img src={img('shena-street.webp')} alt={c.author.photoAlt[0]} loading="lazy" /><img src={img('shena-sky.webp')} alt={c.author.photoAlt[1]} loading="lazy" /></div>
+      <div>
+        <h2 style="color:var(--cob)">{c.author.title}</h2>
+        <p class="status">{c.author.status}</p>
+        <p style="font-size:18px">{c.author.lead}</p>
+        <ul class="alist">{c.author.items.map((x) => <li>{x}</li>)}</ul>
+        <div class="nums">{c.author.nums.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+        <p style="margin-top:22px"><a class="btn ghost" style="color:var(--cob)" href={aboutHref}>{c.author.more}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band nc-faq" id="faq">
+    <div class="wrap fgrid">
+      <div><h2 style="color:var(--cob)">{c.faq.title}</h2></div>
+      <div>{c.faq.items.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="band final">
+    <div class="wrap">
+      <img src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} loading="lazy" />
+      <h2>{c.final.title}</h2>
+      <p>{c.final.text}</p>
+      <a class="btn" href="#order">{c.hero.cta} · {price}</a>
+    </div>
+  </section>
+
+  <script type="application/json" id="nc-data" set:html={JSON.stringify({ cards: c.draw.cards, example: c.draw.example, practice: c.draw.practice, required: c.order.form.required, pending: c.order.form.pending, bot: c.order.form.bot, currency: c.order.currency, locale: lang === 'uk' ? 'uk-UA' : 'en-US', labels: { name: c.order.form.name, tel: c.order.form.tel, np: c.order.form.np, qty: c.order.form.qty, pay: c.order.form.pay, total: c.order.form.total } })} />
+</div>
+
+<script>
+  type Card = { t: string; p: string; x: string; b: string };
+  const data = JSON.parse(document.getElementById('nc-data')!.textContent || '{}');
+  const cards: Card[] = data.cards;
+
+  // Демо-картка, що перевертається
+  const flip = document.getElementById('nc-flip')!;
+  const dc = document.getElementById('nc-dcard')!;
+  let last = -1;
+  const el = (tag: string, cls: string, text: string) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+  const pick = () => {
+    let i;
+    do { i = Math.floor(Math.random() * cards.length); } while (i === last && cards.length > 1);
+    last = i;
+    const c = cards[i];
+    const pr = el('div', 'pr', '');
+    pr.append(el('b', '', data.practice + ' '), el('span', '', c.x));
+    dc.replaceChildren(el('span', 'tag', c.t), el('span', 'n', data.example), el('div', 'ph', c.p), pr, el('div', 'be', c.b));
+  };
+  pick();
+  flip.addEventListener('click', () => { if (!flip.classList.contains('on')) pick(); flip.classList.toggle('on'); });
+  document.getElementById('nc-again')!.addEventListener('click', () => {
+    flip.classList.remove('on');
+    setTimeout(() => { pick(); flip.classList.add('on'); }, 450);
+  });
+
+  // Форма замовлення: поки без онлайн-оплати, показуємо дані для бота
+  const form = document.getElementById('nc-form') as HTMLFormElement;
+  const price = Number(form.dataset.price);
+  const qty = form.querySelector<HTMLSelectElement>('#f-qty')!;
+  const total = document.getElementById('nc-total')!;
+  const money = (n: number) => `${n.toLocaleString(data.locale)} ${data.currency}`;
+  qty.addEventListener('change', () => { total.textContent = money(price * Number(qty.value)); });
+  const ok = document.getElementById('nc-ok')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const val = (k: string) => String(fd.get(k) || '').trim();
+    ok.style.display = 'block';
+    if (!val('name') || !val('tel') || !val('np')) { ok.textContent = data.required; return; }
+    const payLabel = form.querySelector<HTMLInputElement>('input[name=pay]:checked')?.parentElement?.textContent?.trim() || '';
+    const L = data.labels;
+    const summary = [
+      'Нейрокомпас',
+      `${L.name}: ${val('name')}`,
+      `${L.tel}: ${val('tel')}`,
+      `${L.np}: ${val('np')}`,
+      `${L.qty}: ${val('qty')}`,
+      `${L.pay}: ${payLabel}`,
+      `${L.total}: ${money(price * Number(val('qty')))}`,
+    ].join('\n');
+    const pre = document.createElement('pre');
+    pre.style.cssText = 'white-space:pre-wrap;font:14px/1.5 Manrope,sans-serif;margin:10px 0';
+    pre.textContent = summary;
+    const a = document.createElement('a');
+    a.href = form.dataset.bot!; a.target = '_blank'; a.rel = 'noopener'; a.textContent = data.bot;
+    ok.replaceChildren(document.createTextNode(data.pending), pre, a);
+    navigator.clipboard?.writeText(summary).catch(() => {});
+  });
+</script>

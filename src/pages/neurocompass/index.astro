@@ -1,13 +1,8 @@
 ---
-// Тимчасова сторінка. Повний лендінг «Нейрокомпас» збирається окремо
-// (матеріали: /mnt/project-files/shena-sajt/neurocompass/).
 import Base from '../../layouts/Base.astro';
-import ComingSoon from '../../components/ComingSoon.astro';
+import Neurocompass from '../../components/Neurocompass.astro';
+import { nc } from '../../i18n/neurocompass';
 ---
-<Base title="Нейрокомпас" description="«Нейрокомпас», авторська колода метафоричних карт Шени Джи.">
-  <ComingSoon lang="uk" eyebrow="МАК-інструмент" title="Нейрокомпас"
-    text="Авторська колода метафоричних карт Шени для самостійної практики й роботи з фахівцем. Сторінка в роботі, а замовити колоду вже можна через Telegram-бот."
-    action="Замовити в Telegram-боті">
-    <p>Ціна колоди: 1369 грн.</p>
-  </ComingSoon>
+<Base title={nc.uk.meta.title} description={nc.uk.meta.description}>
+  <Neurocompass lang="uk" />
 </Base>
