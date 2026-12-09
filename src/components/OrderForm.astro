@@ -7,7 +7,7 @@
 // href кнопки лишається запасним шляхом (напр. бот), якщо браузер не підтримує <dialog>.
 // Відправка: /api/lead (worker/index.ts) → Google Таблиця, Telegram Шені, пошта.
 import Fields from './LeadFields.astro';
-import { ORDER_FORMATS, orderText } from '../i18n/order';
+import { ORDER_FORMATS, VETERAN_FORMATS, orderText } from '../i18n/order';
 import { meditationsText } from '../i18n/meditations';
 import type { Lang } from '../i18n/utils';
 
@@ -23,7 +23,7 @@ const f = meditationsText[lang].form;
     <h2 id="order-title">{t.title}</h2>
     <p class="lead-intro">{t.text}</p>
     <p class="order-topic" data-order-topic-row hidden>{t.topic}: <b data-order-topic-text></b></p>
-    <form class="lead-form" data-order-form data-source="order" data-lang={lang} data-sending={f.sending} novalidate>
+    <form class="lead-form" data-order-form data-source="order" data-lang={lang} data-sending={f.sending} data-vet-formats={VETERAN_FORMATS.join(',')} novalidate>
       <input type="hidden" name="topic" value="" />
       <Fields uid="order" lang={lang} consent={t.consent} submit={t.submit}>
         <Fragment slot="before">
@@ -57,6 +57,16 @@ const f = meditationsText[lang].form;
     const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const err = form.querySelector<HTMLElement>('[data-lead-error]')!;
     const label = btn.textContent;
+    // Галочка «військовий/ветеран» лише для послуг зі знижкою (VETERAN_FORMATS), не для книг, карт тощо.
+    const vet = form.querySelector<HTMLElement>('.lead-veteran');
+    const vetFormats = (form.dataset.vetFormats || '').split(',');
+    const syncVet = () => {
+      if (!vet) return;
+      const on = vetFormats.includes(select.value);
+      vet.style.display = on ? '' : 'none';
+      if (!on) vet.querySelector<HTMLInputElement>('input')!.checked = false;
+    };
+    select.addEventListener('change', syncVet);
 
     // Делегування: кнопки можуть з'являтися й ховатися (картки «Що вас турбує»).
     document.addEventListener('click', (e) => {
@@ -72,6 +82,7 @@ const f = meditationsText[lang].form;
       topicRow.hidden = !topic || topic.toLowerCase() === (select.selectedOptions[0]?.textContent || '').trim().toLowerCase();
       form.dataset.source = el.dataset.leadSource || 'order';
       body.hidden = false; done.hidden = true; err.hidden = true;
+      syncVet();
       dialog.showModal();
       (select.value ? form.querySelector<HTMLInputElement>('input[name="name"]') : select)?.focus();
     });
