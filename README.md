@@ -86,3 +86,22 @@ src/
 | `site_faq` | «Написати в Telegram-бот» біля FAQ |
 | `site_member`, `site_event` | членство й події (блоки поки вимкнені) |
 | `site_req_<тема>` | картки «Що вас турбує» (після затвердження текстів) |
+
+## Заявки з форм сайту і безкоштовні медитації
+
+Блок «Медитації повернення до тиші» на головній відкриває форму (`src/components/LeadForm.astro`):
+ім'я та email обов'язкові, Telegram і телефон за бажанням. Форма шле JSON на `POST /api/lead`,
+який обробляє Worker `worker/index.ts`. Після успіху браузер запам'ятовує доступ і веде на
+`/meditations` (EN: `/en/meditations`, там 4-та медитація англійською). Відео й тексти: `src/i18n/meditations.ts`.
+Сторінка не індексується; без заповненої форми на ній показується та сама форма.
+
+Кожна заявка паралельно йде в три місця (збій одного не зупиняє інших, людина все одно отримує доступ):
+
+| Куди | Що потрібно в Cloudflare (Workers → shenadji-com → Settings → Variables and Secrets) |
+|---|---|
+| Google Таблиця «Заявки з сайту shenadji.com» (Диск: # CLAUDE / Shena / shenadji.com) | Secret `SHEETS_URL` (адреса Apps Script web app, …/exec) і `SHEETS_SECRET` (значення SECRET з Apps Script → Project Settings → Script Properties) |
+| Пошта `LEAD_EMAIL_TO` (у `wrangler.jsonc`) | Домен shenadji.com увімкнений у Email → Email Sending; на безкоштовному плані обидві адреси підтверджені як Destination addresses |
+| Telegram Шені (тимчасовий бот сповіщень, поки немає бота заявок / «Крістофера») | Secret `TG_BOT_TOKEN` і `TG_CHAT_ID` |
+
+Канал без налаштувань просто пропускається. Результат кожної заявки видно в Workers → shenadji-com → Logs (`lead home_free {"sheet":"ok",...}`).
+Код Apps Script: `/mnt/project-files/shena-sajt/zayavky/apps-script-zayavky.gs` (копія в проєкті Claude).

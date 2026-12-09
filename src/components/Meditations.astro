@@ -1,0 +1,114 @@
+---
+// Сторінка безкоштовних медитацій (/meditations, /en/meditations). Не індексується.
+// Доступ: після форми LeadForm у браузері зберігається позначка shena_meditations.
+// Без неї сторінка показує форму замість відео (це м'який замок, не захист: відео публічні на YouTube).
+import Base from '../layouts/Base.astro';
+import LeadForm from './LeadForm.astro';
+import { Image } from 'astro:assets';
+import moon from '../assets/magic/magic-beach-moon.jpg';
+import { practices, meditationsText } from '../i18n/meditations';
+import { botLink } from '../site';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const list = practices[lang];
+const p = meditationsText[lang].page;
+const first = list[0];
+const sessionLink = botLink('leads', 'meditations', ...(lang === 'en' ? ['en'] : []));
+---
+<Base title={p.title} noindex>
+  <script is:inline>try{if(localStorage.getItem('shena_meditations'))document.documentElement.classList.add('med-ok')}catch(e){}</script>
+
+  <section class="med-hero on-cobalt">
+    <Image src={moon} alt="" widths={[800, 1600]} sizes="100vw" loading="eager" class="med-hero-bg" />
+    <div class="wrap med-hero-in">
+      <span class="eyebrow med-open">{p.eyebrow}</span>
+      <h1>{p.h1}</h1>
+      <p class="med-open"><span data-med-hello data-tpl={p.hello}></span> {p.lead}</p>
+    </div>
+  </section>
+
+  <section class="med-locked"><div class="wrap med-locked-in">
+    <LeadForm lang={lang} mode="inline" source="meditations_page" />
+  </div></section>
+
+  <section class="med-open"><div class="wrap med-player-grid">
+    <div class="med-main">
+      <div class="med-screen" data-med-screen>
+        <svg class="med-art" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><radialGradient id="medg" cx="62%" cy="45%" r="70%"><stop offset="0" stop-color="#2B4A86" /><stop offset="1" stop-color="#0B1B3D" /></radialGradient></defs>
+          <rect width="640" height="360" fill="url(#medg)" />
+          <g fill="none" stroke="#E59AB5"><circle cx="400" cy="165" r="60" stroke-opacity=".35" /><circle cx="400" cy="165" r="100" stroke-opacity=".22" /><circle cx="400" cy="165" r="145" stroke-opacity=".12" /></g>
+        </svg>
+        <div class="med-cap"><span data-med-dur>{first.dur} · YouTube</span><b data-med-title>{first.title}</b></div>
+        <button class="med-play" type="button" data-med-play data-id={first.id} aria-label={`${p.play}: ${first.title}`}><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#fff" /></svg></button>
+      </div>
+      <p class="med-desc" data-med-text>{first.text}</p>
+    </div>
+    <div class="med-list" role="list" aria-label={p.list}>
+      <div class="med-list-h">{p.list}</div>
+      {list.map((m, i) => (
+        <button type="button" role="listitem" class="med-item" aria-pressed={i === 0 ? 'true' : 'false'} data-med-item data-id={m.id} data-title={m.title} data-dur={m.dur} data-text={m.text}>
+          <span class="med-dot"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+          <span class="med-item-t"><b>{m.title}</b><small>{m.short}</small></span>
+          <span class="med-item-d">{m.dur}</span>
+        </button>
+      ))}
+    </div>
+  </div></section>
+
+  <section class="med-open"><div class="wrap">
+    <h2 style="margin-bottom:1.2rem">{p.howTitle}</h2>
+    <div class="med-how">{p.how.map((h) => <div><b>{h.b}</b><p>{h.t}</p></div>)}</div>
+  </div></section>
+
+  <section class="med-deeper"><div class="wrap med-deeper-in">
+    <div><h2>{p.deeperTitle}</h2><p>{p.deeperText}</p></div>
+    <a class="btn btn-cta" href={sessionLink} target="_blank" rel="noopener">{p.deeperAction}</a>
+  </div></section>
+</Base>
+
+<script>
+  const screen = document.querySelector<HTMLElement>('[data-med-screen]');
+  const play = document.querySelector<HTMLButtonElement>('[data-med-play]');
+  const titleEl = document.querySelector<HTMLElement>('[data-med-title]');
+  const durEl = document.querySelector<HTMLElement>('[data-med-dur]');
+  const textEl = document.querySelector<HTMLElement>('[data-med-text]');
+  const playLabel = play?.getAttribute('aria-label')?.split(':')[0] ?? '';
+
+  // Привітання на ім'я з форми (лише textContent, без HTML)
+  const hello = document.querySelector<HTMLElement>('[data-med-hello]');
+  try {
+    const s = JSON.parse(localStorage.getItem('shena_meditations') || 'null');
+    if (hello && s?.name) hello.textContent = (hello.dataset.tpl || '').replace('{name}', String(s.name).slice(0, 60));
+  } catch {}
+
+  function reset() {
+    screen?.querySelector('iframe')?.remove();
+    screen?.classList.remove('playing');
+  }
+  play?.addEventListener('click', () => {
+    if (!screen || !play.dataset.id) return;
+    reset();
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(play.dataset.id)}?autoplay=1&rel=0&modestbranding=1`;
+    f.title = titleEl?.textContent || '';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    screen.appendChild(f);
+    screen.classList.add('playing');
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-med-item]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-med-item]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      reset();
+      if (play) { play.dataset.id = b.dataset.id; play.setAttribute('aria-label', `${playLabel}: ${b.dataset.title}`); }
+      if (titleEl) titleEl.textContent = b.dataset.title || '';
+      if (durEl) durEl.textContent = `${b.dataset.dur} · YouTube`;
+      if (textEl) textEl.textContent = b.dataset.text || '';
+      if (matchMedia('(max-width: 860px)').matches) screen?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+</script>

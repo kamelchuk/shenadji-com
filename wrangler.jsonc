@@ -1,14 +1,29 @@
 {
-  // Worker "shenadji-com": віддає зібраний статичний сайт з dist/.
+  // Worker "shenadji-com": віддає зібраний статичний сайт з dist/ і приймає заявки на /api/* (worker/index.ts).
   // Прев'ю: https://shenadji-com.kamelchuk-yuriy.workers.dev
   // Домен shenadji.com і www підключаються як Custom Domains у Cloudflare (Юрій, вручну).
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "shenadji-com",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Лише /api/* йде через код Worker; решта сторінок віддається напряму як статика.
+    "run_worker_first": ["/api/*"]
   },
+  // Пошта про заявки через Cloudflare Email Service. Відправник має бути на домені shenadji.com,
+  // домен треба увімкнути в Email → Email Sending (див. README, розділ «Заявки»).
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
+    "LEAD_EMAIL_FROM": "site@shenadji.com"
+  },
+  // Секрети (задаються в Cloudflare → Settings → Variables and Secrets, тип Secret):
+  // SHEETS_URL, SHEETS_SECRET — Google Таблиця заявок (Apps Script web app);
+  // TG_BOT_TOKEN, TG_CHAT_ID — бот сповіщень Шені в Telegram.
+  "observability": { "enabled": true },
   // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,
   // а він вимагає цей блок.
   "previews": {}
