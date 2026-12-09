@@ -5,6 +5,7 @@ import bowlMagic from '../assets/magic/magic-singing-bowl.jpg';
 import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
 import Hero from './Hero.astro';
+import LeadForm from './LeadForm.astro';
 import '../styles/home-motion.css';
 import { botLink, FEATURES } from '../site';
 
@@ -107,11 +108,14 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
       <span class="eyebrow">{h.free.eyebrow}</span>
       <h2 style="margin-top:.5rem">{h.free.title}</h2>
       <p>{h.free.text}</p>
-      <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'free')} {...ext}>{h.free.action}</a>
+      <ul class="free-list">{h.free.items.map((i) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" /></svg>{i}</li>)}</ul>
+      <a class="btn btn-cta" style="margin-top:1.4rem" href={pathFor('meditations', lang)} data-lead-open data-lead-source="home_free">{h.free.action}</a>
     </div>
     <div class="photo"><Image src={free.src} alt={h.free.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 560px" style={`object-position:${free.pos}`} data-parallax-img /></div>
   </div>
 </div></section>
+
+<LeadForm lang={lang} />
 
 <section id="about"><div class="wrap about-grid">
   <div class="photo" data-reveal><Image src={about.src} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" style={`object-position:${about.pos}`} data-parallax-img /></div>
