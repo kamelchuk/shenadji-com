@@ -11,6 +11,7 @@ export const nc = {
       description: '72 картки, що перемикають стан за 2 хвилини: фраза, коротка практика і пояснення користі. Авторська колода Шени Джи. 1369 грн, доставка Новою поштою.',
     },
     sub: [['#how', 'Як працює'], ['#draw', 'Спробуй картку'], ['#who', 'Для кого'], ['#author', 'Про авторку'], ['#faq', 'Питання']],
+    stickyCta: 'Отримати компас',
     hero: {
       title: 'Куди дивитись, коли штормить?',
       lead: 'Коли навколо інформаційний шум, тривога та перевантаження, тобі не потрібні афірмації',
@@ -143,6 +144,7 @@ export const nc = {
       description: '72 cards that shift your state in 2 minutes: a phrase, a short practice and why it works. A deck by Shena Dji. 1369 UAH, delivery across Ukraine.',
     },
     sub: [['#how', 'How it works'], ['#draw', 'Try a card'], ['#who', 'Who it’s for'], ['#author', 'The author'], ['#faq', 'FAQ']],
+    stickyCta: 'Get the compass',
     hero: {
       title: 'Where to look when the storm hits?',
       lead: 'When there is information noise, anxiety and overload all around, affirmations are not what you need',
