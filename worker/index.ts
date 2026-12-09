@@ -26,7 +26,7 @@ interface Env {
 
 interface Lead {
   name: string; email: string; telegram: string; phone: string;
-  topic: string; source: string; lang: string; page: string;
+  topic: string; source: string; lang: string; page: string; veteran: boolean;
 }
 
 const TOPICS: Record<string, string> = {
@@ -57,7 +57,10 @@ function parseLead(raw: Record<string, unknown>): Lead | string {
     const subject = clean(raw.topic, 100);
     topic = subject ? `${fmt.uk} · ${subject}` : fmt.uk;
   }
-  return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120) };
+  // Військовослужбовець чи ветеран: знижка 50%. Окремої колонки у формі немає, тож позначка йде в «Що хоче».
+  const veteran = raw.veteran === 'yes';
+  if (veteran) topic += ' · 🎖 Військовий/ветеран, знижка 50%';
+  return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120), veteran };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -109,7 +112,7 @@ async function toEmail(env: Env, l: Lead) {
 
 async function toTelegram(env: Env, l: Lead) {
   if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return 'skip';
-  const text = `🌿 <b>Нова заявка з сайту</b>\n\n${lines(l).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('\n')}`;
+  const text = `🌿 <b>Нова заявка з сайту</b>${l.veteran ? '\n🎖 <b>Військовий / ветеран: знижка 50%</b>' : ''}\n\n${lines(l).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('\n')}`;
   const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),

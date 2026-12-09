@@ -329,3 +329,9 @@ html.med-ok .med-locked{display:none}
 .order-done .btn{margin-top:1.4rem;min-width:160px}
 .link-btn{border:0;background:none;padding:0;font:inherit;color:#C2577F;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .link-btn:hover{color:var(--rose)}
+/* Галочка «військовослужбовець / ветеран» у формах заявок */
+.lead-veteran{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.1rem;padding:.8rem .95rem;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+.lead-veteran input{width:18px;height:18px;margin:.15rem 0 0;accent-color:var(--rose);flex:none}
+.lead-veteran b{display:block;font-size:.92rem;font-weight:600;color:var(--ink)}
+.lead-veteran small{display:inline-block;margin-top:.3rem;font-size:.75rem;font-weight:700;letter-spacing:.02em;color:#C2577F;background:#F6DCE6;border-radius:999px;padding:.15rem .6rem}
+.lead-veteran:has(input:checked){border-color:var(--rose);background:#FDF5F8}
