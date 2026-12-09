@@ -244,7 +244,10 @@ const SHOP_FORMAT: Record<string, string> = { 'kintsugi-e': 'kintsugi', 'kintsug
     <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'faq')} {...ext} data-order-open data-lead-source="home_faq">{tr('cta.bot')}</a>
   </div>
   <div>
-    {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{
+      // [[текст]] у відповіді — активне посилання, що відкриває форму запису.
+      f.a.split(/\[\[(.+?)\]\]/).map((part, j) => j % 2 ? <button class="link-btn" type="button" data-order-open data-order-format="other" data-lead-source="home_faq_answer">{part}</button> : part)
+    }</p></details>)}
   </div>
 </div></section>
 
