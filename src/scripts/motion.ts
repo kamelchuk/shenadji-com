@@ -3,7 +3,7 @@
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (!reduce) {
+if (!reduce && 'IntersectionObserver' in window) {
   const root = document.documentElement;
   root.classList.add('motion');
 
@@ -41,7 +41,7 @@ if (!reduce) {
         io.unobserve(el);
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0 },
   );
   document.querySelectorAll('[data-reveal], [data-stagger]').forEach((el) => io.observe(el));
 

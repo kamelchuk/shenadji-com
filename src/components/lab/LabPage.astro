@@ -14,7 +14,7 @@ const versions = [
 const current = versions.find((v) => v.id === variant)!;
 ---
 <Base title={`Версія ${current.label}`} alternate="/en/">
-  <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+  <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
   <div class={`v-${variant}`}>
     <Home lang="uk" variant={variant} />
   </div>
