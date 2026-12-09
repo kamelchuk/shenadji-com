@@ -13,6 +13,14 @@ export const BOTS = {
   leads: 'https://t.me/shenateabadzibot', // TODO: новий бот заявок (підтримка ?start=тема)
 };
 
+/** Посилання в бот з міткою, звідки прийшла людина і з якою темою: ?start=site_<блок>_<тема>.
+ *  Бот (і далі Крістофер) розбирає мітку й передає Шені позначку джерела. Telegram дозволяє до 64 символів [A-Za-z0-9_-].
+ *  Приклади: site_hero, site_prog_individual, site_req_anxiety, site_shop_tea. Повний список міток: README.md. */
+export function botLink(bot: keyof typeof BOTS, ...parts: string[]): string {
+  const payload = ['site', ...parts].join('_').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  return `${BOTS[bot]}?start=${payload}`;
+}
+
 /** Основна кнопка «Записатися» на сайті веде в бот заявок. */
 export const BOT_URL = BOTS.leads;
 export const BOT_HANDLE = '@shenateabadzibot';

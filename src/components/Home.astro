@@ -6,7 +6,7 @@ import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
 import Hero from './Hero.astro';
 import '../styles/home-motion.css';
-import { BOT_URL, BOTS, FEATURES } from '../site';
+import { botLink, FEATURES } from '../site';
 
 import { home } from '../i18n/home';
 import { pathFor, type Lang } from '../i18n/utils';
@@ -21,6 +21,8 @@ const about = { src: beachMagic, pos: '50% 22%' };
 const h = home[lang];
 const tr = t(lang);
 const ext = { target: '_blank', rel: 'noopener' };
+/** Посилання в бот з міткою джерела; для англійської версії в кінці _en. */
+const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
 ---
 <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
 
@@ -44,7 +46,7 @@ const ext = { target: '_blank', rel: 'noopener' };
 <section id="programs" style="padding-top:2.5rem"><div class="wrap">
   <div data-reveal class="head">
     <div><span class="eyebrow">{h.programs.eyebrow}</span><h2 style="margin-top:.5rem">{h.programs.title}</h2><p>{h.programs.text}</p></div>
-    <a class="btn btn-line" href={BOT_URL} {...ext}>{h.programs.pick}</a>
+    <a class="btn btn-line" href={bl('leads', 'prog', 'pick')} {...ext}>{h.programs.pick}</a>
   </div>
   <div class="programs" data-stagger>
     {h.programs.items.map((p) => (
@@ -54,7 +56,7 @@ const ext = { target: '_blank', rel: 'noopener' };
           <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <div class="foot"><span>{p.price}</span><a href={p.id === 'bazi' ? BOTS.bazi : p.id === 'tea' ? BOTS.tea : BOT_URL} {...ext}>{p.action} →</a></div>
+          <div class="foot"><span>{p.price}</span><a href={botLink(p.id === 'bazi' ? 'bazi' : p.id === 'tea' ? 'tea' : 'leads', 'prog', p.id)} {...ext}>{p.action} →</a></div>
         </div>
       </article>
     ))}
@@ -94,7 +96,7 @@ const ext = { target: '_blank', rel: 'noopener' };
     </div>
     <div class="plan">
       <div class="price"><b>{h.member.price}</b></div>
-      <a class="btn btn-cta" href={BOT_URL} {...ext}>{h.member.action}</a>
+      <a class="btn btn-cta" href={bl('leads', 'member')} {...ext}>{h.member.action}</a>
     </div>
   </div></section>
 )}
@@ -105,7 +107,7 @@ const ext = { target: '_blank', rel: 'noopener' };
       <span class="eyebrow">{h.free.eyebrow}</span>
       <h2 style="margin-top:.5rem">{h.free.title}</h2>
       <p>{h.free.text}</p>
-      <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{h.free.action}</a>
+      <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'free')} {...ext}>{h.free.action}</a>
     </div>
     <div class="photo"><Image src={free.src} alt={h.free.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 560px" style={`object-position:${free.pos}`} data-parallax-img /></div>
   </div>
@@ -147,7 +149,7 @@ const ext = { target: '_blank', rel: 'noopener' };
   <section id="events"><div class="wrap">
     <div data-reveal class="head"><div><span class="eyebrow">{h.events.eyebrow}</span><h2 style="margin-top:.5rem">{h.events.title}</h2></div></div>
     <div class="events">
-      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={BOT_URL} {...ext}>{h.events.action} →</a></div>)}
+      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={bl('leads', 'event')} {...ext}>{h.events.action} →</a></div>)}
     </div>
   </div></section>
 )}
@@ -168,7 +170,7 @@ const ext = { target: '_blank', rel: 'noopener' };
             <span>{p.price}</span>
             {'href' in p && p.href
               ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
-              : <a class="btn btn-cta" href={p.id === 'tea' ? BOTS.tea : BOT_URL} {...ext}>{p.action}</a>}
+              : <a class="btn btn-cta" href={botLink(p.id === 'tea' ? 'tea' : 'leads', 'shop', p.id.replace('-', ''))} {...ext}>{p.action}</a>}
           </div>
         </div>
       </article>
@@ -188,7 +190,7 @@ const ext = { target: '_blank', rel: 'noopener' };
     <span class="eyebrow">{h.faq.eyebrow}</span>
     <h2 style="margin-top:.5rem">{h.faq.title}</h2>
     <p style="margin-top:.8rem;color:var(--ink-soft)">{h.faq.text}</p>
-    <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{tr('cta.bot')}</a>
+    <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'faq')} {...ext}>{tr('cta.bot')}</a>
   </div>
   <div>
     {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
