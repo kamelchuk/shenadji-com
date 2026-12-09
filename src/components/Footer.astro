@@ -35,8 +35,8 @@ const home = localize('/', lang);
       <h4>{tr('footer.shop')}</h4>
       <ul>
         <li><a href={pathFor('neurocompass', lang)}>{tr('nav.neurocompass')}</a></li>
-        <li><a href={`${home}#shop`}>{lang === 'uk' ? 'Книга «Кінцугі»' : '“Kintsugi” book'}</a></li>
-        <li><a href={`${home}#shop`}>Shena Tea</a></li>
+        <li><a href={localize('/shop', lang)}>{lang === 'uk' ? 'Книга «Кінцугі»' : '“Kintsugi” book'}</a></li>
+        <li><a href={localize('/shop', lang)}>Shena Tea</a></li>
       </ul>
     </div>
     <div>

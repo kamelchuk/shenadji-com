@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import OrderForm from '../components/OrderForm.astro';
+import ShopDialogs from '../components/ShopDialogs.astro';
 import { NOINDEX } from '../site';
 import { getLang, switchLang, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
@@ -58,5 +59,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <Footer lang={lang} />
     <OrderForm lang={lang} />
+    <ShopDialogs lang={lang} />
   </body>
 </html>

@@ -9,20 +9,16 @@
 // Секрети задаються в Cloudflare: Workers → shenadji-com → Settings → Variables and Secrets.
 // Поки секрету немає, відповідний канал просто пропускається.
 //
+// /api/shop/*, /api/np/* — магазин (worker/shop.ts); /api/admin/* — адмінка (worker/admin.ts).
+//
 // Форма замовлення (OrderForm.astro) додає format (id з ORDER_FORMATS) і topic (тема картки чи програми):
 // у колонку «Що хоче» йде «Формат · тема».
 
 import { ORDER_FORMATS } from '../src/i18n/order';
+import { json, clean, esc, sameOrigin, tgSend, toSheet as sheetRow, sendMail, type Env, type ExecutionContext } from './common';
+import { handleShop } from './shop';
+import { handleAdmin } from './admin';
 
-interface Env {
-  ASSETS: { fetch(req: Request): Promise<Response> };
-  EMAIL?: { send(msg: Record<string, unknown>): Promise<{ messageId: string }> };
-  LEAD_EMAIL_TO?: string;
-  LEAD_EMAIL_FROM?: string;
-  LEAD_FORM_URL?: string;
-  TG_BOT_TOKEN?: string;
-  TG_CHAT_ID?: string;
-}
 
 interface Lead {
   name: string; email: string; telegram: string; phone: string;
@@ -34,10 +30,6 @@ const TOPICS: Record<string, string> = {
   meditations_page: 'Безкоштовні медитації',
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-
-const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
 function parseLead(raw: Record<string, unknown>): Lead | string {
   const name = clean(raw.name, 100);
@@ -63,7 +55,6 @@ function parseLead(raw: Record<string, unknown>): Lead | string {
   return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120), veteran };
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function lines(l: Lead): [string, string][] {
   return [
@@ -72,59 +63,30 @@ function lines(l: Lead): [string, string][] {
   ];
 }
 
-// Google Форма «Заявки з сайту shenadji.com (форма для сайту)», прив'язана до Таблиці (аркуш «Заявки»).
-// Форма приймає відповіді без входу в Google, тож ключі й дозволи не потрібні.
-// Номери entry.* — це поля форми; якщо в формі змінити чи додати питання, номери треба оновити тут.
-const FORM_FIELDS = {
-  name: 'entry.1831810605', email: 'entry.2061299996', telegram: 'entry.1446707036', phone: 'entry.589967831',
-  topic: 'entry.203472510', source: 'entry.781909292', lang: 'entry.1994299352',
-} as const;
-
-async function toSheet(env: Env, l: Lead) {
-  if (!env.LEAD_FORM_URL) return 'skip';
-  const body = new URLSearchParams();
-  const values = { ...l, source: `${l.source} ${l.page}`.trim(), lang: l.lang.toUpperCase() };
-  // Текст, що починається з = + - @, Таблиця сприйняла б як формулу: додаємо апостроф.
-  for (const [k, field] of Object.entries(FORM_FIELDS)) {
-    const v = String(values[k as keyof typeof values] ?? '');
-    body.set(field, /^[=+\-@]/.test(v) ? `'${v}` : v);
-  }
-  const res = await fetch(env.LEAD_FORM_URL, { method: 'POST', body, redirect: 'manual' });
-  // Успішна відповідь Google Форми — 200 зі сторінкою «відповідь записано» (або редірект на неї).
-  if (res.status >= 400) throw new Error(`form: ${res.status} ${(await res.text()).slice(0, 200)}`);
-  return 'ok';
+function toSheet(env: Env, l: Lead) {
+  return sheetRow(env, { name: l.name, email: l.email, telegram: l.telegram, phone: l.phone, topic: l.topic, source: `${l.source} ${l.page}`.trim(), lang: l.lang.toUpperCase() });
 }
 
 async function toEmail(env: Env, l: Lead) {
-  if (!env.EMAIL || !env.LEAD_EMAIL_TO) return 'skip';
+  if (!env.LEAD_EMAIL_TO) return 'skip';
   const rows = lines(l);
-  await env.EMAIL.send({
+  return sendMail(env, {
     to: env.LEAD_EMAIL_TO.split(',').map((s) => s.trim()).filter(Boolean),
-    from: { email: env.LEAD_EMAIL_FROM || 'site@shenadji.com', name: 'Сайт shenadji.com' },
     replyTo: l.email,
     subject: `Нова заявка: ${l.topic} · ${l.name}`,
     text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
     html: `<h2 style="font-family:Georgia,serif;color:#102A5C">Нова заявка з сайту</h2><table cellpadding="6" style="font-family:Arial,sans-serif;font-size:15px">${rows
       .map(([k, v]) => `<tr><td style="color:#4A5263">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>`,
   });
-  return 'ok';
 }
 
-async function toTelegram(env: Env, l: Lead) {
-  if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return 'skip';
-  const text = `🌿 <b>Нова заявка з сайту</b>${l.veteran ? '\n🎖 <b>Військовий / ветеран: знижка 50%</b>' : ''}\n\n${lines(l).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('\n')}`;
-  const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  });
-  if (!res.ok) throw new Error(`telegram: ${res.status} ${await res.text()}`);
-  return 'ok';
+function toTelegram(env: Env, l: Lead) {
+  return tgSend(env, `🌿 <b>Нова заявка з сайту</b>${l.veteran ? '\n🎖 <b>Військовий / ветеран: знижка 50%</b>' : ''}\n\n${lines(l).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('\n')}`);
 }
 
 async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   // Приймаємо лише запити зі сторінок цього ж сайту (той самий домен, що й у запиту).
-  const origin = req.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(req.url).host) return json({ ok: false, error: 'origin' }, 403);
+  if (!sameOrigin(req)) return json({ ok: false, error: 'origin' }, 403);
   let raw: Record<string, unknown>;
   try { raw = await req.json(); } catch { return json({ ok: false, error: 'bad request' }, 400); }
   // Пастка для ботів: приховане поле website заповнюють лише боти. Відповідаємо «ок», нічого не надсилаючи.
@@ -161,9 +123,10 @@ export default {
       if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
       return handleLead(req, env, ctx);
     }
+    if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
+    if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     return env.ASSETS.fetch(req);
   },
 };
 
-type ExecutionContext = { waitUntil(p: Promise<unknown>): void };
