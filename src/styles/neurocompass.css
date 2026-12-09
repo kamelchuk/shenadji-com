@@ -1,5 +1,5 @@
 /* Лендінг «Нейрокомпас». Перенесено з макета; усе під .nc, щоб не зачепити решту сайту. */
-.nc{color-scheme:light;--cob:#102A5C;--cob2:#003366;--cob3:#0B1E44;--rose:#C08081;--rose2:#A9696B;--powder:#E8D5D6;--milk:#F8F6F4;--milk2:#FAF8F7;--ink:#1E2430;--mute:#5A6272;--line:#E3DCDA}
+.nc{color-scheme:light;--cob:#102A5C;--cob2:#003366;--cob3:#0B1E44;--rose:#D9779B;--rose2:#C4648A;--powder:#F6DCE6;--milk:#F8F6F4;--milk2:#FAF8F7;--ink:#1E2430;--mute:#5A6272;--line:#E3DCDA}
 .nc h1,.nc h2,.nc h3{font-family:Prata,Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .nc h2{font-size:clamp(30px,4.2vw,46px)}
 .nc h3{font-size:22px}
@@ -196,7 +196,7 @@
   .nc.nc-anim .cmp .flow.lit .fa{opacity:1;transition-delay:calc(var(--i,0) * 450ms + var(--d,0ms))}
   /* 8. Ховер: кнопки й картки трохи піднімаються, фото повільно наближаються */
   .nc.nc-anim .btn{transition:background .2s,transform .3s var(--ease),box-shadow .3s}
-  .nc.nc-anim .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(192,128,129,.35)}
+  .nc.nc-anim .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(217,119,155,.35)}
   .nc.nc-anim .arg.done,.nc.nc-anim .wcard.done{transition:transform .5s var(--ease),box-shadow .5s}
   .nc.nc-anim .arg.done:hover,.nc.nc-anim .wcard.done:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(16,42,92,.12)}
   .nc.nc-anim .wcard img,.nc.nc-anim .pics img,.nc.nc-anim .arg.ph img{transition:transform 1.6s var(--ease)}
@@ -213,7 +213,7 @@
 @keyframes ncRise{from{opacity:0;transform:translateY(60px)}to{opacity:.95;transform:none}}
 @keyframes ncSway{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-6px)}}
 @keyframes ncShuffle{0%{transform:none}25%{transform:translateX(-18px) rotate(-5deg)}55%{transform:translateX(14px) rotate(4deg)}80%{transform:translateX(-5px) rotate(-1deg)}100%{transform:none}}
-@keyframes ncLit{0%{background:transparent}40%{background:rgba(192,128,129,.25)}100%{background:transparent}}
+@keyframes ncLit{0%{background:transparent}40%{background:rgba(217,119,155,.25)}100%{background:transparent}}
 @keyframes ncDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ncTwinkle{0%,100%{opacity:.35}50%{opacity:.9}}
 

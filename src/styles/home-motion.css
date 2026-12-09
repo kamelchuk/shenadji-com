@@ -16,7 +16,7 @@
 
 /* Ховери як на /neurocompass */
 .motion .btn{transition:background .2s,color .2s,border-color .2s,transform .3s var(--ease),box-shadow .3s}
-.motion .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(192,128,129,.35)}
+.motion .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(217,119,155,.35)}
 .motion .free .photo img,.motion .about-grid .photo img{transition:scale 1.6s var(--ease)}
 .motion .free .photo:hover img,.motion .about-grid .photo:hover img{scale:1.03}
 
