@@ -1,63 +1,54 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import heroPhoto from '../assets/photos/hero-sea-namaste.jpg';
-import aboutPhoto from '../assets/photos/about-portrait.png';
-import freePhoto from '../assets/photos/free-practice.jpg';
-import { BOT_URL, FEATURES } from '../site';
+import bowlMagic from '../assets/magic/magic-singing-bowl.jpg';
+import beachMagic from '../assets/magic/magic-beach-moon.jpg';
+import seaMagic from '../assets/magic/magic-sea-sun.jpg';
+import Hero from './Hero.astro';
+import '../styles/home-motion.css';
+import { botLink, FEATURES } from '../site';
+
 import { home } from '../i18n/home';
 import { pathFor, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
 
+// Головна у версії «Магія» (обрана 09.12.2026): згенеровані з оригінальних фото зображення,
+// поява при скролі, паралакс. Анімації: src/scripts/motion.ts і src/styles/home-motion.css.
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const free = { src: bowlMagic, pos: '50% 62%' };
+const about = { src: beachMagic, pos: '50% 22%' };
 const h = home[lang];
 const tr = t(lang);
 const ext = { target: '_blank', rel: 'noopener' };
+/** Посилання в бот з міткою джерела; для англійської версії в кінці _en. */
+const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
 ---
+<script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
+
 {FEATURES.announce && (
   <div class="announce"><div class="wrap"><b>{h.announce.label}</b><span>{h.announce.text}</span></div></div>
 )}
 
-<section class="hero on-cobalt" id="top">
-  <svg class="cracks" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 440 L180 400 L240 430 L420 320 L470 350 L640 230" fill="none" stroke="#C99396" stroke-width="1.3" />
-    <path d="M420 320 L400 240 L450 170" fill="none" stroke="#C99396" stroke-width="1" />
-  </svg>
-  <div class="wrap">
-    <div>
-      <div class="trust"><span class="stars" aria-hidden="true">★★★★★</span><span>{h.hero.trust}</span></div>
-      <h1>{h.hero.titleA} <em>{h.hero.titleB}</em></h1>
-      <p class="lead">{h.hero.lead}</p>
-      <div class="actions">
-        <a class="btn btn-cta" href={BOT_URL} {...ext}>{tr('cta.book')}</a>
-        <a class="btn btn-ghost" href="#free">{h.hero.secondary}</a>
-      </div>
-    </div>
-    <div class="portrait">
-      <Image src={heroPhoto} alt={h.hero.photoAlt} widths={[420, 720]} sizes="(max-width: 860px) 420px, 480px" loading="eager" fetchpriority="high" />
-      <div class="tag"><div><b>{h.hero.tagName}</b>{h.hero.tagRole}</div><span class="badge">{h.hero.tagBadge}</span></div>
-    </div>
-  </div>
-</section>
+<Hero lang={lang} />
 
-<div class="stats on-cobalt"><div class="wrap">
-  {h.stats.map((s) => <div class="stat"><b>{s.n}</b><span>{s.label}</span></div>)}
+<div class="stats on-cobalt"><div class="wrap" data-stagger>
+  {h.stats.map((s) => <div class="stat"><b data-count>{s.n}</b><span>{s.label}</span></div>)}
 </div></div>
 
 <section style="padding-bottom:2.5rem"><div class="wrap">
-  <div class="head" style="margin-bottom:1.4rem"><div><span class="eyebrow">{h.requests.eyebrow}</span><h2 style="margin-top:.5rem">{h.requests.title}</h2></div></div>
-  <div class="chips">
+  <div data-reveal class="head" style="margin-bottom:1.4rem"><div><span class="eyebrow">{h.requests.eyebrow}</span><h2 style="margin-top:.5rem">{h.requests.title}</h2></div></div>
+  <div class="chips" data-stagger>
     {h.requests.items.map((r) => <a class="chip" href="#programs">{r}</a>)}
   </div>
 </div></section>
 
 <section id="programs" style="padding-top:2.5rem"><div class="wrap">
-  <div class="head">
+  <div data-reveal class="head">
     <div><span class="eyebrow">{h.programs.eyebrow}</span><h2 style="margin-top:.5rem">{h.programs.title}</h2><p>{h.programs.text}</p></div>
-    <a class="btn btn-line" href={BOT_URL} {...ext}>{h.programs.pick}</a>
+    <a class="btn btn-line" href={bl('leads', 'prog', 'pick')} {...ext}>{h.programs.pick}</a>
   </div>
-  <div class="programs">
+  <div class="programs" data-stagger>
     {h.programs.items.map((p) => (
       <article class="prog" id={`program-${p.id}`}>
         <div class="cover">{'badge' in p && p.badge && <span class="badge">{p.badge}</span>}<Icon name={p.icon} /></div>
@@ -65,7 +56,7 @@ const ext = { target: '_blank', rel: 'noopener' };
           <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <div class="foot"><span>{p.price}</span><a href={BOT_URL} {...ext}>{p.action} →</a></div>
+          <div class="foot"><span>{p.price}</span><a href={botLink(p.id === 'bazi' ? 'bazi' : p.id === 'tea' ? 'tea' : 'leads', 'prog', p.id)} {...ext}>{p.action} →</a></div>
         </div>
       </article>
     ))}
@@ -73,8 +64,8 @@ const ext = { target: '_blank', rel: 'noopener' };
 </div></section>
 
 <section id="learning" style="padding-top:0"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">{h.learning.eyebrow}</span><h2 style="margin-top:.5rem">{h.learning.title}</h2><p>{h.learning.text}</p></div></div>
-  <div class="learn">
+  <div data-reveal class="head"><div><span class="eyebrow">{h.learning.eyebrow}</span><h2 style="margin-top:.5rem">{h.learning.title}</h2><p>{h.learning.text}</p></div></div>
+  <div class="learn" data-stagger>
     <article class="card dark">
       <span class="badge">{h.learning.neuro.badge}</span>
       <h3>{h.learning.neuro.title}</h3>
@@ -90,6 +81,11 @@ const ext = { target: '_blank', rel: 'noopener' };
   </div>
 </div></section>
 
+<section class="band" aria-label={h.about.title}>
+    <div class="band-img" data-parallax="0.18"><Image src={seaMagic} alt="" widths={[960, 1600, 2048]} sizes="100vw" /></div>
+    <div class="wrap"><blockquote data-reveal>{h.about.paragraphs[2]}<cite>{h.hero.tagName}</cite></blockquote></div>
+  </section>
+
 {FEATURES.membership && (
   <section class="member" id="member"><div class="wrap member-grid">
     <div>
@@ -100,26 +96,26 @@ const ext = { target: '_blank', rel: 'noopener' };
     </div>
     <div class="plan">
       <div class="price"><b>{h.member.price}</b></div>
-      <a class="btn btn-cta" href={BOT_URL} {...ext}>{h.member.action}</a>
+      <a class="btn btn-cta" href={bl('leads', 'member')} {...ext}>{h.member.action}</a>
     </div>
   </div></section>
 )}
 
 <section id="free" style="padding-top:0"><div class="wrap">
-  <div class="free on-cobalt">
+  <div class="free on-cobalt" data-reveal>
     <div>
       <span class="eyebrow">{h.free.eyebrow}</span>
       <h2 style="margin-top:.5rem">{h.free.title}</h2>
       <p>{h.free.text}</p>
-      <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{h.free.action}</a>
+      <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'free')} {...ext}>{h.free.action}</a>
     </div>
-    <div class="photo"><Image src={freePhoto} alt={h.free.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 560px" /></div>
+    <div class="photo"><Image src={free.src} alt={h.free.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 560px" style={`object-position:${free.pos}`} data-parallax-img /></div>
   </div>
 </div></section>
 
 <section id="about"><div class="wrap about-grid">
-  <div class="photo"><Image src={aboutPhoto} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" /></div>
-  <div>
+  <div class="photo" data-reveal><Image src={about.src} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" style={`object-position:${about.pos}`} data-parallax-img /></div>
+  <div data-reveal>
     <span class="eyebrow">{h.about.eyebrow}</span>
     <h2 style="margin-top:.5rem">{h.about.title}</h2>
     <p class="sub">{h.about.subtitle}</p>
@@ -129,8 +125,8 @@ const ext = { target: '_blank', rel: 'noopener' };
 </div></section>
 
 <section id="why" style="padding-top:1rem"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">{h.why.eyebrow}</span><h2 style="margin-top:.5rem">{h.why.title}</h2></div></div>
-  <div class="why">
+  <div data-reveal class="head"><div><span class="eyebrow">{h.why.eyebrow}</span><h2 style="margin-top:.5rem">{h.why.title}</h2></div></div>
+  <div class="why" data-stagger>
     {h.why.items.map((w) => (
       <article><h3>{w.title}</h3><p>{w.text}</p><ul>{w.points.map((x) => <li>{x}</li>)}</ul></article>
     ))}
@@ -138,8 +134,8 @@ const ext = { target: '_blank', rel: 'noopener' };
 </div></section>
 
 <section class="reviews" id="reviews"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">{h.reviews.eyebrow}</span><h2 style="margin-top:.5rem">{h.reviews.title}</h2></div></div>
-  <div class="quotes">
+  <div data-reveal class="head"><div><span class="eyebrow">{h.reviews.eyebrow}</span><h2 style="margin-top:.5rem">{h.reviews.title}</h2></div></div>
+  <div class="quotes" data-stagger>
     {h.reviews.items.map((r) => (
       <figure class="quote">
         <p>«{r.text}»</p>
@@ -151,16 +147,16 @@ const ext = { target: '_blank', rel: 'noopener' };
 
 {FEATURES.events && (
   <section id="events"><div class="wrap">
-    <div class="head"><div><span class="eyebrow">{h.events.eyebrow}</span><h2 style="margin-top:.5rem">{h.events.title}</h2></div></div>
+    <div data-reveal class="head"><div><span class="eyebrow">{h.events.eyebrow}</span><h2 style="margin-top:.5rem">{h.events.title}</h2></div></div>
     <div class="events">
-      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={BOT_URL} {...ext}>{h.events.action} →</a></div>)}
+      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={bl('leads', 'event')} {...ext}>{h.events.action} →</a></div>)}
     </div>
   </div></section>
 )}
 
 <section class="shop-bg" id="shop"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">{h.shop.eyebrow}</span><h2 style="margin-top:.5rem">{h.shop.title}</h2><p>{h.shop.text}</p></div></div>
-  <div class="products">
+  <div data-reveal class="head"><div><span class="eyebrow">{h.shop.eyebrow}</span><h2 style="margin-top:.5rem">{h.shop.title}</h2><p>{h.shop.text}</p></div></div>
+  <div class="products" data-stagger>
     {h.shop.items.map((p) => (
       <article class="prod">
         <div class="img">
@@ -174,7 +170,7 @@ const ext = { target: '_blank', rel: 'noopener' };
             <span>{p.price}</span>
             {'href' in p && p.href
               ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
-              : <a class="btn btn-cta" href={BOT_URL} {...ext}>{p.action}</a>}
+              : <a class="btn btn-cta" href={botLink(p.id === 'tea' ? 'tea' : 'leads', 'shop', p.id.replace('-', ''))} {...ext}>{p.action}</a>}
           </div>
         </div>
       </article>
@@ -183,8 +179,8 @@ const ext = { target: '_blank', rel: 'noopener' };
 </div></section>
 
 <section id="ethics"><div class="wrap">
-  <div class="head"><div><span class="eyebrow">{h.rules.eyebrow}</span><h2 style="margin-top:.5rem">{h.rules.title}</h2><p>{h.rules.text}</p></div></div>
-  <div class="rules">
+  <div data-reveal class="head"><div><span class="eyebrow">{h.rules.eyebrow}</span><h2 style="margin-top:.5rem">{h.rules.title}</h2><p>{h.rules.text}</p></div></div>
+  <div class="rules" data-stagger>
     {h.rules.items.map((r, i) => <div class="rule"><span class="n">{String(i + 1).padStart(2, '0')}</span><h3>{r.title}</h3><p>{r.text}</p></div>)}
   </div>
 </div></section>
@@ -194,9 +190,13 @@ const ext = { target: '_blank', rel: 'noopener' };
     <span class="eyebrow">{h.faq.eyebrow}</span>
     <h2 style="margin-top:.5rem">{h.faq.title}</h2>
     <p style="margin-top:.8rem;color:var(--ink-soft)">{h.faq.text}</p>
-    <a class="btn btn-cta" style="margin-top:1.4rem" href={BOT_URL} {...ext}>{tr('cta.bot')}</a>
+    <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'faq')} {...ext}>{tr('cta.bot')}</a>
   </div>
   <div>
     {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
   </div>
 </div></section>
+
+<script>
+  import '../scripts/motion.ts';
+</script>

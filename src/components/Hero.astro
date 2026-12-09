@@ -1,0 +1,33 @@
+---
+// Hero головної: повноекранний hero зі згенерованим сутінковим фото, шари паралаксу, мерехтливі зорі.
+import { Image } from 'astro:assets';
+import heroMagic from '../assets/magic/magic-hero-twilight.jpg';
+import { botLink } from '../site';
+import { home } from '../i18n/home';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = home[lang];
+const tr = t(lang);
+/** Посилання в бот з міткою джерела; для англійської версії в кінці _en. */
+const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
+---
+<section class="hero-c on-cobalt" id="top">
+  <div class="bg" data-parallax="0.35"><Image src={heroMagic} alt={h.hero.photoAlt} widths={[900, 1400, 2048]} sizes="100vw" loading="eager" fetchpriority="high" /></div>
+  <div class="stars-layer" aria-hidden="true" data-parallax="0.15"></div>
+  <div class="mist" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="txt">
+      <div class="trust rise" style="--d:1"><span class="stars" aria-hidden="true">★★★★★</span><span>{h.hero.trust}</span></div>
+      <h1 class="rise" style="--d:2">{h.hero.titleA} <em>{h.hero.titleB}</em></h1>
+      <p class="lead rise" style="--d:3">{h.hero.lead}</p>
+      <div class="actions rise" style="--d:4">
+        <a class="btn btn-cta glow" href={bl('leads', 'hero')} target="_blank" rel="noopener">{tr('cta.book')}</a>
+        <a class="btn btn-ghost" href="#free">{h.hero.secondary}</a>
+      </div>
+    </div>
+  </div>
+  <svg class="gold" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 160 L210 120 L260 150 L470 70 L520 100 L760 30 L800 60 L1200 10" /></svg>
+</section>
