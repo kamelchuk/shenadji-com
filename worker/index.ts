@@ -75,7 +75,8 @@ async function toSheet(env: Env, l: Lead) {
     body.set(field, /^[=+\-@]/.test(v) ? `'${v}` : v);
   }
   const res = await fetch(env.LEAD_FORM_URL, { method: 'POST', body, redirect: 'manual' });
-  if (res.status >= 400) throw new Error(`form: ${res.status}`);
+  // Успішна відповідь Google Форми — 200 зі сторінкою «відповідь записано» (або редірект на неї).
+  if (res.status >= 400) throw new Error(`form: ${res.status} ${(await res.text()).slice(0, 200)}`);
   return 'ok';
 }
 
@@ -116,6 +117,11 @@ async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promis
   const lead = parseLead(raw);
   if (typeof lead === 'string') return json({ ok: false, error: lead }, 422);
 
+  // Самоперевірка запису в таблицю (без листа й Telegram): source=selftest, відповідь містить статус.
+  if (lead.source === 'selftest') {
+    try { return json({ ok: true, sheet: await toSheet(env, lead) }); }
+    catch (e) { return json({ ok: false, sheet: String(e) }, 502); }
+  }
   const results = await Promise.allSettled([toSheet(env, lead), toEmail(env, lead), toTelegram(env, lead)]);
   const names = ['sheet', 'email', 'telegram'];
   const status = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : 'error']));
