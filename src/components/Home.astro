@@ -1,57 +1,33 @@
 ---
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import heroPhoto from '../assets/photos/hero-sea-namaste.jpg';
-import aboutPhoto from '../assets/photos/about-portrait.png';
-import freePhoto from '../assets/photos/free-practice.jpg';
 import bowlMagic from '../assets/magic/magic-singing-bowl.jpg';
 import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
-import HeroA from './lab/HeroA.astro';
-import HeroB from './lab/HeroB.astro';
-import HeroC from './lab/HeroC.astro';
+import Hero from './Hero.astro';
+import '../styles/home-motion.css';
 import { BOT_URL, FEATURES } from '../site';
 import { home } from '../i18n/home';
 import { pathFor, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
 
-/** variant: версії головної з анімацією на /lab (a «Тиша», b «Світло», c «Магія»). Без нього — поточна головна. */
-interface Props { lang: Lang; variant?: 'a' | 'b' | 'c' }
-const { lang, variant } = Astro.props;
-const magic = variant === 'c';
-const free = magic ? { src: bowlMagic, pos: '50% 62%' } : { src: freePhoto, pos: '50% 50%' };
-const about = magic ? { src: beachMagic, pos: '50% 22%' } : { src: aboutPhoto, pos: '50% 50%' };
+// Головна у версії «Магія» (обрана 09.12.2026): згенеровані з оригінальних фото зображення,
+// поява при скролі, паралакс. Анімації: src/scripts/motion.ts і src/styles/home-motion.css.
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const free = { src: bowlMagic, pos: '50% 62%' };
+const about = { src: beachMagic, pos: '50% 22%' };
 const h = home[lang];
 const tr = t(lang);
 const ext = { target: '_blank', rel: 'noopener' };
 ---
+<script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
+
 {FEATURES.announce && (
   <div class="announce"><div class="wrap"><b>{h.announce.label}</b><span>{h.announce.text}</span></div></div>
 )}
 
-{variant === 'a' ? <HeroA lang={lang} /> : variant === 'b' ? <HeroB lang={lang} /> : variant === 'c' ? <HeroC lang={lang} /> : (
-<section class="hero on-cobalt" id="top">
-  <svg class="cracks" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 440 L180 400 L240 430 L420 320 L470 350 L640 230" fill="none" stroke="#C99396" stroke-width="1.3" />
-    <path d="M420 320 L400 240 L450 170" fill="none" stroke="#C99396" stroke-width="1" />
-  </svg>
-  <div class="wrap">
-    <div>
-      <div class="trust"><span class="stars" aria-hidden="true">★★★★★</span><span>{h.hero.trust}</span></div>
-      <h1>{h.hero.titleA} <em>{h.hero.titleB}</em></h1>
-      <p class="lead">{h.hero.lead}</p>
-      <div class="actions">
-        <a class="btn btn-cta" href={BOT_URL} {...ext}>{tr('cta.book')}</a>
-        <a class="btn btn-ghost" href="#free">{h.hero.secondary}</a>
-      </div>
-    </div>
-    <div class="portrait">
-      <Image src={heroPhoto} alt={h.hero.photoAlt} widths={[420, 720]} sizes="(max-width: 860px) 420px, 480px" loading="eager" fetchpriority="high" />
-      <div class="tag"><div><b>{h.hero.tagName}</b>{h.hero.tagRole}</div><span class="badge">{h.hero.tagBadge}</span></div>
-    </div>
-  </div>
-</section>
-)}
+<Hero lang={lang} />
 
 <div class="stats on-cobalt"><div class="wrap" data-stagger>
   {h.stats.map((s) => <div class="stat"><b data-count>{s.n}</b><span>{s.label}</span></div>)}
@@ -59,17 +35,9 @@ const ext = { target: '_blank', rel: 'noopener' };
 
 <section style="padding-bottom:2.5rem"><div class="wrap">
   <div data-reveal class="head" style="margin-bottom:1.4rem"><div><span class="eyebrow">{h.requests.eyebrow}</span><h2 style="margin-top:.5rem">{h.requests.title}</h2></div></div>
-  {variant === 'b' ? (
-    <div class="marquee" aria-label={h.requests.title}>
-      <div class="track">
-        {[0, 1].map((k) => h.requests.items.map((r) => <a class="chip" href="#programs" aria-hidden={k ? 'true' : undefined} tabindex={k ? -1 : undefined}>{r}</a>))}
-      </div>
-    </div>
-  ) : (
-    <div class="chips" data-stagger>
-      {h.requests.items.map((r) => <a class="chip" href="#programs">{r}</a>)}
-    </div>
-  )}
+  <div class="chips" data-stagger>
+    {h.requests.items.map((r) => <a class="chip" href="#programs">{r}</a>)}
+  </div>
 </div></section>
 
 <section id="programs" style="padding-top:2.5rem"><div class="wrap">
@@ -110,12 +78,10 @@ const ext = { target: '_blank', rel: 'noopener' };
   </div>
 </div></section>
 
-{magic && (
-  <section class="band" aria-label={h.about.title}>
+<section class="band" aria-label={h.about.title}>
     <div class="band-img" data-parallax="0.18"><Image src={seaMagic} alt="" widths={[960, 1600, 2048]} sizes="100vw" /></div>
     <div class="wrap"><blockquote data-reveal>{h.about.paragraphs[2]}<cite>{h.hero.tagName}</cite></blockquote></div>
   </section>
-)}
 
 {FEATURES.membership && (
   <section class="member" id="member"><div class="wrap member-grid">
@@ -227,3 +193,7 @@ const ext = { target: '_blank', rel: 'noopener' };
     {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
   </div>
 </div></section>
+
+<script>
+  import '../scripts/motion.ts';
+</script>
