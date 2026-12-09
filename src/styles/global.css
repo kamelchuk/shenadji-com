@@ -443,3 +443,6 @@ html.med-ok .med-locked{display:none}
 .prod .img .pic img,.pd-media .prod-img-frame .pic img{max-height:100%}
 .prod .img .pic .ebook{bottom:.2rem}
 .shop-dialog [hidden],.thanks-card [hidden]{display:none!important}
+.co-form p.zsu{display:flex;align-items:center;gap:.45rem;font-size:.76rem;font-weight:600;line-height:1.3;color:var(--cobalt)}
+.co-form .zsu .flag{flex:none;width:14px;height:10px;border-radius:2px;background:linear-gradient(#0057B7 50%,#FFD700 50%);box-shadow:0 0 0 1px rgba(16,42,92,.12)}
+.co-totals p.co-zsu{justify-content:flex-end;margin-top:.35rem}

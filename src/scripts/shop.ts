@@ -121,6 +121,9 @@ export function initShop() {
   const optSelect = (p: Product, l: Line) => p.options.length
     ? `<select data-line-opt="${esc(p.id)}" aria-label="${esc(t.option)}">${p.options.map((o, i) => `<option value="${i}"${i === l.opt ? ' selected' : ''}>${esc(o[lang])}</option>`).join('')}</select>` : '';
 
+  // Плашка «22% йде на підтримку ЗСУ», як на картках товарів.
+  const zsuHTML = (on: boolean) => (on ? `<p class="zsu co-zsu"><span class="flag" aria-hidden="true"></span>${esc(t.zsu)}</p>` : '');
+
   function startCheckout(id: string) {
     const p = find(id);
     if (!p || !canBuy(p)) return;
@@ -137,7 +140,7 @@ export function initShop() {
     const mp = find(main.id)!;
     itemsEl.innerHTML = `<div class="co-line co-main">
       <span class="thumb"><img src="${esc(mp.images[0] || '')}" alt="" /></span>
-      <div class="co-line-info"><b>${esc(mp[lang].title)}</b>${optSelect(mp, main)}</div>
+      <div class="co-line-info"><b>${esc(mp[lang].title)}</b>${optSelect(mp, main)}${zsuHTML(mp.zsu)}</div>
       <div class="co-qty" role="group" aria-label="${esc(t.qty)}">
         <button type="button" data-qty="-1" aria-label="−">−</button><output>${main.qty}</output><button type="button" data-qty="1" aria-label="+">+</button>
       </div>
@@ -191,7 +194,7 @@ export function initShop() {
       <span><b>${esc(t.pay[m][0])}</b><small>${esc(t.pay[m][1])}</small></span></label>`).join('');
     // Знижки військовим у магазині немає (рішення Юрія 09.12.2026): вона діє лише на послуги.
     const total = chosen.reduce((s, c) => s + c.p.price * c.l.qty, 0);
-    totals.innerHTML = `<p class="co-total"><span>${esc(t.total)}</span><b>${money(total, lang)}</b></p>`;
+    totals.innerHTML = `<p class="co-total"><span>${esc(t.total)}</span><b>${money(total, lang)}</b></p>${zsuHTML(chosen.some((c) => c.p.zsu))}`;
     submit.textContent = sel === 'wayforpay' || sel === 'monobank' ? t.submitPay : t.submit;
   }
 
