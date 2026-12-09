@@ -78,3 +78,8 @@
 /* Фото всередині рамок під паралакс */
 .free .photo,.about-grid .photo{position:relative}
 
+
+/* Рядок цифр: 5 позицій */
+.stats .wrap{grid-template-columns:repeat(5,1fr)}
+@media (max-width:900px){.stats .wrap{grid-template-columns:repeat(3,1fr);row-gap:1.4rem}}
+@media (max-width:560px){.stats .wrap{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}

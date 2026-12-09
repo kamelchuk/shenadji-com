@@ -23,8 +23,9 @@ export const home = {
     stats: [
       { n: '25+', label: 'років особистої практики' },
       { n: '15+', label: 'років роботи з людьми' },
-      { n: '[ N ]', label: 'учасників ретритів' },
-      { n: '[ N ]', label: 'підписників у Telegram' },
+      { n: '15+', label: 'країн, звідки клієнти' },
+      { n: '500+', label: 'учнів програм' },
+      { n: '5000+', label: 'клієнтів загалом' },
     ],
     requests: {
       eyebrow: 'З чим приходять',
@@ -173,8 +174,9 @@ export const home = {
     stats: [
       { n: '25+', label: 'years of personal practice' },
       { n: '15+', label: 'years of working with people' },
-      { n: '[ N ]', label: 'retreat participants' },
-      { n: '[ N ]', label: 'Telegram subscribers' },
+      { n: '15+', label: 'countries clients come from' },
+      { n: '500+', label: 'program students' },
+      { n: '5000+', label: 'clients in total' },
     ],
     requests: {
       eyebrow: 'What brings people here',
