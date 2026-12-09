@@ -131,7 +131,14 @@ async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promis
 
   // Самоперевірка запису в таблицю (без листа й Telegram): source=selftest, відповідь містить статус.
   if (lead.source === 'selftest') {
-    try { return json({ ok: true, sheet: await toSheet(env, lead) }); }
+    // Telegram перевіряємо без повідомлення Шені: getChat показує, чи бот бачить її чат.
+    let telegram = 'skip';
+    if (env.TG_BOT_TOKEN && env.TG_CHAT_ID) {
+      const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/getChat?chat_id=${encodeURIComponent(env.TG_CHAT_ID)}`);
+      const out = await r.json().catch(() => ({})) as { ok?: boolean; description?: string; result?: { type?: string } };
+      telegram = out.ok ? `ok (${out.result?.type})` : `error ${r.status}: ${out.description ?? ''}`;
+    } else telegram = `missing: ${[!env.TG_BOT_TOKEN && 'TG_BOT_TOKEN', !env.TG_CHAT_ID && 'TG_CHAT_ID'].filter(Boolean).join(', ')}`;
+    try { return json({ ok: true, sheet: await toSheet(env, lead), telegram }); }
     catch (e) { return json({ ok: false, sheet: String(e) }, 502); }
   }
   const results = await Promise.allSettled([toSheet(env, lead), toEmail(env, lead), toTelegram(env, lead)]);

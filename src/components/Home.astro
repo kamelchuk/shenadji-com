@@ -64,7 +64,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
               <em>{h.requests.courseText} →</em>
             </a>
           )}
-          <a class="btn btn-cta" href={bl('leads', 'req', r.id)} {...ext}>{h.requests.cta}</a>
+          <a class="btn btn-cta" href={bl('leads', 'req', r.id)} {...ext} data-order-open data-order-topic={r.name} data-order-format={/^(Менторство|Mentoring)/.test(r.formats[0]) ? 'mentoring' : 'session'} data-lead-source={`home_req_${r.id}`}>{h.requests.cta}</a>
         </div>
       </article>
     ))}
