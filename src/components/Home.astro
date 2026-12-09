@@ -4,16 +4,15 @@ import Icon from './Icon.astro';
 import bowlMagic from '../assets/magic/magic-singing-bowl.jpg';
 import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
-import kintsugiCover from '../assets/shop/kintsugi-cover.jpg';
-import neuroBox from '../assets/shop/neurocompass-box.webp';
-import teaBox from '../assets/shop/shena-tea.jpg';
+import ShopGrid from './ShopGrid.astro';
+import { shopText } from '../i18n/shop';
 import Hero from './Hero.astro';
 import LeadForm from './LeadForm.astro';
 import '../styles/home-motion.css';
 import { botLink, FEATURES } from '../site';
 
 import { home } from '../i18n/home';
-import { pathFor, type Lang } from '../i18n/utils';
+import { pathFor, localize, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
 
 // Головна у версії «Магія» (обрана 09.12.2026): згенеровані з оригінальних фото зображення,
@@ -29,16 +28,6 @@ const ext = { target: '_blank', rel: 'noopener' };
 const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
 // Програма чи товар → формат у формі замовлення (src/i18n/order.ts). Боти лишаються лише запасним href.
 const PROG_FORMAT: Record<string, string> = { individual: 'session', bazi: 'bazi', mentoring: 'mentoring', groups: 'groups', retreat: 'retreat', tea: 'tea' };
-// Чай як товар піде в майбутній магазин, тому його кнопка форму не відкриває.
-const SHOP_FORMAT: Record<string, string> = { 'kintsugi-e': 'kintsugi', 'kintsugi-p': 'kintsugi' };
-// Зображення товарів. Обкладинка «Кінцугі» з EPUB книги; коробка «Нейрокомпас» з лендінгу.
-const SHOP_IMG: Record<string, { src: ImageMetadata; kind: 'book' | 'box' | 'photo' }> = {
-  'kintsugi-e': { src: kintsugiCover, kind: 'book' },
-  'kintsugi-p': { src: kintsugiCover, kind: 'book' },
-  neurocompass: { src: neuroBox, kind: 'box' },
-  // Мокап круглих обгорток Шу Пуер і Білий (shena-tea/mlynets/mlynets-dva-4x5.jpg), поки немає справжнього фото.
-  tea: { src: teaBox, kind: 'photo' },
-};
 ---
 <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
 
@@ -217,33 +206,9 @@ const SHOP_IMG: Record<string, { src: ImageMetadata; kind: 'book' | 'box' | 'pho
 )}
 
 <section class="shop-bg" id="shop"><div class="wrap">
-  <div data-reveal class="head"><div><span class="eyebrow">{h.shop.eyebrow}</span><h2 style="margin-top:.5rem">{h.shop.title}</h2><p>{h.shop.text}</p></div></div>
-  <div class="products" data-stagger>
-    {h.shop.items.map((p) => (
-      <article class="prod">
-        <div class="img">
-          {'badge' in p && p.badge && <span class="badge">{p.badge}</span>}
-          {SHOP_IMG[p.id]
-            ? <div class={`pic pic-${SHOP_IMG[p.id].kind}`}>
-                <Image src={SHOP_IMG[p.id].src} alt={p.title} widths={[320, 520]} sizes="(max-width: 420px) 80vw, (max-width: 900px) 40vw, 240px" loading="lazy" />
-                {p.id === 'kintsugi-e' && <span class="ebook">{h.shop.ebookLabel}</span>}
-              </div>
-            : <svg viewBox="0 0 100 130" aria-hidden="true"><rect x="16" y="10" width="68" height="110" rx="4" fill="#102A5C" /><path d="M30 60 L45 70 L40 85 L55 100" stroke="#E59AB5" stroke-width="2" fill="none" /></svg>}
-        </div>
-        <div class="body">
-          <h3>{p.title}</h3>
-          <p>{p.text}</p>
-          <p class="zsu"><span class="flag" aria-hidden="true"></span>{h.shop.zsu}</p>
-          <div class="row">
-            <span>{p.price}</span>
-            {'href' in p && p.href
-              ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
-              : <a class="btn btn-cta" href={botLink(p.id === 'tea' ? 'tea' : 'leads', 'shop', p.id.replace('-', ''))} {...ext} {...(SHOP_FORMAT[p.id] ? { 'data-order-open': '', 'data-order-format': SHOP_FORMAT[p.id], 'data-order-topic': p.title, 'data-lead-source': `home_shop_${p.id}` } : {})}>{p.action}</a>}
-          </div>
-        </div>
-      </article>
-    ))}
-  </div>
+  <div data-reveal class="head"><div><span class="eyebrow">{shopText[lang].eyebrow}</span><h2 style="margin-top:.5rem">{shopText[lang].title}</h2><p>{shopText[lang].homeText}</p></div></div>
+  <ShopGrid lang={lang} limit={4} />
+  <p class="shop-all"><a class="btn btn-line" href={localize('/shop', lang)}>{shopText[lang].all} →</a></p>
 </div></section>
 
 <section id="ethics"><div class="wrap">

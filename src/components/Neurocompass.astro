@@ -29,7 +29,7 @@ const segs = (t: string) => t.split(' → ');
       <div class="hphoto" data-px="0.1"><img src={img('hero-shena-cutout.webp')} alt={c.hero.photoAlt} width="931" height="1396" fetchpriority="high" /></div>
       <div class="offer">
         <p>{c.hero.offerA} <b>{c.hero.offerB}</b></p>
-        <div class="row"><a class="btn" href="#order">{c.hero.cta}</a><span class="nc-price">{price}</span></div>
+        <div class="row"><a class="btn" href="#order" data-shop-buy="neurocompass">{c.hero.cta}</a><span class="nc-price">{price}</span></div>
         <small>{c.hero.terms}</small>
       </div>
     </div>
@@ -71,7 +71,7 @@ const segs = (t: string) => t.split(' → ');
       <div>
         <h2>{c.draw.title}</h2>
         <p style="margin-top:16px">{c.draw.text}</p>
-        <div class="row"><button class="btn" id="nc-again" type="button">{c.draw.again}</button><a class="btn ghost" href="#order">{c.draw.whole}</a></div>
+        <div class="row"><button class="btn" id="nc-again" type="button">{c.draw.again}</button><a class="btn ghost" href="#order" data-shop-buy="neurocompass">{c.draw.whole}</a></div>
         <p class="small">{c.draw.small}</p>
       </div>
     </div>
@@ -175,12 +175,12 @@ const segs = (t: string) => t.split(' → ');
       <img src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} loading="lazy" />
       <h2>{c.final.title}</h2>
       <p>{c.final.text}</p>
-      <a class="btn" href="#order">{c.hero.cta} · {price}</a>
+      <a class="btn" href="#order" data-shop-buy="neurocompass">{c.hero.cta} · {price}</a>
       <svg class="nc-gold nc-gold-sm" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 40 L120 30 L150 44 L280 18 L310 30 L450 10 L480 22 L600 6" /></svg>
     </div>
   </section>
 
-  <a class="nc-stick" id="nc-stick" href="#order" aria-hidden="true" tabindex="-1">{c.stickyCta} · {price}</a>
+  <a class="nc-stick" id="nc-stick" href="#order" data-shop-buy="neurocompass" aria-hidden="true" tabindex="-1">{c.stickyCta} · {price}</a>
 
   <script type="application/json" id="nc-data" set:html={JSON.stringify({ cards: c.draw.cards, example: c.draw.example, practice: c.draw.practice, required: c.order.form.required, pending: c.order.form.pending, bot: c.order.form.bot, currency: c.order.currency, locale: lang === 'uk' ? 'uk-UA' : 'en-US', labels: { name: c.order.form.name, tel: c.order.form.tel, np: c.order.form.np, qty: c.order.form.qty, pay: c.order.form.pay, total: c.order.form.total } })} />
 </div>
