@@ -83,3 +83,33 @@
 .stats .wrap{grid-template-columns:repeat(5,1fr)}
 @media (max-width:900px){.stats .wrap{grid-template-columns:repeat(3,1fr);row-gap:1.4rem}}
 @media (max-width:560px){.stats .wrap{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
+
+/* «Що вас турбує»: теми відкривають картку (затверджено Юрієм 09.12.2026) */
+.req-chips .chip{font:inherit;font-size:.92rem;cursor:pointer;min-height:44px}
+.req-chips .chip[aria-expanded=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.req-chips .chip:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.req-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.22,.7,.2,1)}
+.req-panel.open{grid-template-rows:1fr}
+.req-panel>div{overflow:hidden}
+.req-card{margin-top:1.4rem;display:grid;grid-template-columns:1.25fr .75fr;gap:2rem;padding:clamp(20px,3vw,36px);border-radius:22px;background:var(--cobalt-2,#102A5C);color:#F8F6F4;position:relative;overflow:hidden;opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.22,.7,.2,1),transform .6s cubic-bezier(.22,.7,.2,1)}
+.req-card[hidden]{display:none}
+.req-panel.open .req-card{opacity:1;transform:none}
+.req-card::before{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(217,119,155,.45),transparent 65%);pointer-events:none}
+.req-main{position:relative}
+.req-card .eyebrow{color:var(--rose-soft)}
+.req-card h3{color:#F8F6F4;font-size:clamp(1.4rem,2.6vw,1.9rem);margin-top:.5rem}
+.req-card p{color:#C9D2E3;margin:.8rem 0 0;max-width:56ch}
+.req-card .req-q{font-family:var(--display);color:var(--rose-soft);font-size:1.05rem;margin-top:1rem}
+.req-side{position:relative;border-left:1px solid rgba(248,246,244,.18);padding-left:1.6rem;display:flex;flex-direction:column;gap:.7rem}
+.req-side b{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-soft)}
+.req-side ul{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}
+.req-side li{display:flex;gap:.55rem;align-items:baseline}
+.req-side li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rose);flex:none;transform:translateY(-2px)}
+.req-course{display:block;margin:.4rem 0 .9rem;padding:.85rem 1rem;border-radius:14px;background:rgba(217,119,155,.14);border:1px solid rgba(217,119,155,.45);color:#F8F6F4;text-decoration:none;transition:background .2s,transform .3s cubic-bezier(.22,.7,.2,1)}
+.req-course:hover{background:rgba(217,119,155,.24);transform:translateY(-2px)}
+.req-course small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rose-soft);font-weight:700}
+.req-course span{font-family:var(--display);font-size:1.08rem}
+.req-course em{display:block;font-style:normal;font-size:.85rem;color:#C9D2E3;margin-top:.2rem}
+.req-side .btn{margin-top:auto;align-self:flex-start}
+@media(max-width:760px){.req-card{grid-template-columns:1fr}.req-side{border-left:0;border-top:1px solid rgba(248,246,244,.18);padding:1.2rem 0 0}}
+@media(prefers-reduced-motion:reduce){.req-panel,.req-card{transition:none}}
