@@ -25,6 +25,8 @@ const submit = Astro.props.submit ?? f.submit;
 </div>
 <!-- Пастка для ботів: людина це поле не бачить і не заповнює -->
 <div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+<!-- Військовим і ветеранам Шена дає знижку 50%: позначка йде в таблицю й у Telegram -->
+<label class="lead-veteran"><input type="checkbox" name="veteran" value="yes" /> <span><b>{f.veteran}</b><small>{f.veteranNote}</small></span></label>
 <label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span>{consent}</span></label>
 <p class="lead-error" data-lead-error hidden role="alert">{f.error}</p>
 <button class="btn btn-cta" type="submit">{submit}</button>
