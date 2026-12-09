@@ -4,7 +4,17 @@
  *  і прибрати public/_headers та Disallow у public/robots.txt. */
 export const NOINDEX = true;
 
-export const BOT_URL = 'https://t.me/shenateabadzibot';
+/** Telegram-боти (рішення Юрія 09.12.2026): окремий бот для кожного типу замовлень.
+ *  bazi — розбір карти Бацзи; tea — чай і чайні церемонії; leads — усі інші заявки (приходять Шені в особисті).
+ *  Ботів для чаю й заявок ще немає: поки вони ведуть на бот Бацзи. Коли з'являться, змінити тут один рядок. */
+export const BOTS = {
+  bazi: 'https://t.me/shenateabadzibot',
+  tea: 'https://t.me/shenateabadzibot', // TODO: окремий бот для чаю
+  leads: 'https://t.me/shenateabadzibot', // TODO: новий бот заявок (підтримка ?start=тема)
+};
+
+/** Основна кнопка «Записатися» на сайті веде в бот заявок. */
+export const BOT_URL = BOTS.leads;
 export const BOT_HANDLE = '@shenateabadzibot';
 
 export const SOCIAL = {

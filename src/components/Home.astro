@@ -6,7 +6,8 @@ import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
 import Hero from './Hero.astro';
 import '../styles/home-motion.css';
-import { BOT_URL, FEATURES } from '../site';
+import { BOT_URL, BOTS, FEATURES } from '../site';
+
 import { home } from '../i18n/home';
 import { pathFor, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
@@ -53,7 +54,7 @@ const ext = { target: '_blank', rel: 'noopener' };
           <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <div class="foot"><span>{p.price}</span><a href={BOT_URL} {...ext}>{p.action} →</a></div>
+          <div class="foot"><span>{p.price}</span><a href={p.id === 'bazi' ? BOTS.bazi : p.id === 'tea' ? BOTS.tea : BOT_URL} {...ext}>{p.action} →</a></div>
         </div>
       </article>
     ))}
@@ -167,7 +168,7 @@ const ext = { target: '_blank', rel: 'noopener' };
             <span>{p.price}</span>
             {'href' in p && p.href
               ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
-              : <a class="btn btn-cta" href={BOT_URL} {...ext}>{p.action}</a>}
+              : <a class="btn btn-cta" href={p.id === 'tea' ? BOTS.tea : BOT_URL} {...ext}>{p.action}</a>}
           </div>
         </div>
       </article>
