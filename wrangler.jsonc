@@ -26,6 +26,14 @@
   // TG_BOT_TOKEN, TG_CHAT_ID — бот сповіщень Шені в Telegram.
   "observability": { "enabled": true },
   // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,
-  // а він вимагає цей блок.
-  "previews": {}
+  // а він вимагає цей блок. Змінні з "vars" вище прев'ю НЕ успадковують, тому дублюємо.
+  // Секрети TG_* для прев'ю задаються окремо (Workers → shenadji-com → Previews → Variables and Secrets
+  // або `npx wrangler preview base-config secret put TG_BOT_TOKEN`). Без них прев'ю пише лише в таблицю.
+  "previews": {
+    "vars": {
+      "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
+      "LEAD_EMAIL_FROM": "site@shenadji.com",
+      "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse"
+    }
+  }
 }
