@@ -6,6 +6,7 @@ import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
 import Hero from './Hero.astro';
 import LeadForm from './LeadForm.astro';
+import OrderForm from './OrderForm.astro';
 import '../styles/home-motion.css';
 import { botLink, FEATURES } from '../site';
 
@@ -24,6 +25,8 @@ const tr = t(lang);
 const ext = { target: '_blank', rel: 'noopener' };
 /** Посилання в бот з міткою джерела; для англійської версії в кінці _en. */
 const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
+// Програма → формат у формі замовлення (Бацзи й чай мають власних ботів).
+const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 'mentoring', groups: 'groups', retreat: 'retreat' };
 ---
 <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
 
@@ -61,7 +64,7 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
               <em>{h.requests.courseText} →</em>
             </a>
           )}
-          <a class="btn btn-cta" href={bl('leads', 'req', r.id)} {...ext}>{h.requests.cta}</a>
+          <a class="btn btn-cta" href={bl('leads', 'req', r.id)} {...ext} data-order-open data-order-topic={r.name} data-order-format={/^(Менторство|Mentoring)/.test(r.formats[0]) ? 'mentoring' : 'session'} data-lead-source={`home_req_${r.id}`}>{h.requests.cta}</a>
         </div>
       </article>
     ))}
@@ -90,7 +93,7 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
 <section id="programs" style="padding-top:2.5rem"><div class="wrap">
   <div data-reveal class="head">
     <div><span class="eyebrow">{h.programs.eyebrow}</span><h2 style="margin-top:.5rem">{h.programs.title}</h2><p>{h.programs.text}</p></div>
-    <a class="btn btn-line" href={bl('leads', 'prog', 'pick')} {...ext}>{h.programs.pick}</a>
+    <a class="btn btn-line" href={bl('leads', 'prog', 'pick')} {...ext} data-order-open data-order-format="other" data-lead-source="home_prog_pick">{h.programs.pick}</a>
   </div>
   <div class="programs" data-stagger>
     {h.programs.items.map((p) => (
@@ -100,7 +103,9 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
           <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <div class="foot"><span>{p.price}</span><a href={botLink(p.id === 'bazi' ? 'bazi' : p.id === 'tea' ? 'tea' : 'leads', 'prog', p.id)} {...ext}>{p.action} →</a></div>
+          <div class="foot"><span>{p.price}</span>{p.id === 'bazi' || p.id === 'tea'
+            ? <a href={botLink(p.id as 'bazi' | 'tea', 'prog', p.id)} {...ext}>{p.action} →</a>
+            : <a href={botLink('leads', 'prog', p.id)} {...ext} data-order-open data-order-format={PROG_FORMAT[p.id] ?? 'other'} data-order-topic={p.title} data-lead-source={`home_prog_${p.id}`}>{p.action} →</a>}</div>
         </div>
       </article>
     ))}
@@ -159,6 +164,7 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
 </div></section>
 
 <LeadForm lang={lang} />
+<OrderForm lang={lang} />
 
 <section id="about"><div class="wrap about-grid">
   <div class="photo" data-reveal><Image src={about.src} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" style={`object-position:${about.pos}`} data-parallax-img /></div>

@@ -1,0 +1,106 @@
+---
+// Форма замовлення «Написати Шені»: контакти (як у формі медитацій) + вибір формату послуги чи продукту.
+// Один діалог на сторінку (id="order-dialog"). Відкривається будь-якою кнопкою чи посиланням з data-order-open:
+//   data-order-topic="Тривога"   тема, з якої людина прийшла (показується над формою і йде в таблицю);
+//   data-order-format="session"  id формату з ORDER_FORMATS, вибраний одразу;
+//   data-lead-source="home_req_anxiety"  мітка джерела для таблиці.
+// href кнопки лишається запасним шляхом (напр. бот), якщо браузер не підтримує <dialog>.
+// Відправка: /api/lead (worker/index.ts) → Google Таблиця, Telegram Шені, пошта.
+import Fields from './LeadFields.astro';
+import { ORDER_FORMATS, orderText } from '../i18n/order';
+import { meditationsText } from '../i18n/meditations';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = orderText[lang];
+const f = meditationsText[lang].form;
+---
+<dialog class="lead-dialog" id="order-dialog" aria-labelledby="order-title">
+  <button class="lead-close" type="button" data-order-close aria-label={f.close}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  <div data-order-body>
+    <span class="eyebrow">{t.eyebrow}</span>
+    <h2 id="order-title">{t.title}</h2>
+    <p class="lead-intro">{t.text}</p>
+    <p class="order-topic" data-order-topic-row hidden>{t.topic}: <b data-order-topic-text></b></p>
+    <form class="lead-form" data-order-form data-source="order" data-lang={lang} data-sending={f.sending} novalidate>
+      <input type="hidden" name="topic" value="" />
+      <Fields uid="order" lang={lang} consent={t.consent} submit={t.submit}>
+        <Fragment slot="before">
+          <label class="lf" for="order-format">{t.format}</label>
+          <select id="order-format" name="format" required>
+            <option value="" disabled selected>{t.formatPh}</option>
+            {ORDER_FORMATS.map((o) => <option value={o.id}>{o[lang]}</option>)}
+          </select>
+        </Fragment>
+      </Fields>
+    </form>
+  </div>
+  <div class="order-done" data-order-done hidden role="status">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+    <h2>{t.doneTitle}</h2>
+    <p class="lead-intro">{t.doneText}</p>
+    <button class="btn btn-cta" type="button" data-order-close>{t.doneClose}</button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('order-dialog') as HTMLDialogElement | null;
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>('[data-order-form]')!;
+    const body = dialog.querySelector<HTMLElement>('[data-order-body]')!;
+    const done = dialog.querySelector<HTMLElement>('[data-order-done]')!;
+    const topicRow = dialog.querySelector<HTMLElement>('[data-order-topic-row]')!;
+    const topicText = dialog.querySelector<HTMLElement>('[data-order-topic-text]')!;
+    const select = form.querySelector<HTMLSelectElement>('select[name="format"]')!;
+    const topicInput = form.querySelector<HTMLInputElement>('input[name="topic"]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const err = form.querySelector<HTMLElement>('[data-lead-error]')!;
+    const label = btn.textContent;
+
+    // Делегування: кнопки можуть з'являтися й ховатися (картки «Що вас турбує»).
+    document.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-order-open]');
+      if (!el || typeof dialog.showModal !== 'function') return;
+      e.preventDefault();
+      const topic = (el.dataset.orderTopic || '').trim();
+      topicInput.value = topic;
+      topicText.textContent = topic;
+      topicRow.hidden = !topic;
+      const fmt = el.dataset.orderFormat || '';
+      select.value = [...select.options].some((o) => o.value === fmt) ? fmt : '';
+      form.dataset.source = el.dataset.leadSource || 'order';
+      body.hidden = false; done.hidden = true; err.hidden = true;
+      dialog.showModal();
+      (select.value ? form.querySelector<HTMLInputElement>('input[name="name"]') : select)?.focus();
+    });
+    dialog.querySelectorAll('[data-order-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      btn.disabled = true;
+      btn.textContent = form.dataset.sending || '…';
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || String(res.status));
+        form.reset();
+        body.hidden = true; done.hidden = false;
+        done.querySelector<HTMLButtonElement>('button')?.focus();
+      } catch {
+        err.hidden = false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  }
+</script>

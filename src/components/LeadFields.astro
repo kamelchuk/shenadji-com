@@ -1,10 +1,14 @@
 ---
 import { meditationsText } from '../i18n/meditations';
 import type { Lang } from '../i18n/utils';
-interface Props { uid: string; lang: Lang }
+// consent і submit перекривають тексти форми медитацій (форма замовлення має свої); слот before — поля над контактами.
+interface Props { uid: string; lang: Lang; consent?: string; submit?: string }
 const { uid, lang } = Astro.props;
 const f = meditationsText[lang].form;
+const consent = Astro.props.consent ?? f.consent;
+const submit = Astro.props.submit ?? f.submit;
 ---
+<slot name="before" />
 <label class="lf" for={`${uid}-name`}>{f.name}</label>
 <input id={`${uid}-name`} name="name" required maxlength="100" autocomplete="name" placeholder={f.namePh} />
 <label class="lf" for={`${uid}-email`}>{f.email}</label>
@@ -21,6 +25,6 @@ const f = meditationsText[lang].form;
 </div>
 <!-- Пастка для ботів: людина це поле не бачить і не заповнює -->
 <div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-<label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span>{f.consent}</span></label>
+<label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span>{consent}</span></label>
 <p class="lead-error" data-lead-error hidden role="alert">{f.error}</p>
-<button class="btn btn-cta" type="submit">{f.submit}</button>
+<button class="btn btn-cta" type="submit">{submit}</button>
