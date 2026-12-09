@@ -85,4 +85,4 @@ src/
 | `site_shop_<id>` | магазин: `kintsugie`, `kintsugip`, `tea` |
 | `site_faq` | «Написати в Telegram-бот» біля FAQ |
 | `site_member`, `site_event` | членство й події (блоки поки вимкнені) |
-| `site_req_<тема>` | картки «Що вас турбує» (після затвердження текстів) |
+| `site_req_<тема>` | картки «Що вас турбує»: burnout, anxiety, meaning, shadow, worth, conflict, transition, founder |

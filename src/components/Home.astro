@@ -38,10 +38,53 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
 
 <section style="padding-bottom:2.5rem"><div class="wrap">
   <div data-reveal class="head" style="margin-bottom:1.4rem"><div><span class="eyebrow">{h.requests.eyebrow}</span><h2 style="margin-top:.5rem">{h.requests.title}</h2></div></div>
-  <div class="chips" data-stagger>
-    {h.requests.items.map((r) => <a class="chip" href="#programs">{r}</a>)}
+  <div class="chips req-chips" data-stagger role="group" aria-label={h.requests.title}>
+    {h.requests.items.map((r) => <button class="chip" type="button" aria-expanded="false" aria-controls={`req-${r.id}`} data-req={r.id}>{r.name}</button>)}
   </div>
+  <div class="req-panel" id="req-panel"><div>
+    {h.requests.items.map((r) => (
+      <article class="req-card" id={`req-${r.id}`} hidden>
+        <div class="req-main">
+          <span class="eyebrow">{r.name}</span>
+          <h3>{r.title}</h3>
+          <p>{r.text}</p>
+          <p class="req-q">{r.quote}</p>
+        </div>
+        <div class="req-side">
+          <b>{h.requests.fits}</b>
+          <ul>{r.formats.map((f) => <li>{f}</li>)}</ul>
+          {r.course && (
+            <a class="req-course" href={pathFor('runes', lang)}>
+              <small>{h.requests.courseLabel}</small>
+              <span>{h.requests.courseTitle}</span>
+              <em>{h.requests.courseText} →</em>
+            </a>
+          )}
+          <a class="btn btn-cta" href={bl('leads', 'req', r.id)} {...ext}>{h.requests.cta}</a>
+        </div>
+      </article>
+    ))}
+  </div></div>
 </div></section>
+
+<script>
+  // «Що вас турбує»: тема відкриває картку; повторне натискання згортає.
+  const chips = document.querySelector<HTMLElement>('.req-chips');
+  const panel = document.getElementById('req-panel');
+  if (chips && panel) {
+    let cur: string | null = null;
+    chips.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-req]');
+      if (!b) return;
+      const id = cur === b.dataset.req ? null : b.dataset.req!;
+      cur = id;
+      chips.querySelectorAll('button[data-req]').forEach((c) => c.setAttribute('aria-expanded', String(c.getAttribute('data-req') === id)));
+      if (!id) { panel.classList.remove('open'); return; }
+      panel.querySelectorAll<HTMLElement>('.req-card').forEach((c) => { c.hidden = c.id !== `req-${id}`; });
+      panel.classList.remove('open'); void panel.offsetWidth; panel.classList.add('open');
+    });
+  }
+</script>
 
 <section id="programs" style="padding-top:2.5rem"><div class="wrap">
   <div data-reveal class="head">
