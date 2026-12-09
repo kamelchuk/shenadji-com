@@ -134,7 +134,7 @@ export const home = {
         { id: 'kintsugi-e', badge: 'Готова', title: '«Кінцугі», електронна', text: 'Книга Шени у форматах PDF і EPUB.', price: '444 грн', action: 'Замовити' },
         { id: 'kintsugi-p', badge: 'Передзамовлення', title: '«Кінцугі», паперова', text: 'З автографом. Відправка після друку.', price: '888 грн', action: 'Передзамовити' },
         { id: 'neurocompass', title: 'Карти «Нейрокомпас»', text: 'Авторська МАК-колода з інструкцією.', price: '1369 грн', action: 'Детальніше', href: 'neurocompass' },
-        { id: 'tea', badge: '№ 01–50', title: 'Shena Tea, 100 г', text: 'Нумерована авторська упаковка. Два сорти.', price: '[ ціна ] грн', action: 'Замовити' },
+        { id: 'tea', badge: '№ 01–50', title: 'Shena Tea, 100 г', text: 'Нумерована авторська упаковка. Два сорти.', price: '1111 грн', action: 'Замовити' },
       ],
     },
     rules: {
@@ -294,7 +294,7 @@ export const home = {
         { id: 'kintsugi-e', badge: 'Available', title: '“Kintsugi”, e-book', text: 'Shena’s book in PDF and EPUB (Ukrainian).', price: '444 UAH', action: 'Order' },
         { id: 'kintsugi-p', badge: 'Pre-order', title: '“Kintsugi”, paperback', text: 'Signed. Ships after printing.', price: '888 UAH', action: 'Pre-order' },
         { id: 'neurocompass', title: '“Neurocompass” cards', text: 'Shena’s own metaphor card deck with a guide.', price: '1369 UAH', action: 'Learn more', href: 'neurocompass' },
-        { id: 'tea', badge: 'No. 01–50', title: 'Shena Tea, 100 g', text: 'Numbered signature packaging. Two blends.', price: '[ price ] UAH', action: 'Order' },
+        { id: 'tea', badge: 'No. 01–50', title: 'Shena Tea, 100 g', text: 'Numbered signature packaging. Two blends.', price: '1111 UAH', action: 'Order' },
       ],
     },
     rules: {
