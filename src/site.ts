@@ -1,8 +1,8 @@
 // Загальні налаштування сайту. Тут вмикаються й вимикаються блоки, поки немає даних.
 
-/** Поки сайт на прев'ю *.workers.dev: true. Перед підключенням shenadji.com поставити false
- *  і прибрати public/_headers та Disallow у public/robots.txt. */
-export const NOINDEX = true;
+/** true: просити пошуковики не індексувати (meta robots на всіх сторінках).
+ *  З підключенням shenadji.com вимкнено, сайт відкритий для індексації. */
+export const NOINDEX = false;
 
 export const BOT_URL = 'https://t.me/shenateabadzibot';
 export const BOT_HANDLE = '@shenateabadzibot';
