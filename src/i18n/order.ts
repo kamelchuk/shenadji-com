@@ -33,8 +33,6 @@ export const orderText = {
     doneTitle: 'Дякуємо, заявку отримано',
     doneText: 'Шена зв’яжеться з вами найближчим часом: на email або в Telegram, якщо ви його вказали.',
     doneClose: 'Добре',
-    military: 'Я військовослужбовець чи ветеран',
-    militaryNote: 'Знижка 50%',
   },
   en: {
     eyebrow: 'Request',
@@ -48,7 +46,5 @@ export const orderText = {
     doneTitle: 'Thank you, we got your request',
     doneText: 'Shena will contact you soon by email, or in Telegram if you left it.',
     doneClose: 'OK',
-    military: 'I serve in the military or I am a veteran',
-    militaryNote: '50% discount',
   },
 } as const;

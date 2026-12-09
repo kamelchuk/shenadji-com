@@ -1,7 +1,7 @@
 ---
 import { meditationsText } from '../i18n/meditations';
 import type { Lang } from '../i18n/utils';
-// consent і submit перекривають тексти форми медитацій (форма замовлення має свої); слот before — поля над контактами, after — під контактами.
+// consent і submit перекривають тексти форми медитацій (форма замовлення має свої); слот before — поля над контактами.
 interface Props { uid: string; lang: Lang; consent?: string; submit?: string }
 const { uid, lang } = Astro.props;
 const f = meditationsText[lang].form;
@@ -23,7 +23,6 @@ const submit = Astro.props.submit ?? f.submit;
     <input id={`${uid}-phone`} name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder={f.phonePh} />
   </div>
 </div>
-<slot name="after" />
 <!-- Пастка для ботів: людина це поле не бачить і не заповнює -->
 <div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
 <label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span>{consent}</span></label>

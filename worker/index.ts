@@ -27,15 +27,12 @@ interface Env {
 interface Lead {
   name: string; email: string; telegram: string; phone: string;
   topic: string; source: string; lang: string; page: string;
-  military: boolean;
 }
 
 const TOPICS: Record<string, string> = {
   home_free: 'Безкоштовні медитації',
   meditations_page: 'Безкоштовні медитації',
 };
-
-const MILITARY = '🎖 Військовий/ветеран: знижка 50%';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -60,17 +57,13 @@ function parseLead(raw: Record<string, unknown>): Lead | string {
     const subject = clean(raw.topic, 100);
     topic = subject ? `${fmt.uk} · ${subject}` : fmt.uk;
   }
-  // Галочка «Я військовослужбовець чи ветеран» у формі замовлення: Шена може дати знижку 50%.
-  const military = raw.military === 'yes';
-  if (military) topic += ` · ${MILITARY}`;
-  return { name, email, telegram, phone, source, lang, topic, military, page: clean(raw.page, 120) };
+  return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120) };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 function lines(l: Lead): [string, string][] {
   return [
-    ...(l.military ? [['Статус', MILITARY] as [string, string]] : []),
     ['Ім’я', l.name], ['Email', l.email], ['Telegram', l.telegram || '—'], ['Телефон', l.phone || '—'],
     ['Що хоче', l.topic], ['Джерело', `${l.source} · ${l.page || '/'}`], ['Мова', l.lang.toUpperCase()],
   ];
