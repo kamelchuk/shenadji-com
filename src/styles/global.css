@@ -160,7 +160,7 @@ header.site .btn{padding:.55rem 1.1rem;font-size:.85rem}
 .shop-bg{background:var(--milk-2);border-block:1px solid var(--line)}
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
 .prod{background:var(--milk);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.prod .img{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;background:var(--powder);position:relative}
+.prod .img{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 35% 30%,#F3EDE8 0%,#ECE4DE 55%,#E6DCD5 100%);position:relative}
 .prod .img svg{width:58%;height:auto}
 .prod .img .badge{position:absolute;top:.8rem;left:.8rem}
 .prod .img .badge{z-index:2}
