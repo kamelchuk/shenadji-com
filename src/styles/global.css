@@ -168,6 +168,8 @@ header.site .btn{padding:.55rem 1.1rem;font-size:.85rem}
 .prod .pic img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 .prod .pic-book img{border-radius:2px 5px 5px 2px;box-shadow:0 14px 28px -10px rgba(16,42,92,.45),0 2px 6px rgba(16,42,92,.18)}
 .prod .pic-box{height:92%}
+.prod .pic-photo{position:absolute;inset:0;height:auto}
+.prod .pic-photo img{width:100%;height:100%;max-width:none;object-fit:cover}
 .prod .pic-box img{filter:drop-shadow(0 12px 18px rgba(16,42,92,.25))}
 .prod .pic .ebook{position:absolute;left:50%;bottom:-.75rem;transform:translateX(-50%);white-space:nowrap;background:var(--rose,#D9779B);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.38rem .8rem;border-radius:999px;box-shadow:0 4px 12px rgba(16,42,92,.3)}
 .prod .body{padding:1.1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
