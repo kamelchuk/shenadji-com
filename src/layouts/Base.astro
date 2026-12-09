@@ -11,12 +11,14 @@ interface Props {
   description?: string;
   /** Адреса цієї сторінки іншою мовою, якщо slug відрізняється. */
   alternate?: string;
+  /** true: сторінку не індексувати (напр. /meditations після реєстрації). */
+  noindex?: boolean;
 }
 
 const lang: Lang = getLang(Astro.url);
 const other: Lang = lang === 'uk' ? 'en' : 'uk';
 const tr = t(lang);
-const { title, description = tr('site.description') } = Astro.props;
+const { title, description = tr('site.description'), noindex = false } = Astro.props;
 const alternate = Astro.props.alternate ?? switchLang(Astro.url, other);
 const fullTitle = title ? `${title} · Shena Dji` : tr('site.title');
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -28,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {NOINDEX && <meta name="robots" content="noindex, nofollow" />}
+    {(NOINDEX || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={other} href={new URL(alternate, Astro.site)} />
     <link rel="alternate" hreflang={lang} href={canonical} />

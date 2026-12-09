@@ -1,0 +1,26 @@
+---
+import { meditationsText } from '../i18n/meditations';
+import type { Lang } from '../i18n/utils';
+interface Props { uid: string; lang: Lang }
+const { uid, lang } = Astro.props;
+const f = meditationsText[lang].form;
+---
+<label class="lf" for={`${uid}-name`}>{f.name}</label>
+<input id={`${uid}-name`} name="name" required maxlength="100" autocomplete="name" placeholder={f.namePh} />
+<label class="lf" for={`${uid}-email`}>{f.email}</label>
+<input id={`${uid}-email`} name="email" type="email" required maxlength="150" autocomplete="email" inputmode="email" placeholder={f.emailPh} />
+<div class="lead-pair">
+  <div>
+    <label class="lf" for={`${uid}-tg`}>{f.telegram} <span>{f.optional}</span></label>
+    <input id={`${uid}-tg`} name="telegram" maxlength="64" autocomplete="off" autocapitalize="off" placeholder={f.telegramPh} />
+  </div>
+  <div>
+    <label class="lf" for={`${uid}-phone`}>{f.phone} <span>{f.optional}</span></label>
+    <input id={`${uid}-phone`} name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder={f.phonePh} />
+  </div>
+</div>
+<!-- Пастка для ботів: людина це поле не бачить і не заповнює -->
+<div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+<label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span>{f.consent}</span></label>
+<p class="lead-error" data-lead-error hidden role="alert">{f.error}</p>
+<button class="btn btn-cta" type="submit">{f.submit}</button>

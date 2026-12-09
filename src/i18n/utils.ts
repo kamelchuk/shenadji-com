@@ -24,6 +24,7 @@ export function switchLang(url: URL, to: Lang): string {
 export const PATHS = {
   neurocompass: { uk: '/neurocompass', en: '/neurocompass' },
   runes: { uk: '/programs/24-runy', en: '/programs/24-runes' },
+  meditations: { uk: '/meditations', en: '/meditations' },
 } as const;
 
 export function pathFor(key: keyof typeof PATHS, lang: Lang): string {

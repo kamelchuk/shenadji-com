@@ -1,0 +1,84 @@
+---
+// Форма «Отримати практики»: ім'я та email обов'язкові, Telegram і телефон за бажанням.
+// Відправляє JSON на /api/lead (worker/index.ts): заявка йде в Google Таблицю, на пошту Шені й у Telegram.
+// Після успіху запам'ятовує доступ у браузері й веде на сторінку медитацій.
+// mode="dialog": модальне вікно (відкривається кнопками з data-lead-open); mode="inline": форма на сторінці.
+import Fields from './LeadFields.astro';
+import { meditationsText } from '../i18n/meditations';
+import { pathFor, type Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; mode?: 'dialog' | 'inline'; source?: string }
+const { lang, mode = 'dialog', source = 'home_free' } = Astro.props;
+const f = meditationsText[lang].form;
+const target = pathFor('meditations', lang);
+const uid = mode === 'dialog' ? 'lead-d' : 'lead-i';
+---
+{mode === 'dialog' ? (
+  <dialog class="lead-dialog" id="lead-dialog" aria-labelledby={`${uid}-title`}>
+    <button class="lead-close" type="button" data-lead-close aria-label={f.close}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    <span class="eyebrow">{f.eyebrow}</span>
+    <h2 id={`${uid}-title`}>{f.title}</h2>
+    <p class="lead-intro">{f.text}</p>
+    <form class="lead-form" data-lead-form data-target={target} data-source={source} data-lang={lang} data-sending={f.sending} novalidate>
+      <Fields uid={uid} lang={lang} />
+    </form>
+  </dialog>
+) : (
+  <div class="lead-card">
+    <span class="eyebrow">{f.eyebrow}</span>
+    <h2 id={`${uid}-title`}>{f.title}</h2>
+    <p class="lead-intro">{f.text}</p>
+    <form class="lead-form" data-lead-form data-target={target} data-source={source} data-lang={lang} data-sending={f.sending} data-inline novalidate>
+      <Fields uid={uid} lang={lang} />
+    </form>
+  </div>
+)}
+
+<script>
+  type Stored = { name: string; t: number };
+  const KEY = 'shena_meditations';
+
+  const dialog = document.getElementById('lead-dialog') as HTMLDialogElement | null;
+  document.querySelectorAll<HTMLElement>('[data-lead-open]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (!dialog || typeof dialog.showModal !== 'function') return; // без підтримки dialog просто йдемо за посиланням
+      e.preventDefault();
+      const form = dialog.querySelector<HTMLFormElement>('[data-lead-form]');
+      if (form && el.dataset.leadSource) form.dataset.source = el.dataset.leadSource;
+      dialog.showModal();
+      dialog.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    });
+  });
+  dialog?.querySelector('[data-lead-close]')?.addEventListener('click', () => dialog.close());
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const err = form.querySelector<HTMLElement>('[data-lead-error]')!;
+    const label = btn.textContent;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      btn.disabled = true;
+      btn.textContent = form.dataset.sending || '…';
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || String(res.status));
+        try { localStorage.setItem(KEY, JSON.stringify({ name: data.name.trim(), t: Date.now() } satisfies Stored)); } catch {}
+        if (form.dataset.inline !== undefined) location.reload();
+        else location.href = form.dataset.target!;
+      } catch {
+        err.hidden = false;
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  });
+</script>

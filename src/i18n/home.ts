@@ -70,8 +70,9 @@ export const home = {
     },
     free: {
       eyebrow: 'Безкоштовно',
-      title: 'Медитація «Повернення до тиші», 15 хвилин',
-      text: 'Перша практика від Шени, щоб відчути її метод на собі. Напишіть боту, і практика прийде в Telegram.',
+      title: 'Медитації повернення до тиші',
+      text: 'Три практики від Шени, щоб відчути її метод на собі. Залиште ім’я та email, і одразу відкриється сторінка з практиками.',
+      items: ['Медитація Дух', 'Медитація Сили', 'Практика Компас'],
       action: 'Отримати практику',
       photoAlt: 'Шена Джи медитує на терасі',
     },
@@ -227,9 +228,10 @@ export const home = {
     },
     free: {
       eyebrow: 'Free',
-      title: '“Return to Stillness” meditation, 15 minutes',
-      text: 'A first practice from Shena, to feel her method for yourself. Message the bot and the practice arrives in Telegram.',
-      action: 'Get the practice',
+      title: 'Meditations for returning to stillness',
+      text: 'Practices from Shena, to feel her method for yourself. Leave your name and email and the page with the practices opens right away.',
+      items: ['Spirit Meditation', 'Strength Meditation', 'Compass Practice', 'Quantum DAO Meditation (English)'],
+      action: 'Get the practices',
       photoAlt: 'Shena Dji meditating on a terrace',
     },
     about: {
