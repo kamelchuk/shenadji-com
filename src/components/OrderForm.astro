@@ -33,6 +33,10 @@ const f = meditationsText[lang].form;
             {ORDER_FORMATS.map((o) => <option value={o.id}>{o[lang]}</option>)}
           </select>
         </Fragment>
+        <label class="order-military" slot="after">
+          <input type="checkbox" name="military" value="yes" />
+          <span><b>{t.military}</b><small>{t.militaryNote}</small></span>
+        </label>
       </Fields>
     </form>
   </div>

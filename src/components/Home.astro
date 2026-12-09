@@ -230,6 +230,7 @@ const SHOP_IMG: Record<string, { src: ImageMetadata; kind: 'book' | 'box' }> = {
         <div class="body">
           <h3>{p.title}</h3>
           <p>{p.text}</p>
+          <p class="zsu"><span class="flag" aria-hidden="true"></span>{h.shop.zsu}</p>
           <div class="row">
             <span>{p.price}</span>
             {'href' in p && p.href
