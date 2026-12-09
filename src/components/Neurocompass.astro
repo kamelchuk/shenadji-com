@@ -11,6 +11,8 @@ const img = (f: string) => `/neurocompass/${f}`;
 const fmt = (n: number) => `${n.toLocaleString(lang === 'uk' ? 'uk-UA' : 'en-US')} ${c.order.currency}`;
 const price = fmt(PRICE_UAH);
 const aboutHref = `${localize('/', lang)}#about`;
+// «Образ → асоціації → …» розбиваємо на кроки, щоб підсвічувати їх по черзі
+const segs = (t: string) => t.split(' → ');
 ---
 <div class="nc" data-lang={lang}>
   <div class="nc-sub" aria-label={lang === 'uk' ? 'Розділи сторінки' : 'Page sections'}>
@@ -35,7 +37,7 @@ const aboutHref = `${localize('/', lang)}#about`;
 
   <section class="band" id="how">
     <div class="wrap how">
-      <div class="card" aria-label={c.how.card.label}>
+      <div class="card tilt" id="nc-anat" aria-label={c.how.card.label}>
         <span class="tag">{c.how.card.tag}</span><span class="n">{c.how.card.n}</span>
         <div class="ph">{c.how.card.ph}</div>
         <div class="pr"><b>{c.how.card.prB}</b> {c.how.card.pr}</div>
@@ -44,7 +46,7 @@ const aboutHref = `${localize('/', lang)}#about`;
       <div>
         <h2>{c.how.title}</h2>
         <p style="margin-top:16px;font-size:18px;color:var(--mute)">{c.how.text}</p>
-        <ul class="steps">
+        <ul class="steps" id="nc-steps">
           {c.how.steps.map(([b, t], i) => <li><i>{i + 1}</i><div><b>{b}</b>{t}</div></li>)}
         </ul>
         <p class="nc-quote">{c.how.quote}</p>
@@ -88,7 +90,7 @@ const aboutHref = `${localize('/', lang)}#about`;
           <div class="wcard"><img src={img(w.img)} alt="" loading="lazy" style={`object-position:${w.pos}`} /><div><span class="lbl">{w.lbl}</span><h3>{w.h}</h3><p>{w.p}</p></div></div>
         ))}
       </div>
-      <img class="fan" src={img('cards-fan-blue.webp')} alt={c.who.fanAlt} loading="lazy" />
+      <img class="fan" src={img('cards-fan-blue.webp')} alt={c.who.fanAlt} loading="lazy" width="1557" height="654" />
       <p style="text-align:center;font-family:Prata,serif;font-size:22px;color:var(--cob);margin-top:10px">{c.who.fan}</p>
     </div>
   </section>
@@ -103,8 +105,8 @@ const aboutHref = `${localize('/', lang)}#about`;
         {c.cmp.rows.map((r) => (
           <>
             <div class="k">{r.k}</div>
-            <div class:list={[{ flow: 'flow' in r }]}>{r.a}</div>
-            <div class:list={['ncc', { flow: 'flow' in r }]}>{r.b}</div>
+            <div class:list={[{ flow: 'flow' in r }]}>{'flow' in r ? segs(r.a).map((x, i) => <>{i > 0 && <span class="fa"> → </span>}<span class="fs">{x}</span></>) : r.a}</div>
+            <div class:list={['ncc', { flow: 'flow' in r }]}>{'flow' in r ? segs(r.b).map((x, i) => <>{i > 0 && <span class="fa"> → </span>}<span class="fs">{x}</span></>) : r.b}</div>
           </>
         ))}
         <div class="k">{c.cmp.fitK}</div>
@@ -148,7 +150,7 @@ const aboutHref = `${localize('/', lang)}#about`;
         <p class="status">{c.author.status}</p>
         <p style="font-size:18px">{c.author.lead}</p>
         <ul class="alist">{c.author.items.map((x) => <li>{x}</li>)}</ul>
-        <div class="nums">{c.author.nums.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+        <div class="nums">{c.author.nums.map(([b, s]) => <div><b data-count={parseInt(b, 10)}>{b}</b><span>{s}</span></div>)}</div>
         <p style="margin-top:22px"><a class="btn ghost" style="color:var(--cob)" href={aboutHref}>{c.author.more}</a></p>
       </div>
     </div>
@@ -169,6 +171,8 @@ const aboutHref = `${localize('/', lang)}#about`;
       <a class="btn" href="#order">{c.hero.cta} · {price}</a>
     </div>
   </section>
+
+  <a class="nc-stick" id="nc-stick" href="#order" aria-hidden="true" tabindex="-1">{c.stickyCta} · {price}</a>
 
   <script type="application/json" id="nc-data" set:html={JSON.stringify({ cards: c.draw.cards, example: c.draw.example, practice: c.draw.practice, required: c.order.form.required, pending: c.order.form.pending, bot: c.order.form.bot, currency: c.order.currency, locale: lang === 'uk' ? 'uk-UA' : 'en-US', labels: { name: c.order.form.name, tel: c.order.form.tel, np: c.order.form.np, qty: c.order.form.qty, pay: c.order.form.pay, total: c.order.form.total } })} />
 </div>
@@ -194,7 +198,9 @@ const aboutHref = `${localize('/', lang)}#about`;
   };
   pick();
   flip.addEventListener('click', () => { if (!flip.classList.contains('on')) pick(); flip.classList.toggle('on'); });
+  flip.addEventListener('animationend', () => flip.classList.remove('shuf'));
   document.getElementById('nc-again')!.addEventListener('click', () => {
+    flip.classList.remove('shuf'); void flip.offsetWidth; flip.classList.add('shuf');
     flip.classList.remove('on');
     setTimeout(() => { pick(); flip.classList.add('on'); }, 450);
   });
@@ -232,4 +238,101 @@ const aboutHref = `${localize('/', lang)}#about`;
     ok.replaceChildren(document.createTextNode(data.pending), pre, a);
     navigator.clipboard?.writeText(summary).catch(() => {});
   });
+</script>
+
+<script>
+  // Анімації лендінгу. Лише CSS + IntersectionObserver, без бібліотек.
+  // Якщо в системі ввімкнено «зменшити рух» або браузер старий, нічого не вмикаємо.
+  const root = document.querySelector<HTMLElement>('.nc');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root && !calm && 'IntersectionObserver' in window) {
+    const $$ = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
+
+    // 1. Поява при прокручуванні; у групах елементи йдуть по черзі
+    const groups: [string, number][] = [
+      ['.band h2', 0], ['.how .tilt', 0], ['#nc-steps li', 110], ['.nc-quote', 0], ['.flip', 0], ['.dgrid > div', 0],
+      ['.args > .arg', 90], ['.wgrid > .wcard', 120], ['.fan', 0], ['.cmp > div', 0],
+      ['.ogrid > div', 0], ['.oform', 0], ['.pics img', 140], ['.alist li', 70], ['.nums > div', 120],
+      ['.nc-faq details', 70], ['.final img', 0], ['.final p', 0], ['.final .btn', 0],
+    ];
+    groups.forEach(([sel, step]) => $$(sel).forEach((el, i) => {
+      el.dataset.rv = '';
+      if (step) el.style.setProperty('--d', `${Math.min(i, 8) * step}ms`);
+    }));
+    // Порівняння: рядок за рядком, а стовпчик «Нейрокомпас» трохи пізніше за МАК
+    let row = -1;
+    $$('.cmp > div').forEach((el) => {
+      if (el.classList.contains('k') || el.classList.contains('k0')) row++;
+      const col = el.classList.contains('ncc') ? 2 : el.classList.contains('k') || el.classList.contains('k0') ? 0 : 1;
+      el.style.setProperty('--d', `${Math.min(row, 6) * 60 + col * 180}ms`);
+    });
+    $$('.cmp .flow').forEach((cell) => cell.querySelectorAll<HTMLElement>('.fs, .fa').forEach((s, i) => s.style.setProperty('--i', String(Math.floor((i + 1) / 2)))));
+
+    // 7. Лічильники 25+, 15+, 72 від нуля
+    const count = (b: HTMLElement) => {
+      const to = Number(b.dataset.count); const tail = (b.textContent || '').replace(/^\d+/, '');
+      const t0 = performance.now(); const dur = 1400;
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
+        b.textContent = Math.round(to * e) + tail;
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target as HTMLElement;
+      io.unobserve(el);
+      el.classList.add('in');
+      setTimeout(() => el.classList.add('done'), 1300);
+      el.querySelectorAll<HTMLElement>('[data-count]').forEach(count);
+      if (el.classList.contains('flow')) el.classList.add('lit');
+    }), { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+    $$('[data-rv]').forEach((el) => io.observe(el));
+    root.classList.add('nc-anim');
+
+    // 3. Будова картки: нахил за курсором (лише миша) і підсвітка частин разом із кроками
+    const card = document.getElementById('nc-anat');
+    const steps = $$('#nc-steps li');
+    if (card) {
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
+          card.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 12}deg`);
+        });
+        card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+      }
+      let cur = -1; let timer = 0; let held = false;
+      const show = (i: number) => {
+        cur = i;
+        card.classList.remove('hl-0', 'hl-1', 'hl-2');
+        card.classList.toggle('hl', i >= 0);
+        if (i >= 0) card.classList.add(`hl-${i}`);
+        steps.forEach((s, j) => s.classList.toggle('act', j === i));
+      };
+      const loop = () => { if (!held) show((cur + 1) % steps.length); };
+      new IntersectionObserver(([en]) => {
+        clearInterval(timer);
+        if (en.isIntersecting) { timer = window.setInterval(loop, 2400); setTimeout(loop, 900); } else show(-1);
+      }, { threshold: 0.35 }).observe(card.closest('.how')!);
+      steps.forEach((s, j) => {
+        s.addEventListener('pointerenter', () => { held = true; show(j); });
+        s.addEventListener('pointerleave', () => { held = false; });
+      });
+    }
+
+    // 9. Липка кнопка на телефоні: після hero, ховається біля форми й фіналу
+    const stick = document.getElementById('nc-stick');
+    if (stick) {
+      const seen = new Map<Element, boolean>();
+      const blockers = [root.querySelector('.nc-hero'), root.querySelector('#order'), root.querySelector('.final')].filter(Boolean) as Element[];
+      const so = new IntersectionObserver((entries) => {
+        entries.forEach((en) => seen.set(en.target, en.isIntersecting));
+        stick.classList.toggle('show', !blockers.some((b) => seen.get(b)));
+      });
+      blockers.forEach((b) => so.observe(b));
+    }
+  }
 </script>

@@ -147,3 +147,61 @@
 .nc .ok a{color:inherit;font-weight:700}
 .nc .seller{margin-top:14px;font-size:13px;color:var(--mute)}
 .nc .flip{color:inherit}
+
+/* ===== Анімації (PR 5). Вмикаються лише класом .nc-anim, який JS ставить,
+   коли користувач не просив зменшити рух. Без JS і з reduced-motion сторінка статична. ===== */
+.nc{--ease:cubic-bezier(.22,.7,.2,1)}
+.nc .nc-stick{display:none}
+@media (prefers-reduced-motion:no-preference){
+  /* 1. Поява при прокручуванні: м'який підйом + проявлення, --d задає черговість */
+  .nc.nc-anim [data-rv]{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease) var(--d,0ms),transform .8s var(--ease) var(--d,0ms)}
+  .nc.nc-anim [data-rv].in{opacity:1;transform:none}
+  /* 2. Hero: по черзі заголовок, фото, пропозиція; напис виринає знизу; «дихаюче» світло */
+  .nc.nc-anim .nc-hero .ttl,.nc.nc-anim .nc-hero .offer{animation:ncUp 1s var(--ease) both}
+  .nc.nc-anim .nc-hero .hphoto{animation:ncFade 1.2s var(--ease) .15s both}
+  .nc.nc-anim .nc-hero .offer{animation-delay:.35s}
+  .nc.nc-anim .nc-hero .wordmark{animation:ncRise 1.4s var(--ease) .5s both}
+  .nc.nc-anim .hphoto{position:relative}
+  .nc.nc-anim .hphoto::before{content:"";position:absolute;inset:8% -10% 0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(201,147,150,.45),rgba(201,147,150,0));animation:ncBreath 7s ease-in-out infinite}
+  /* 3. Будова картки: нахил за курсором, підсвітка частин синхронно з кроками */
+  .nc.nc-anim .tilt{transition:transform .4s var(--ease),box-shadow .4s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .nc.nc-anim .tilt .ph,.nc.nc-anim .tilt .pr,.nc.nc-anim .tilt .be{transition:opacity .5s,transform .5s var(--ease),box-shadow .5s}
+  .nc.nc-anim .tilt.hl .ph,.nc.nc-anim .tilt.hl .pr,.nc.nc-anim .tilt.hl .be{opacity:.45}
+  .nc.nc-anim .tilt.hl-0 .ph,.nc.nc-anim .tilt.hl-1 .pr,.nc.nc-anim .tilt.hl-2 .be{opacity:1;transform:scale(1.04)}
+  .nc.nc-anim .tilt.hl-1 .pr{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+  .nc.nc-anim .steps li.done{transition:border-color .4s,box-shadow .4s}
+  .nc.nc-anim .steps li.act{border-color:var(--rose);box-shadow:0 10px 30px rgba(16,42,92,.10)}
+  .nc.nc-anim .steps li.act i{background:var(--rose);color:#fff}
+  .nc.nc-anim .steps i{transition:background .4s,color .4s}
+  /* 4. Колода погойдується, «Витягти іншу» тасує */
+  .nc.nc-anim .flip:not(.on){animation:ncSway 5s ease-in-out infinite}
+  .nc.nc-anim .flip.shuf{animation:ncShuffle .55s var(--ease)}
+  /* 5. Віяло 72 карток розкривається */
+  .nc.nc-anim .fan[data-rv]{transform:none;clip-path:inset(0 38% 0 38% round 40px);transition:clip-path 1.4s var(--ease),opacity .6s}
+  .nc.nc-anim .fan[data-rv].in{clip-path:inset(0 0 0 0 round 0)}
+  /* 6. Порівняння: стовпчик «Нейрокомпас» з'являється після МАК; стрілки світяться по черзі */
+  .nc.nc-anim .cmp .fs{transition:color .4s,background .4s;border-radius:6px;padding:0 2px}
+  .nc.nc-anim .cmp .fa{transition:opacity .4s;opacity:.35}
+  .nc.nc-anim .cmp .flow.lit .fs{animation:ncLit 1.2s var(--ease) both;animation-delay:calc(var(--i,0) * 450ms + var(--d,0ms))}
+  .nc.nc-anim .cmp .flow.lit .fa{opacity:1;transition-delay:calc(var(--i,0) * 450ms + var(--d,0ms))}
+  /* 8. Ховер: кнопки й картки трохи піднімаються, фото повільно наближаються */
+  .nc.nc-anim .btn{transition:background .2s,transform .3s var(--ease),box-shadow .3s}
+  .nc.nc-anim .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(192,128,129,.35)}
+  .nc.nc-anim .arg.done,.nc.nc-anim .wcard.done{transition:transform .5s var(--ease),box-shadow .5s}
+  .nc.nc-anim .arg.done:hover,.nc.nc-anim .wcard.done:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(16,42,92,.12)}
+  .nc.nc-anim .wcard img,.nc.nc-anim .pics img,.nc.nc-anim .arg.ph img{transition:transform 1.6s var(--ease)}
+  .nc.nc-anim .wcard:hover img,.nc.nc-anim .pics img:hover,.nc.nc-anim .arg.ph:hover img{transform:scale(1.03)}
+  .nc.nc-anim .pics{overflow:hidden}
+  /* 9. Липка кнопка внизу на телефоні */
+  @media (max-width:760px){
+    .nc.nc-anim .nc-stick{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;justify-content:center;align-items:center;min-height:52px;border-radius:999px;background:var(--rose);color:#fff;font-weight:700;text-decoration:none;box-shadow:0 12px 30px rgba(11,30,68,.35);transform:translateY(140%);transition:transform .45s var(--ease)}
+    .nc.nc-anim .nc-stick.show{transform:none}
+  }
+}
+@keyframes ncUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes ncFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes ncRise{from{opacity:0;transform:translateY(60px)}to{opacity:.95;transform:none}}
+@keyframes ncBreath{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+@keyframes ncSway{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-6px)}}
+@keyframes ncShuffle{0%{transform:none}25%{transform:translateX(-18px) rotate(-5deg)}55%{transform:translateX(14px) rotate(4deg)}80%{transform:translateX(-5px) rotate(-1deg)}100%{transform:none}}
+@keyframes ncLit{0%{background:transparent}40%{background:rgba(192,128,129,.25)}100%{background:transparent}}
