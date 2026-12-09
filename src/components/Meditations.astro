@@ -65,7 +65,7 @@ const sessionLink = botLink('leads', 'meditations', ...(lang === 'en' ? ['en'] :
 
   <section class="med-deeper"><div class="wrap med-deeper-in">
     <div><h2>{p.deeperTitle}</h2><p>{p.deeperText}</p></div>
-    <a class="btn btn-cta" href={sessionLink} target="_blank" rel="noopener">{p.deeperAction}</a>
+    <a class="btn btn-cta" href={sessionLink} target="_blank" rel="noopener" data-order-open data-order-format="session" data-lead-source="meditations_deeper">{p.deeperAction}</a>
   </div></section>
 </Base>
 

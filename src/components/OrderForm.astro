@@ -66,9 +66,10 @@ const f = meditationsText[lang].form;
       const topic = (el.dataset.orderTopic || '').trim();
       topicInput.value = topic;
       topicText.textContent = topic;
-      topicRow.hidden = !topic;
       const fmt = el.dataset.orderFormat || '';
       select.value = [...select.options].some((o) => o.value === fmt) ? fmt : '';
+      // Тему показуємо, лише коли вона щось додає до формату (напр. «Тривога», а не «Ретрит» = «Ретрит»).
+      topicRow.hidden = !topic || topic.toLowerCase() === (select.selectedOptions[0]?.textContent || '').trim().toLowerCase();
       form.dataset.source = el.dataset.leadSource || 'order';
       body.hidden = false; done.hidden = true; err.hidden = true;
       dialog.showModal();

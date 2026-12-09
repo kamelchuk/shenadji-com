@@ -10,6 +10,10 @@ export const ORDER_FORMATS = [
   { id: 'retreat', uk: 'Ретрит', en: 'Retreat' },
   { id: 'runes', uk: 'Курс «Шлях 24 рун»', en: 'Course “The Path of 24 Runes”' },
   { id: 'neurocompass', uk: 'Колода «Нейрокомпас»', en: 'Neurocompass card deck' },
+  { id: 'tea', uk: 'Чайна церемонія', en: 'Tea ceremony' },
+  { id: 'kintsugi', uk: 'Книга «Кінцугі»', en: 'Book “Kintsugi”' },
+  { id: 'club', uk: 'Коло Шени (підписка)', en: 'Shena’s Circle (membership)' },
+  { id: 'event', uk: 'Подія чи зустріч', en: 'Event or meeting' },
   { id: 'meditation', uk: 'Безкоштовні медитації', en: 'Free meditations' },
   { id: 'other', uk: 'Інше / ще не знаю, порадьте', en: 'Something else / not sure yet' },
 ] as const;

@@ -3,8 +3,9 @@ import { BOT_URL } from '../site';
 import { localize, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
 
-interface Props { lang: Lang; eyebrow: string; title: string; text: string; action?: string }
-const { lang, eyebrow, title, text, action } = Astro.props;
+// format: id формату з src/i18n/order.ts, кнопка відкриває форму замовлення з ним.
+interface Props { lang: Lang; eyebrow: string; title: string; text: string; action?: string; format?: string }
+const { lang, eyebrow, title, text, action, format = 'other' } = Astro.props;
 const tr = t(lang);
 ---
 <section class="page-hero"><div class="wrap">
@@ -12,7 +13,7 @@ const tr = t(lang);
   <h1>{title}</h1>
   <p>{text}</p>
   <div class="actions">
-    <a class="btn btn-cta" href={BOT_URL} target="_blank" rel="noopener">{action ?? tr('cta.bot')}</a>
+    <a class="btn btn-cta" href={BOT_URL} target="_blank" rel="noopener" data-order-open data-order-format={format} data-order-topic={title} data-lead-source="coming_soon">{action ?? tr('cta.bot')}</a>
     <a class="btn btn-ghost" href={localize('/', lang)}>{tr('404.home')}</a>
   </div>
 </div></section>
