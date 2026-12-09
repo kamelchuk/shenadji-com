@@ -6,7 +6,6 @@ import beachMagic from '../assets/magic/magic-beach-moon.jpg';
 import seaMagic from '../assets/magic/magic-sea-sun.jpg';
 import Hero from './Hero.astro';
 import LeadForm from './LeadForm.astro';
-import OrderForm from './OrderForm.astro';
 import '../styles/home-motion.css';
 import { botLink, FEATURES } from '../site';
 
@@ -25,8 +24,10 @@ const tr = t(lang);
 const ext = { target: '_blank', rel: 'noopener' };
 /** Посилання в бот з міткою джерела; для англійської версії в кінці _en. */
 const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(bot, ...parts, ...(lang === 'en' ? ['en'] : []));
-// Програма → формат у формі замовлення (Бацзи й чай мають власних ботів).
-const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 'mentoring', groups: 'groups', retreat: 'retreat' };
+// Програма чи товар → формат у формі замовлення (src/i18n/order.ts). Боти лишаються лише запасним href.
+const PROG_FORMAT: Record<string, string> = { individual: 'session', bazi: 'bazi', mentoring: 'mentoring', groups: 'groups', retreat: 'retreat', tea: 'tea' };
+// Чай як товар піде в майбутній магазин, тому його кнопка форму не відкриває.
+const SHOP_FORMAT: Record<string, string> = { 'kintsugi-e': 'kintsugi', 'kintsugi-p': 'kintsugi' };
 ---
 <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
 
@@ -103,9 +104,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
           <div class="meta">{p.meta.map((m) => <span>{m}</span>)}</div>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
-          <div class="foot"><span>{p.price}</span>{p.id === 'bazi' || p.id === 'tea'
-            ? <a href={botLink(p.id as 'bazi' | 'tea', 'prog', p.id)} {...ext}>{p.action} →</a>
-            : <a href={botLink('leads', 'prog', p.id)} {...ext} data-order-open data-order-format={PROG_FORMAT[p.id] ?? 'other'} data-order-topic={p.title} data-lead-source={`home_prog_${p.id}`}>{p.action} →</a>}</div>
+          <div class="foot"><span>{p.price}</span><a href={botLink(p.id === 'bazi' || p.id === 'tea' ? p.id : 'leads', 'prog', p.id)} {...ext} data-order-open data-order-format={PROG_FORMAT[p.id] ?? 'other'} data-order-topic={p.title} data-lead-source={`home_prog_${p.id}`}>{p.action} →</a></div>
         </div>
       </article>
     ))}
@@ -145,7 +144,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
     </div>
     <div class="plan">
       <div class="price"><b>{h.member.price}</b></div>
-      <a class="btn btn-cta" href={bl('leads', 'member')} {...ext}>{h.member.action}</a>
+      <a class="btn btn-cta" href={bl('leads', 'member')} {...ext} data-order-open data-order-format="club" data-lead-source="home_member">{h.member.action}</a>
     </div>
   </div></section>
 )}
@@ -164,7 +163,6 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
 </div></section>
 
 <LeadForm lang={lang} />
-<OrderForm lang={lang} />
 
 <section id="about"><div class="wrap about-grid">
   <div class="photo" data-reveal><Image src={about.src} alt={h.about.photoAlt} widths={[380, 600]} sizes="(max-width: 860px) 380px, 440px" style={`object-position:${about.pos}`} data-parallax-img /></div>
@@ -202,7 +200,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
   <section id="events"><div class="wrap">
     <div data-reveal class="head"><div><span class="eyebrow">{h.events.eyebrow}</span><h2 style="margin-top:.5rem">{h.events.title}</h2></div></div>
     <div class="events">
-      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={bl('leads', 'event')} {...ext}>{h.events.action} →</a></div>)}
+      {h.events.items.map((e) => <div class="ev"><span class="d">{e.date}</span><h3>{e.title}</h3><p>{e.place}</p><a href={bl('leads', 'event')} {...ext} data-order-open data-order-format="event" data-order-topic={e.title} data-lead-source="home_event">{h.events.action} →</a></div>)}
     </div>
   </div></section>
 )}
@@ -223,7 +221,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
             <span>{p.price}</span>
             {'href' in p && p.href
               ? <a class="btn btn-cta" href={pathFor('neurocompass', lang)}>{p.action}</a>
-              : <a class="btn btn-cta" href={botLink(p.id === 'tea' ? 'tea' : 'leads', 'shop', p.id.replace('-', ''))} {...ext}>{p.action}</a>}
+              : <a class="btn btn-cta" href={botLink(p.id === 'tea' ? 'tea' : 'leads', 'shop', p.id.replace('-', ''))} {...ext} {...(SHOP_FORMAT[p.id] ? { 'data-order-open': '', 'data-order-format': SHOP_FORMAT[p.id], 'data-order-topic': p.title, 'data-lead-source': `home_shop_${p.id}` } : {})}>{p.action}</a>}
           </div>
         </div>
       </article>
@@ -243,7 +241,7 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', mentoring: 
     <span class="eyebrow">{h.faq.eyebrow}</span>
     <h2 style="margin-top:.5rem">{h.faq.title}</h2>
     <p style="margin-top:.8rem;color:var(--ink-soft)">{h.faq.text}</p>
-    <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'faq')} {...ext}>{tr('cta.bot')}</a>
+    <a class="btn btn-cta" style="margin-top:1.4rem" href={bl('leads', 'faq')} {...ext} data-order-open data-lead-source="home_faq">{tr('cta.bot')}</a>
   </div>
   <div>
     {h.faq.items.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}

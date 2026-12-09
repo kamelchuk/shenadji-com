@@ -14,7 +14,7 @@ export const ui = {
     'nav.faq': 'Питання',
     'cta.book': 'Записатися на консультацію',
     'cta.bookShort': 'Записатися',
-    'cta.bot': 'Записатися в Telegram-боті',
+    'cta.bot': 'Написати Шені',
     'lang.switch': 'English',
     'lang.switchShort': 'EN',
     'footer.about':
@@ -43,7 +43,7 @@ export const ui = {
     'nav.faq': 'FAQ',
     'cta.book': 'Book a consultation',
     'cta.bookShort': 'Book',
-    'cta.bot': 'Book via Telegram bot',
+    'cta.bot': 'Write to Shena',
     'lang.switch': 'Українська',
     'lang.switchShort': 'UA',
     'footer.about':

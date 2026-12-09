@@ -24,6 +24,6 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
       <a href={`${home}#faq`}>{tr('nav.faq')}</a>
     </nav>
     <a class="lang" href={alternate} hreflang={lang === 'uk' ? 'en' : 'uk'} title={tr('lang.switch')}>{tr('lang.switchShort')}</a>
-    <a class="btn btn-cta" href={bl('leads', 'header')} target="_blank" rel="noopener">{tr('cta.bookShort')}</a>
+    <a class="btn btn-cta" href={bl('leads', 'header')} target="_blank" rel="noopener" data-order-open data-lead-source="header">{tr('cta.bookShort')}</a>
   </div>
 </header>
