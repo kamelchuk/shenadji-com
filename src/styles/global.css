@@ -160,7 +160,7 @@ header.site .btn{padding:.55rem 1.1rem;font-size:.85rem}
 .shop-bg{background:var(--milk-2);border-block:1px solid var(--line)}
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
 .prod{background:var(--milk);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.prod .img{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;background:var(--powder);position:relative}
+.prod .img{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at 35% 30%,#F3EDE8 0%,#ECE4DE 55%,#E6DCD5 100%);position:relative}
 .prod .img svg{width:58%;height:auto}
 .prod .img .badge{position:absolute;top:.8rem;left:.8rem}
 .prod .img .badge{z-index:2}
@@ -168,6 +168,8 @@ header.site .btn{padding:.55rem 1.1rem;font-size:.85rem}
 .prod .pic img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 .prod .pic-book img{border-radius:2px 5px 5px 2px;box-shadow:0 14px 28px -10px rgba(16,42,92,.45),0 2px 6px rgba(16,42,92,.18)}
 .prod .pic-box{height:92%}
+.prod .pic-photo{position:absolute;inset:0;height:auto}
+.prod .pic-photo img{width:100%;height:100%;max-width:none;object-fit:cover}
 .prod .pic-box img{filter:drop-shadow(0 12px 18px rgba(16,42,92,.25))}
 .prod .pic .ebook{position:absolute;left:50%;bottom:-.75rem;transform:translateX(-50%);white-space:nowrap;background:var(--rose,#D9779B);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.38rem .8rem;border-radius:999px;box-shadow:0 4px 12px rgba(16,42,92,.3)}
 .prod .body{padding:1.1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
@@ -364,7 +366,7 @@ html.med-ok .med-locked{display:none}
 .co-dialog{width:min(600px,calc(100vw - 24px))}
 .co-dialog h2{margin-top:.5rem;font-size:1.9rem}
 .pd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem;align-items:start}
-.pd-media .prod-img-frame{aspect-ratio:4/5;background:var(--powder);border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden}
+.pd-media .prod-img-frame{aspect-ratio:4/5;background:radial-gradient(ellipse at 35% 30%,#F3EDE8 0%,#ECE4DE 55%,#E6DCD5 100%);border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden}
 .pd-media .badge{position:absolute;top:.8rem;left:.8rem;z-index:2}
 .pd-media .pic{height:84%;display:flex;align-items:center;justify-content:center;position:relative}
 .pd-media .pic img{height:100%;width:auto;max-width:100%;object-fit:contain}

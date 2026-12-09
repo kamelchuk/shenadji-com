@@ -73,11 +73,11 @@ export const SEED: Product[] = [
   },
   {
     id: 'tea', sort: 40, status: 'active', kind: 'physical', price: 1111, look: 'photo',
-    images: ['/shop/shena-tea-shu-puer.webp', '/shop/shena-tea-bilyi.webp'], zsu: true, related: ['neurocompass', 'kintsugi-p', 'kintsugi-e'],
+    images: ['/shop/shena-tea.webp'], zsu: true, related: ['neurocompass', 'kintsugi-p', 'kintsugi-e'],
     options: [{ uk: 'Шу Пуер', en: 'Shu Puer' }, { uk: 'Білий чай', en: 'White tea' }], link: '', file: null,
-    uk: { title: 'Shena Tea, 100 г', text: 'Нумерована авторська упаковка. Два сорти.', badge: '№ 01–50',
+    uk: { title: 'Shena Tea, 100 г', text: 'Нумерована авторська упаковка. Два сорти.', badge: '№ 001–100',
       desc: 'Пресований чай, 100 г, у нумерованій упаковці з картиною Шени.\n\nДва сорти на вибір: Шу Пуер і Білий чай.' },
-    en: { title: 'Shena Tea, 100 g', text: 'Numbered hand-painted pack. Two kinds.', badge: 'No. 01–50',
+    en: { title: 'Shena Tea, 100 g', text: 'Numbered hand-painted pack. Two kinds.', badge: 'No. 001–100',
       desc: 'Pressed tea cake, 100 g, in a numbered pack with Shena’s painting.\n\nTwo kinds to choose from: Shu Puer and White tea.' },
   },
 ];
