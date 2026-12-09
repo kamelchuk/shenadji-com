@@ -22,7 +22,9 @@
     // Google Форма, прив'язана до Таблиці заявок (Диск: # CLAUDE / Shena / shenadji.com).
     "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse"
   },
-  // Секрети (задаються в Cloudflare → Settings → Variables and Secrets, тип Secret):
+  // Змінні, додані вручну в дашборді, не стирати під час деплою з git (інакше тип Text зникає після кожного деплою).
+  "keep_vars": true,
+  // Секрети (задаються в Cloudflare → Settings → Variables and Secrets, обов'язково тип Secret):
   // TG_BOT_TOKEN, TG_CHAT_ID — бот сповіщень Шені в Telegram.
   "observability": { "enabled": true },
   // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,
