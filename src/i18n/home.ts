@@ -5,8 +5,11 @@
 // Відгук. Підпис може бути анонімним за згодою клієнта: name — ім'я, ініціали
 // («О. К.») або псевдонім; alias: true додає позначку «ім'я змінено».
 // role, format (послуга, напр. «розбір Бацзи») і date необов'язкові.
+// shot — скріншот відгуку (напр. з Instagram), файл у public/reviews/, напр. 'reviews/olena.webp'.
+// На скріншоті ДО публікації закрити (розмити) обличчя на аватарці й фото, за потреби нік.
+// З shot поле text можна не заповнювати, тоді воно стає підписом-описом картинки для пошуку.
 // Лише справжні відгуки з дозволу клієнта на публікацію.
-export type Review = { name: string; text: string; role?: string; format?: string; date?: string; alias?: boolean };
+export type Review = { name: string; text?: string; shot?: string; role?: string; format?: string; date?: string; alias?: boolean };
 
 export const home = {
   uk: {

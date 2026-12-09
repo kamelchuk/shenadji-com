@@ -202,7 +202,8 @@ const SHOP_IMG: Record<string, { src: ImageMetadata; kind: 'book' | 'box' | 'pho
     <div class="rv-viewport"><div class="rv-track">
       {(h.reviews.items as Review[]).map((r) => (
         <figure class="quote">
-          <p>«{r.text}»</p>
+          {r.shot && <a class="shot" href={`/${r.shot}`} target="_blank" rel="noopener"><img src={`/${r.shot}`} alt={r.text ?? `${h.reviews.eyebrow}: ${r.name}`} loading="lazy" decoding="async" /></a>}
+          {r.text && !r.shot && <p>«{r.text}»</p>}
           <figcaption class="by"><span class="ava" aria-hidden="true">{r.name[0]}</span><span><b>{r.name}</b>{[r.role, r.format].filter(Boolean).join(' · ')}{r.date && <> · <span class="date">{r.date}</span></>}{r.alias && <span class="alias">{h.reviews.alias}</span>}</span></figcaption>
         </figure>
       ))}

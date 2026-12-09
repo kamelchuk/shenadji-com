@@ -362,3 +362,5 @@ html.med-ok .med-locked{display:none}
 .quote .alias{display:block;font-size:.74rem;color:var(--ink-soft);font-style:italic}
 @media (max-width:860px){.rv-track>.quote{flex-basis:85%}}
 @media (prefers-reduced-motion:reduce){.rv-track{transition:none}}
+.quote .shot{display:block;border-radius:12px;overflow:hidden;background:#fff;max-height:420px}
+.quote .shot img{display:block;width:100%;height:auto;object-fit:cover;object-position:top}
