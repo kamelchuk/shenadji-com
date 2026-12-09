@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo-shena-dji-white.png';
+import logoSvg from '../assets/logo-shena-dji.svg?raw';
 import { botLink } from '../site';
 import { localize, pathFor, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
@@ -15,7 +14,7 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
 <header class="site">
   <div class="wrap">
     <a class="logo" href={home} aria-label="Shena Dji">
-      <Image src={logo} alt="Shena Dji" height={44} loading="eager" />
+      <span class="logo-mark" aria-hidden="true" set:html={logoSvg} />
     </a>
     <nav class="main" aria-label={tr('nav.label')}>
       <a href={`${home}#programs`}>{tr('nav.programs')}</a>
