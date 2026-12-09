@@ -20,19 +20,21 @@ const segs = (t: string) => t.split(' → ');
   </div>
 
   <header class="nc-hero" id="top">
+    <div class="nc-stars" aria-hidden="true" data-px="0.15"></div>
     <div class="wrap hgrid">
       <div class="ttl">
         <h1>{c.hero.title}</h1>
         <p class="lead">{c.hero.lead}</p>
       </div>
-      <div class="hphoto"><img src={img('hero-shena-cutout.webp')} alt={c.hero.photoAlt} width="931" height="1396" fetchpriority="high" /></div>
+      <div class="hphoto" data-px="0.1"><img src={img('hero-shena-cutout.webp')} alt={c.hero.photoAlt} width="931" height="1396" fetchpriority="high" /></div>
       <div class="offer">
         <p>{c.hero.offerA} <b>{c.hero.offerB}</b></p>
         <div class="row"><a class="btn" href="#order">{c.hero.cta}</a><span class="nc-price">{price}</span></div>
         <small>{c.hero.terms}</small>
       </div>
     </div>
-    <img class="wordmark" src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} width="2263" height="263" />
+    <svg class="nc-gold" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 150 L190 118 L240 140 L450 76 L500 98 L740 40 L790 64 L1200 22" /></svg>
+    <img class="wordmark" src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} width="2263" height="263" data-px="-0.06" />
   </header>
 
   <section class="band" id="how">
@@ -49,9 +51,13 @@ const segs = (t: string) => t.split(' → ');
         <ul class="steps" id="nc-steps">
           {c.how.steps.map(([b, t], i) => <li><i>{i + 1}</i><div><b>{b}</b>{t}</div></li>)}
         </ul>
-        <p class="nc-quote">{c.how.quote}</p>
       </div>
     </div>
+  </section>
+
+  <section class="nc-band" aria-label={c.how.title}>
+    <div class="nc-band-img" data-px="0.18"><img src={img('cards-hand-closeup.webp')} alt="" loading="lazy" width="1920" height="1692" /></div>
+    <div class="wrap"><p class="nc-quote">{c.how.quote}</p></div>
   </section>
 
   <section class="band draw" id="draw">
@@ -144,7 +150,7 @@ const segs = (t: string) => t.split(' → ');
 
   <section class="band" id="author">
     <div class="wrap agrid">
-      <div class="pics"><img src={img('shena-street.webp')} alt={c.author.photoAlt[0]} loading="lazy" /><img src={img('shena-sky.webp')} alt={c.author.photoAlt[1]} loading="lazy" /></div>
+      <div class="pics"><span class="pimg"><img src={img('shena-street.webp')} alt={c.author.photoAlt[0]} loading="lazy" data-px="0.06" /></span><span class="pimg"><img src={img('shena-sky.webp')} alt={c.author.photoAlt[1]} loading="lazy" data-px="0.1" /></span></div>
       <div>
         <h2 style="color:var(--cob)">{c.author.title}</h2>
         <p class="status">{c.author.status}</p>
@@ -164,11 +170,13 @@ const segs = (t: string) => t.split(' → ');
   </section>
 
   <section class="band final">
+    <div class="nc-stars" aria-hidden="true"></div>
     <div class="wrap">
       <img src={img('wordmark-neurocompass-white.webp')} alt={c.hero.wordmarkAlt} loading="lazy" />
       <h2>{c.final.title}</h2>
       <p>{c.final.text}</p>
       <a class="btn" href="#order">{c.hero.cta} · {price}</a>
+      <svg class="nc-gold nc-gold-sm" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 40 L120 30 L150 44 L280 18 L310 30 L450 10 L480 22 L600 6" /></svg>
     </div>
   </section>
 
@@ -250,10 +258,10 @@ const segs = (t: string) => t.split(' → ');
 
     // 1. Поява при прокручуванні; у групах елементи йдуть по черзі
     const groups: [string, number][] = [
-      ['.band h2', 0], ['.how .tilt', 0], ['#nc-steps li', 110], ['.nc-quote', 0], ['.flip', 0], ['.dgrid > div', 0],
+      ['.band h2', 0], ['.how .tilt', 0], ['#nc-steps li', 110], ['.nc-band .nc-quote', 0], ['.flip', 0], ['.dgrid > div', 0],
       ['.args > .arg', 90], ['.wgrid > .wcard', 120], ['.fan', 0], ['.cmp > div', 0],
-      ['.ogrid > div', 0], ['.oform', 0], ['.pics img', 140], ['.alist li', 70], ['.nums > div', 120],
-      ['.nc-faq details', 70], ['.final img', 0], ['.final p', 0], ['.final .btn', 0],
+      ['.ogrid > div', 0], ['.oform', 0], ['.pics .pimg', 140], ['.alist li', 70], ['.nums > div', 120],
+      ['.nc-faq details', 70], ['.final img', 0], ['.final p', 0], ['.final .btn', 0], ['.final .nc-gold', 0],
     ];
     groups.forEach(([sel, step]) => $$(sel).forEach((el, i) => {
       el.dataset.rv = '';
@@ -334,5 +342,22 @@ const segs = (t: string) => t.split(' → ');
       });
       blockers.forEach((b) => so.observe(b));
     }
+
+    // Паралакс: шари рухаються повільніше за сторінку, лише коли видимі
+    const layers = $$('[data-px]');
+    let queued = false;
+    const upd = () => {
+      queued = false;
+      const vh = innerHeight;
+      for (const el of layers) {
+        const box = (el.parentElement ?? el).getBoundingClientRect();
+        if (box.bottom < -100 || box.top > vh + 100) continue;
+        el.style.setProperty('--py', `${(-(box.top + box.height / 2 - vh / 2) * Number(el.dataset.px)).toFixed(1)}px`);
+      }
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(upd); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    upd();
   }
 </script>
