@@ -211,7 +211,9 @@ body{margin:0}
 img{max-width:100%;height:auto;display:block}
 .skip{position:absolute;left:-999px;top:0;background:var(--rose);color:#fff;padding:.6rem 1rem;z-index:50}
 .skip:focus{left:1rem}
-.logo img{height:44px;width:auto}
+.logo-mark{display:block;line-height:0;color:#fff}
+.logo .logo-mark svg{height:36px;width:auto;display:block}
+@media (max-width:560px){.logo .logo-mark svg{height:30px}}
 .lang{font-size:.82rem;font-weight:700;color:var(--on-cobalt-soft);text-decoration:none;border:1px solid rgba(201,210,227,.4);border-radius:8px;padding:.3rem .55rem}
 .lang:hover{color:var(--rose-soft);border-color:var(--rose-soft)}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
