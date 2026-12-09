@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+const items = [
+  { id: 'a', title: 'A · Тиша', text: 'Світла редакційна версія. Заголовок з’являється по словах, фото в арці з повільним паралаксом, лінія кінцугі малюється сама. Блоки м’яко випливають при скролі.' },
+  { id: 'b', title: 'B · Світло', text: 'Кобальт і «дихаюче» рожеве світло. Кругле фото з обертовим кільцем тексту, лічильники цифр, біжучий рядок запитів, картки з’являються одна за одною.' },
+  { id: 'c', title: 'C · Магія', text: 'Повноекранний сутінковий hero зі згенерованими з оригінальних фото зображеннями, зорі, багатошаровий паралакс, золота лінія, блоки проявляються з туману.' },
+];
+---
+<Base title="Версії головної" alternate="/en/">
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">Чернетки</span>
+    <h1>Три версії головної з анімацією</h1>
+    <p>Тексти ті самі, різні подача й рух. Внизу кожної сторінки є перемикач A · B · C.</p>
+  </div></section>
+  <section><div class="wrap" style="display:grid;gap:1.2rem;max-width:760px">
+    {items.map((i) => (
+      <a href={`/lab/${i.id}`} style="display:block;text-decoration:none;padding:1.6rem;border:1px solid var(--line);border-radius:16px;background:var(--milk-2)">
+        <h2 style="font-size:1.5rem">{i.title}</h2>
+        <p style="margin-top:.5rem;color:var(--ink-soft)">{i.text}</p>
+      </a>
+    ))}
+  </div></section>
+</Base>

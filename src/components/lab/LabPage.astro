@@ -1,0 +1,27 @@
+---
+// Обгортка для версій головної на /lab: підключає анімації й перемикач версій.
+import Base from '../../layouts/Base.astro';
+import Home from '../Home.astro';
+import '../../styles/lab.css';
+
+interface Props { variant: 'a' | 'b' | 'c' }
+const { variant } = Astro.props;
+const versions = [
+  { id: 'a', label: 'A · Тиша' },
+  { id: 'b', label: 'B · Світло' },
+  { id: 'c', label: 'C · Магія' },
+] as const;
+const current = versions.find((v) => v.id === variant)!;
+---
+<Base title={`Версія ${current.label}`} alternate="/en/">
+  <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+  <div class={`v-${variant}`}>
+    <Home lang="uk" variant={variant} />
+  </div>
+  <nav class="lab-switch" aria-label="Версії головної">
+    {versions.map((v) => <a href={`/lab/${v.id}`} aria-current={v.id === variant ? 'page' : undefined}>{v.label}</a>)}
+  </nav>
+</Base>
+<script>
+  import '../../scripts/motion.ts';
+</script>
