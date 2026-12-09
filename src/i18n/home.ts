@@ -127,6 +127,7 @@ export const home = {
     shop: {
       eyebrow: 'Магазин',
       title: 'Книги, карти й чай',
+      ebookLabel: 'Електронна версія',
       text: 'Онлайн-оплата з’явиться згодом. Поки що замовлення через Telegram-бот.',
       items: [
         { id: 'kintsugi-e', badge: 'Готова', title: '«Кінцугі», електронна', text: 'Книга Шени у форматах PDF і EPUB.', price: '[ ціна ] грн', action: 'Замовити' },
@@ -285,6 +286,7 @@ export const home = {
     shop: {
       eyebrow: 'Shop',
       title: 'Books, cards and tea',
+      ebookLabel: 'E-book',
       text: 'Online payment is coming later. For now, orders go through the Telegram bot.',
       items: [
         { id: 'kintsugi-e', badge: 'Available', title: '“Kintsugi”, e-book', text: 'Shena’s book in PDF and EPUB (Ukrainian).', price: '[ price ] UAH', action: 'Order' },

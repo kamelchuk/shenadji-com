@@ -163,6 +163,13 @@ header.site .btn{padding:.55rem 1.1rem;font-size:.85rem}
 .prod .img{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;background:var(--powder);position:relative}
 .prod .img svg{width:58%;height:auto}
 .prod .img .badge{position:absolute;top:.8rem;left:.8rem}
+.prod .img .badge{z-index:2}
+.prod .pic{position:relative;height:84%;display:flex;align-items:center;justify-content:center}
+.prod .pic img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.prod .pic-book img{border-radius:2px 5px 5px 2px;box-shadow:0 14px 28px -10px rgba(16,42,92,.45),0 2px 6px rgba(16,42,92,.18)}
+.prod .pic-box{height:92%}
+.prod .pic-box img{filter:drop-shadow(0 12px 18px rgba(16,42,92,.25))}
+.prod .pic .ebook{position:absolute;left:50%;bottom:-.75rem;transform:translateX(-50%);white-space:nowrap;background:var(--rose,#D9779B);color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.38rem .8rem;border-radius:999px;box-shadow:0 4px 12px rgba(16,42,92,.3)}
 .prod .body{padding:1.1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
 .prod h3{font-size:1.05rem}
 .prod p{font-size:.85rem;color:var(--ink-soft)}
