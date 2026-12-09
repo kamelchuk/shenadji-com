@@ -3,7 +3,7 @@
 //
 // POST /api/lead — заявка з форми «Отримати практики» (і надалі інших форм сайту).
 // Заявка йде в три місця паралельно; збій одного не зупиняє інших:
-//   1. Google Таблиця «Заявки з сайту shenadji.com» через Apps Script (SHEETS_URL + SHEETS_SECRET);
+//   1. Google Таблиця «Заявки з сайту shenadji.com» через прив'язану Google Форму (LEAD_FORM_URL);
 //   2. лист на LEAD_EMAIL_TO через Cloudflare Email Service (binding EMAIL);
 //   3. повідомлення Шені в Telegram через бота сповіщень (TG_BOT_TOKEN + TG_CHAT_ID).
 // Секрети задаються в Cloudflare: Workers → shenadji-com → Settings → Variables and Secrets.
@@ -14,8 +14,7 @@ interface Env {
   EMAIL?: { send(msg: Record<string, unknown>): Promise<{ messageId: string }> };
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
-  SHEETS_URL?: string;
-  SHEETS_SECRET?: string;
+  LEAD_FORM_URL?: string;
   TG_BOT_TOKEN?: string;
   TG_CHAT_ID?: string;
 }
@@ -58,15 +57,25 @@ function lines(l: Lead): [string, string][] {
   ];
 }
 
+// Google Форма «Заявки з сайту shenadji.com (форма для сайту)», прив'язана до Таблиці (аркуш «Заявки»).
+// Форма приймає відповіді без входу в Google, тож ключі й дозволи не потрібні.
+// Номери entry.* — це поля форми; якщо в формі змінити чи додати питання, номери треба оновити тут.
+const FORM_FIELDS = {
+  name: 'entry.1831810605', email: 'entry.2061299996', telegram: 'entry.1446707036', phone: 'entry.589967831',
+  topic: 'entry.203472510', source: 'entry.781909292', lang: 'entry.1994299352',
+} as const;
+
 async function toSheet(env: Env, l: Lead) {
-  if (!env.SHEETS_URL || !env.SHEETS_SECRET) return 'skip';
-  const res = await fetch(env.SHEETS_URL, {
-    method: 'POST', redirect: 'follow',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ secret: env.SHEETS_SECRET, ...l, source: `${l.source} ${l.page}`.trim() }),
-  });
-  const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-  if (!out.ok) throw new Error(`sheets: ${res.status} ${out.error ?? ''}`);
+  if (!env.LEAD_FORM_URL) return 'skip';
+  const body = new URLSearchParams();
+  const values = { ...l, source: `${l.source} ${l.page}`.trim(), lang: l.lang.toUpperCase() };
+  // Текст, що починається з = + - @, Таблиця сприйняла б як формулу: додаємо апостроф.
+  for (const [k, field] of Object.entries(FORM_FIELDS)) {
+    const v = String(values[k as keyof typeof values] ?? '');
+    body.set(field, /^[=+\-@]/.test(v) ? `'${v}` : v);
+  }
+  const res = await fetch(env.LEAD_FORM_URL, { method: 'POST', body, redirect: 'manual' });
+  if (res.status >= 400) throw new Error(`form: ${res.status}`);
   return 'ok';
 }
 

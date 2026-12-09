@@ -99,9 +99,8 @@ src/
 
 | Куди | Що потрібно в Cloudflare (Workers → shenadji-com → Settings → Variables and Secrets) |
 |---|---|
-| Google Таблиця «Заявки з сайту shenadji.com» (Диск: # CLAUDE / Shena / shenadji.com) | Secret `SHEETS_URL` (адреса Apps Script web app, …/exec) і `SHEETS_SECRET` (значення SECRET з Apps Script → Project Settings → Script Properties) |
+| Google Таблиця «Заявки з сайту shenadji.com», аркуш «Заявки» (Диск: # CLAUDE / Shena / shenadji.com) | Нічого: Worker надсилає відповідь у прив'язану Google Форму (`LEAD_FORM_URL` у `wrangler.jsonc`, номери полів `FORM_FIELDS` у `worker/index.ts`). Колонки «Статус» і «Нотатки Шени» заповнює Шена. Apps Script не використовуємо: Google блокує скрипти на акаунті |
 | Пошта `LEAD_EMAIL_TO` (у `wrangler.jsonc`) | Домен shenadji.com увімкнений у Email → Email Sending; на безкоштовному плані обидві адреси підтверджені як Destination addresses |
 | Telegram Шені (тимчасовий бот сповіщень, поки немає бота заявок / «Крістофера») | Secret `TG_BOT_TOKEN` і `TG_CHAT_ID` |
 
 Канал без налаштувань просто пропускається. Результат кожної заявки видно в Workers → shenadji-com → Logs (`lead home_free {"sheet":"ok",...}`).
-Код Apps Script: `/mnt/project-files/shena-sajt/zayavky/apps-script-zayavky.gs` (копія в проєкті Claude).
