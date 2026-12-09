@@ -18,6 +18,9 @@ export const ORDER_FORMATS = [
   { id: 'other', uk: 'Інше / ще не знаю, порадьте', en: 'Something else / not sure yet' },
 ] as const;
 
+/** Знижка 50% військовим і ветеранам діє лише на ці послуги (Юрій, 09.12.2026); на товари її немає. */
+export const VETERAN_FORMATS: readonly string[] = ['session', 'bazi', 'mentoring', 'groups', 'retreat', 'tea'];
+
 export type OrderFormatId = (typeof ORDER_FORMATS)[number]['id'];
 
 export const orderText = {

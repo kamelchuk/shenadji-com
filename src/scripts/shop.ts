@@ -1,6 +1,6 @@
 // Магазин у браузері: живий каталог, вікно товару, форма замовлення з Новою Поштою й оплатою.
 // Розмітка діалогів: src/components/ShopDialogs.astro. Сервер: worker/shop.ts.
-import { relatedFor, unitPrice, canBuy, type Product } from '../data/shop';
+import { relatedFor, canBuy, type Product } from '../data/shop';
 import type { ShopText } from '../i18n/shop';
 import { cardHTML, picHTML, esc, money, actionLabel } from './shop-render';
 
@@ -115,7 +115,6 @@ export function initShop() {
   const phoneOpt = $(co, '[data-co-phone-opt]');
   const ebookNote = $(co, '[data-co-ebook-note]');
   const codNote = $(co, '[data-co-cod-note]');
-  const veteran = $<HTMLInputElement>(form, 'input[name="veteran"]');
   let lines: Line[] = [];
   let source = 'shop';
 
@@ -168,7 +167,7 @@ export function initShop() {
     const el = e.target as HTMLInputElement;
     if (el.dataset.add) { const l = lines.find((x) => x.id === el.dataset.add); if (l) l.on = el.checked; renderLines(); }
     else if (el.dataset.lineOpt) { const l = lines.find((x) => x.id === el.dataset.lineOpt); if (l) l.opt = Number(el.value); }
-    else if (el === veteran || el.name === 'pay') refresh();
+    else if (el.name === 'pay') refresh();
   });
 
   function refresh() {
@@ -190,10 +189,9 @@ export function initShop() {
     const sel = methods.includes(cur) ? cur : methods[0];
     payEl.innerHTML = methods.map((m) => `<label class="co-radio"><input type="radio" name="pay" value="${m}"${m === sel ? ' checked' : ''} required />
       <span><b>${esc(t.pay[m][0])}</b><small>${esc(t.pay[m][1])}</small></span></label>`).join('');
-    const sub = chosen.reduce((s, c) => s + c.p.price * c.l.qty, 0);
-    const total = chosen.reduce((s, c) => s + unitPrice(c.p.price, veteran.checked) * c.l.qty, 0);
-    totals.innerHTML = `${veteran.checked ? `<p><span>${esc(t.subtotal)}</span><span>${money(sub, lang)}</span></p><p><span>${esc(t.discount)}</span><span>−${money(sub - total, lang)}</span></p>` : ''}
-      <p class="co-total"><span>${esc(t.total)}</span><b>${money(total, lang)}</b></p>`;
+    // Знижки військовим у магазині немає (рішення Юрія 09.12.2026): вона діє лише на послуги.
+    const total = chosen.reduce((s, c) => s + c.p.price * c.l.qty, 0);
+    totals.innerHTML = `<p class="co-total"><span>${esc(t.total)}</span><b>${money(total, lang)}</b></p>`;
     submit.textContent = sel === 'wayforpay' || sel === 'monobank' ? t.submitPay : t.submit;
   }
 

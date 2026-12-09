@@ -14,7 +14,7 @@
 // Форма замовлення (OrderForm.astro) додає format (id з ORDER_FORMATS) і topic (тема картки чи програми):
 // у колонку «Що хоче» йде «Формат · тема».
 
-import { ORDER_FORMATS } from '../src/i18n/order';
+import { ORDER_FORMATS, VETERAN_FORMATS } from '../src/i18n/order';
 import { json, clean, esc, sameOrigin, tgSend, toSheet as sheetRow, sendMail, type Env, type ExecutionContext } from './common';
 import { handleShop } from './shop';
 import { handleAdmin } from './admin';
@@ -50,7 +50,8 @@ function parseLead(raw: Record<string, unknown>): Lead | string {
     topic = subject ? `${fmt.uk} · ${subject}` : fmt.uk;
   }
   // Військовослужбовець чи ветеран: знижка 50%. Окремої колонки у формі немає, тож позначка йде в «Що хоче».
-  const veteran = raw.veteran === 'yes';
+  // Лише для послуг зі знижкою: на книги, карти й інші товари знижки немає.
+  const veteran = raw.veteran === 'yes' && (raw.format === undefined || VETERAN_FORMATS.includes(String(raw.format)));
   if (veteran) topic += ' · 🎖 Військовий/ветеран, знижка 50%';
   return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120), veteran };
 }

@@ -101,7 +101,8 @@ export function relatedFor(p: Product, all: Product[]): Product[] {
   return out.filter((r) => r.status !== 'soldout').slice(0, 3);
 }
 
-/** Знижка військовим і ветеранам, 50%: рахуємо від ціни кожної одиниці (так суми однакові в банку й у нас). */
+/** Ціна одиниці. Знижка 50% військовим і ветеранам діє лише на послуги, не на товари магазину (Юрій, 09.12.2026),
+ *  тож сервер завжди передає veteran = false; функцію лишено для старих замовлень і можливих акцій. */
 export const unitPrice = (price: number, veteran: boolean) => (veteran ? Math.round(price / 2) : price);
 
 export const canBuy = (p: Product) => p.status === 'active' || p.status === 'preorder';

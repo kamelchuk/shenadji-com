@@ -97,7 +97,8 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   if (clean(raw.website, 200)) return json({ ok: true, number: '—' });
 
   const products = await allProducts(env);
-  const veteran = raw.veteran === 'yes';
+  // Знижки військовим і ветеранам у магазині немає (рішення Юрія 09.12.2026): лише на послуги.
+  const veteran = false;
   const lang = raw.lang === 'en' ? 'en' : 'uk';
   const lines: OrderLine[] = [];
   for (const it of (Array.isArray(raw.items) ? raw.items : []).slice(0, 10) as Record<string, unknown>[]) {
