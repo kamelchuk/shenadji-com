@@ -8,6 +8,11 @@
 //   3. повідомлення Шені в Telegram через бота сповіщень (TG_BOT_TOKEN + TG_CHAT_ID).
 // Секрети задаються в Cloudflare: Workers → shenadji-com → Settings → Variables and Secrets.
 // Поки секрету немає, відповідний канал просто пропускається.
+//
+// Форма замовлення (OrderForm.astro) додає format (id з ORDER_FORMATS) і topic (тема картки чи програми):
+// у колонку «Що хоче» йде «Формат · тема».
+
+import { ORDER_FORMATS } from '../src/i18n/order';
 
 interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> };
@@ -45,7 +50,14 @@ function parseLead(raw: Record<string, unknown>): Lead | string {
   if (!name) return 'name';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'email';
   if (raw.consent !== 'yes') return 'consent';
-  return { name, email, telegram, phone, source, lang, topic: TOPICS[source] ?? source, page: clean(raw.page, 120) };
+  // Замовлення: формат зі списку (невідомий id → «Інше»), тема — вільний текст з кнопки.
+  let topic = TOPICS[source] ?? source;
+  if (raw.format !== undefined && raw.format !== '') {
+    const fmt = ORDER_FORMATS.find((o) => o.id === raw.format) ?? ORDER_FORMATS.find((o) => o.id === 'other')!;
+    const subject = clean(raw.topic, 100);
+    topic = subject ? `${fmt.uk} · ${subject}` : fmt.uk;
+  }
+  return { name, email, telegram, phone, source, lang, topic, page: clean(raw.page, 120) };
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
