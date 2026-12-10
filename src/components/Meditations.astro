@@ -1,4 +1,5 @@
 ---
+import TgChannelCta from './TgChannelCta.astro';
 // Сторінка безкоштовних медитацій (/meditations, /en/meditations). Не індексується.
 // Доступ: після форми LeadForm у браузері зберігається позначка shena_meditations.
 // Без неї сторінка показує форму замість відео (це м'який замок, не захист: відео публічні на YouTube).
@@ -26,6 +27,7 @@ const sessionLink = botLink('leads', 'meditations', ...(lang === 'en' ? ['en'] :
       <span class="eyebrow med-open">{p.eyebrow}</span>
       <h1>{p.h1}</h1>
       <p class="med-open"><span data-med-hello data-tpl={p.hello}></span> {p.lead}</p>
+      <div class="med-open"><TgChannelCta lang={lang} source="meditations" /></div>
     </div>
   </section>
 

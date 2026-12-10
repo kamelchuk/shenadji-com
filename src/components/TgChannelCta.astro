@@ -1,0 +1,23 @@
+---
+// Пропозиція підписатися на Telegram-канал Шени: показується після кожної відправленої заявки чи замовлення.
+import { SOCIAL } from '../site';
+import type { Lang } from '../i18n/utils';
+interface Props { lang: Lang; source: string }
+const { lang, source } = Astro.props;
+const uk = lang === 'uk';
+// Після заявки людина чекає відповіді; після реєстрації на медитації — ні, тому інший заголовок.
+const waiting = source !== 'meditations';
+const head = waiting
+  ? (uk ? 'Поки чекаєте відповіді, зазирніть у Telegram-канал Шени' : 'While you wait, join Shena’s Telegram channel')
+  : (uk ? 'Більше практик і статей у Telegram-каналі Шени' : 'More practices and articles in Shena’s Telegram channel');
+---
+{SOCIAL.telegramChannel && (
+  <div class="tg-cta" data-tg-source={source}>
+    <svg class="tg-cta-ico" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor" /><path d="M5.4 11.7l11.1-4.3c.5-.2 1 .1.8.9l-1.9 8.9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.4-4.9c.2-.2 0-.3-.4-.1l-6.6 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z" fill="#fff" /></svg>
+    <div class="tg-cta-text">
+      <b>{head}</b>
+      <span>{uk ? 'Статті, практики й анонси подій. Без спаму.' : 'Articles, practices and event news (in Ukrainian). No spam.'}</span>
+    </div>
+    <a class="btn btn-cta tg-cta-btn" href={SOCIAL.telegramChannel} target="_blank" rel="noopener">{uk ? 'Підписатися' : 'Join'}</a>
+  </div>
+)}

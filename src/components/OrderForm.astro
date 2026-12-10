@@ -1,4 +1,5 @@
 ---
+import TgChannelCta from './TgChannelCta.astro';
 // Форма замовлення «Написати Шені»: контакти (як у формі медитацій) + вибір формату послуги чи продукту.
 // Один діалог на сторінку (id="order-dialog"). Відкривається будь-якою кнопкою чи посиланням з data-order-open:
 //   data-order-topic="Тривога"   тема, з якої людина прийшла (показується над формою і йде в таблицю);
@@ -40,6 +41,7 @@ const f = meditationsText[lang].form;
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
     <h2>{t.doneTitle}</h2>
     <p class="lead-intro">{t.doneText}</p>
+    <TgChannelCta lang={lang} source="order" />
     <button class="btn btn-cta" type="button" data-order-close>{t.doneClose}</button>
   </div>
 </dialog>
