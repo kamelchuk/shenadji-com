@@ -1,0 +1,296 @@
+---
+// Лендінг курсу «Шлях 24 рун». Тексти: src/i18n/runes.ts. Стилі: src/styles/runes.css (усе під .rn).
+// Кнопки запису відкривають спільну форму заявки (OrderForm) з форматом «runes».
+import { Image } from 'astro:assets';
+import '../styles/runes.css';
+import { rn, RUNES } from '../i18n/runes';
+import { botLink } from '../site';
+import { localize } from '../i18n/utils';
+import photoPractice from '../assets/photos/free-practice.jpg';
+import photoAuthor from '../assets/magic/magic-beach-moon.jpg';
+
+const lang = 'uk' as const;
+const c = rn[lang];
+const join = { href: botLink('leads', 'runes'), target: '_blank', rel: 'noopener', 'data-order-open': '', 'data-order-format': 'runes', 'data-order-topic': 'Шлях 24 рун' };
+const aboutHref = `${localize('/', lang)}#about`;
+// Кільце з 24 рун: координати по колу
+const ring = (r: number) => RUNES.map((x, i) => {
+  const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+  return { ...x, i, x: 200 + r * Math.cos(a), y: 200 + r * Math.sin(a), rot: (i / 24) * 360 };
+});
+const glyph = (d: string, cls = '') => `<svg class="g ${cls}" viewBox="0 0 10 16" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+<script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion')</script>
+<div class="rn">
+  <nav class="rn-sub" aria-label="Розділи сторінки"><div class="wrap">{c.sub.map(([href, label]) => <a href={href}>{label}</a>)}</div></nav>
+
+  <header class="rn-hero">
+    <div class="wrap rn-hgrid">
+      <div class="rn-htext" data-reveal>
+        <span class="rn-eye">{c.hero.eyebrow}</span>
+        <h1>{c.hero.title}</h1>
+        <p class="rn-hsub">{c.hero.sub}</p>
+        <p class="rn-lead">{c.hero.lead}</p>
+        <div class="rn-actions">
+          <a class="btn btn-cta" {...join} data-lead-source="runes_hero">{c.hero.cta}</a>
+          <a class="btn btn-ghost" href="#program">{c.hero.more}</a>
+        </div>
+        <ul class="rn-facts">{c.hero.facts.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ul>
+      </div>
+      <div class="rn-ring-box" aria-hidden="true">
+        <svg class="rn-ring" viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="186" class="o" />
+          <circle cx="200" cy="200" r="128" class="o o2" />
+          {[0, 1, 2].map((k) => <line x1="200" y1="200" x2={200 + 186 * Math.cos((k / 3) * Math.PI * 2 - Math.PI / 2)} y2={200 + 186 * Math.sin((k / 3) * Math.PI * 2 - Math.PI / 2)} class="o o2" />)}
+          <g class="spin">
+            {ring(157).map((r) => (
+              <g transform={`translate(${r.x} ${r.y}) rotate(${r.rot}) translate(-7 -11)`} class="rg" style={`--i:${r.i}`}>
+                <path d={r.d} transform="scale(1.4)" />
+              </g>
+            ))}
+          </g>
+          <text x="200" y="214" text-anchor="middle" class="c24">24</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <section class="rn-band" id="why">
+    <div class="wrap rn-why">
+      <div data-reveal>
+        <span class="rn-eye">{c.why.eyebrow}</span>
+        <h2>{c.why.title}</h2>
+        <p class="rn-p">{c.why.text}</p>
+        <p class="rn-quote">{c.why.quote}</p>
+      </div>
+      <div class="rn-levels" data-stagger>
+        {c.why.levels.map(([h, p], i) => <div class="rn-level"><i>{['I', 'II', 'III'][i]}</i><div><h3>{h}</h3><p>{p}</p></div></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="rn-band rn-prog" id="program">
+    <div class="wrap">
+      <div class="rn-head" data-reveal>
+        <span class="rn-eye">{c.program.eyebrow}</span>
+        <h2>{c.program.title}</h2>
+        <p class="rn-p">{c.program.text}</p>
+      </div>
+
+      <ol class="rn-steps">
+        <li class="rn-step" data-reveal>
+          <div class="rn-stephead"><span class="tag">{c.program.intro.tag}</span><span class="time">{c.program.intro.time}</span></div>
+          <h3>{c.program.intro.title}</h3>
+          <p>{c.program.intro.text}</p>
+          <ul class="rn-lessons">{c.program.intro.lessons.map((l, i) => <li><span>0.{i + 1}</span>{l}</li>)}</ul>
+        </li>
+        {c.program.aetts.map((a) => (
+          <li class="rn-step" data-reveal>
+            <div class="rn-stephead"><span class="tag">{a.tag}</span><span class="time">{a.time}</span></div>
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+            <ul class="rn-tiles" data-stagger>
+              {RUNES.slice(a.from, a.from + 8).map((r, j) => (
+                <li class="rn-tile">
+                  <Fragment set:html={glyph(r.d)} />
+                  <span class="num">{c.runes.lesson} {a.from + j + 1}</span>
+                  <b>{r.n}</b>
+                  <span class="s">{r.s}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+        <li class="rn-step rn-step-final" data-reveal>
+          <div class="rn-stephead"><span class="tag">{c.program.final.tag}</span><span class="time">{c.program.final.time}</span></div>
+          <h3>{c.program.final.title}</h3>
+          <p>{c.program.final.text}</p>
+        </li>
+      </ol>
+      <p class="rn-total" data-reveal>{c.program.total}</p>
+      <p class="rn-note" data-reveal>{c.program.lessonParts}</p>
+    </div>
+  </section>
+
+  <section class="rn-band rn-week" id="week">
+    <div class="wrap rn-wgrid">
+      <div class="rn-wphoto" data-reveal><Image src={photoPractice} alt={c.week.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 460px" /></div>
+      <div>
+        <div data-reveal>
+          <span class="rn-eye">{c.week.eyebrow}</span>
+          <h2>{c.week.title}</h2>
+          <p class="rn-p">{c.week.text}</p>
+        </div>
+        <ol class="rn-day" data-stagger>
+          {c.week.day.map((d) => <li><b>{d.t}</b><span class="m">{d.m}</span><p>{d.p}</p></li>)}
+        </ol>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="rn-tools" data-stagger>{c.week.tools.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
+      <p class="rn-diary" data-reveal>{c.week.diary}</p>
+    </div>
+  </section>
+
+  <section class="rn-band rn-birth" id="birth">
+    <div class="wrap rn-bgrid">
+      <div data-reveal>
+        <span class="rn-eye">{c.birth.eyebrow}</span>
+        <h2>{c.birth.title}</h2>
+        <p class="rn-p">{c.birth.text}</p>
+        <form class="rn-bform" id="rn-bform" novalidate>
+          <label for="rn-date">{c.birth.label}</label>
+          <div class="row">
+            <input id="rn-date" name="date" type="date" min="1900-01-01" max="2026-12-31" required />
+            <button class="btn btn-cta" type="submit">{c.birth.submit}</button>
+          </div>
+          <p class="err" id="rn-berr" role="alert" hidden>{c.birth.invalid}</p>
+        </form>
+        <p class="rn-honest">{c.birth.honest}</p>
+      </div>
+      <div class="rn-bres" id="rn-bres" aria-live="polite">
+        <div class="rn-bcard ph" id="rn-bph">
+          <Fragment set:html={glyph(RUNES[0].d, 'big')} />
+          <p>{c.birth.cal}?</p>
+        </div>
+        <div class="rn-bout" id="rn-bout" hidden>
+          <div class="rn-bcard"><span class="k">{c.birth.cal}</span><span data-slot="calg"></span><b data-slot="caln"></b><span class="s" data-slot="cals"></span><span class="note">{c.birth.calNote}</span><span class="nb" data-slot="nb" hidden></span></div>
+          <div class="rn-bcard alt"><span class="k">{c.birth.sum}</span><span data-slot="sumg"></span><b data-slot="sumn"></b><span class="s" data-slot="sums"></span><span class="note">{c.birth.sumNote}</span></div>
+          <a class="btn btn-cta" {...join} data-lead-source="runes_birth">{c.birth.cta}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rn-band" id="principles">
+    <div class="wrap">
+      <div class="rn-head" data-reveal><span class="rn-eye">{c.principles.eyebrow}</span><h2>{c.principles.title}</h2><p class="rn-p">{c.runes.text}</p></div>
+      <div class="rn-princ" data-stagger>{c.principles.items.map(([h, p], i) => <div><span class="n">{i + 1}</span><h3>{h}</h3><p>{p}</p></div>)}</div>
+      <div class="rn-layers" data-reveal>
+        <h3>{c.principles.layersTitle}</h3>
+        <div>{c.principles.layers.map(([h, p]) => <div><b>{h}</b><p>{p}</p></div>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rn-band rn-res">
+    <div class="wrap rn-rgrid">
+      <div>
+        <div data-reveal><span class="rn-eye">{c.result.eyebrow}</span><h2>{c.result.title}</h2></div>
+        <div class="rn-resl" data-stagger>{c.result.items.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
+      </div>
+      <aside class="rn-need" data-reveal>
+        <h3>{c.need.title}</h3>
+        <ul>{c.need.items.map((x) => <li>{x}</li>)}</ul>
+        <p>{c.need.note}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="rn-band rn-join" id="join">
+    <div class="wrap rn-jgrid">
+      <div data-reveal>
+        <span class="rn-eye">{c.join.eyebrow}</span>
+        <h2>{c.join.title}</h2>
+        <p class="rn-p">{c.join.text}</p>
+      </div>
+      <div class="rn-jcard" data-reveal>
+        <dl>{c.join.rows.map(([k, v]) => <div><dt>{k}</dt><dd class:list={[{ tbd: v.startsWith('[') }]}>{v}</dd></div>)}</dl>
+        <a class="btn btn-cta" {...join} data-lead-source="runes_join">{c.join.cta}</a>
+        <p class="small">{c.join.small}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rn-band" id="author">
+    <div class="wrap rn-agrid">
+      <div class="rn-aphoto" data-reveal><Image src={photoAuthor} alt={c.author.photoAlt} widths={[480, 800]} sizes="(max-width: 860px) 100vw, 440px" /></div>
+      <div data-reveal>
+        <span class="rn-eye">{c.author.eyebrow}</span>
+        <h2>{c.author.title}</h2>
+        <p class="rn-status">{c.author.status}</p>
+        <p class="rn-p strong">{c.author.lead}</p>
+        <p class="rn-p">{c.author.text}</p>
+        <div class="rn-nums">{c.author.nums.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+        <a class="btn btn-line" href={aboutHref}>{c.author.more}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="rn-band rn-faq" id="faq">
+    <div class="wrap rn-fgrid">
+      <h2 data-reveal>{c.faq.title}</h2>
+      <div>{c.faq.items.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </div>
+  </section>
+
+  <section class="rn-final">
+    <div class="rn-final-ring" aria-hidden="true">
+      {RUNES.map((r) => <Fragment set:html={glyph(r.d)} />)}
+    </div>
+    <div class="wrap" data-reveal>
+      <h2>{c.final.title}</h2>
+      <p>{c.final.text}</p>
+      <a class="btn btn-cta" {...join} data-lead-source="runes_final">{c.final.cta}</a>
+    </div>
+  </section>
+
+  <script type="application/json" id="rn-data" set:html={JSON.stringify({ runes: RUNES.map((r) => ({ n: r.n, s: r.s, d: r.d, from: r.from })), neighbor: c.birth.neighbor })} />
+</div>
+
+<script>
+  import '../scripts/motion.ts';
+
+  type R = { n: string; s: string; d: string; from: [number, number] };
+  const data = JSON.parse(document.getElementById('rn-data')!.textContent || '{}');
+  const runes: R[] = data.runes;
+  const form = document.getElementById('rn-bform') as HTMLFormElement;
+  const input = document.getElementById('rn-date') as HTMLInputElement;
+  const err = document.getElementById('rn-berr')!;
+  const out = document.getElementById('rn-bout')!;
+  const ph = document.getElementById('rn-bph')!;
+  const slot = (k: string) => out.querySelector<HTMLElement>(`[data-slot="${k}"]`)!;
+  const svg = (d: string) => `<svg class="g big" viewBox="0 0 10 16" aria-hidden="true"><path d="${d}"/></svg>`;
+
+  // День у році (невисокосний рік, 29.02 рахуємо як 28.02 + 1, тобто 1 березня не зсуваємо).
+  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const doy = (m: number, d: number) => DAYS.slice(0, m - 1).reduce((a, b) => a + b, 0) + Math.min(d, DAYS[m - 1]);
+  // Календар рун: відлік від Феху 29.06; кожна руна триває до початку наступної.
+  const starts = runes.map((r) => doy(r.from[0], r.from[1]));
+  const shift = (x: number) => (x - starts[0] + 365) % 365;
+  const calRune = (m: number, d: number) => {
+    const t = shift(doy(m, d));
+    let idx = 0;
+    for (let i = 0; i < 24; i++) if (shift(starts[i]) <= t) idx = i;
+    const begin = shift(starts[idx]);
+    const end = idx === 23 ? 365 : shift(starts[idx + 1]);
+    const pos = t - begin;
+    const left = end - 1 - t;
+    // Межа: перший або останній день відрізка, або один-два дні від межі.
+    const nb = pos <= 1 ? (idx + 23) % 24 : left <= 1 ? (idx + 1) % 24 : -1;
+    return { idx, nb };
+  };
+  const sumRune = (s: string) => {
+    let sum = s.replace(/\D/g, '').split('').reduce((a, b) => a + Number(b), 0);
+    while (sum > 24) sum -= 24;
+    return sum - 1;
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value; // yyyy-mm-dd
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) { err.hidden = false; return; }
+    err.hidden = true;
+    const [, y, mo, d] = m;
+    const { idx, nb } = calRune(Number(mo), Number(d));
+    const si = sumRune(`${d}${mo}${y}`);
+    const a = runes[idx], b = runes[si];
+    slot('calg').innerHTML = svg(a.d); slot('caln').textContent = a.n; slot('cals').textContent = a.s;
+    slot('sumg').innerHTML = svg(b.d); slot('sumn').textContent = b.n; slot('sums').textContent = b.s;
+    const nbe = slot('nb');
+    if (nb >= 0) { nbe.textContent = `${data.neighbor}: ${runes[nb].n}.`; nbe.hidden = false; } else nbe.hidden = true;
+    ph.hidden = true; out.hidden = false;
+    out.classList.remove('show'); void out.offsetWidth; out.classList.add('show');
+  });
+</script>
