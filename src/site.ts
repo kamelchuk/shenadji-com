@@ -30,6 +30,8 @@ export const SOCIAL = {
   tiktok: 'https://www.tiktok.com/@master.shena',
   youtube: 'https://www.youtube.com/channel/UCvNntb0ws3ThWPnylXzE8yQ',
   telegramBot: BOT_URL,
+  /** Telegram-канал Шени (той самий @username, що й змінна BLOG_CHANNEL у Cloudflare). Порожньо: канал не показуємо. */
+  telegramChannel: '',
 };
 
 /** Блоки, для яких ще немає рішень чи даних. Увімкнути, коли Юрій погодить. */
