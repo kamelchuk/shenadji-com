@@ -25,7 +25,7 @@ export const nc = {
     how: {
       title: 'Як працює цикл зміни стану',
       text: 'Кожна картка нейрокомпаса побудована як керований інструмент, який можна відчути тілом. Якщо більшість колод пропонують лише «надихаючу цитату», тут три частини:',
-      card: { tag: 'Підзаголовок', n: 'з 72', ph: 'Фраза, що задає фокус', prB: 'Практика 10–120 сек.', pr: 'Коротка дія, яка перемикає стан тут і зараз', be: 'Пояснення користі: логіка для мозку, щоб закріпити результат', label: 'Приклад будови картки' },
+      card: { label: 'Будова справжньої картки: лице і зворот', front: 'Лице', back: 'Зворот', co: ['Фраза', 'Практика', 'Користь'], frontAlt: 'Лице картки №16 «Фокус»: фраза «Що я бачу прямо перед собою?» і практика «знайди три кути/лінії в просторі і повільно проведи поглядом»', backAlt: 'Зворот картки №16: користь «стабілізує увагу, вимикає хаотичний скрол»' },
       steps: [
         ['Фраза', 'задає фокус і підсвічує те, що зараз активне в психіці'],
         ['Коротка вправа', 'практична дія для перемикання стану (10–120 сек)'],
@@ -164,7 +164,7 @@ export const nc = {
     how: {
       title: 'How the state-shift cycle works',
       text: 'Each Neurocompass card is built as a guided tool you can feel in your body. Where most decks offer only an “inspiring quote”, these have three parts:',
-      card: { tag: 'Subtitle', n: 'of 72', ph: 'A phrase that sets the focus', prB: 'Practice, 10–120 sec.', pr: 'A short action that shifts your state here and now', be: 'Why it works: the logic for your brain, to lock in the result', label: 'Example of a card’s structure' },
+      card: { label: 'Anatomy of a real card: front and back', front: 'Front', back: 'Back', co: ['Phrase', 'Practice', 'Benefit'], frontAlt: 'Front of card 16 “Focus” (in Ukrainian): the phrase “What do I see right in front of me?” and the practice “find three corners or lines around you and slowly trace them with your eyes”', backAlt: 'Back of card 16 (in Ukrainian): the benefit “steadies attention, switches off chaotic scrolling”' },
       steps: [
         ['Phrase', 'sets the focus and highlights what is active in your mind right now'],
         ['Short exercise', 'a practical action to shift your state (10–120 sec)'],

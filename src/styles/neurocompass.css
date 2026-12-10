@@ -29,13 +29,14 @@
 .nc .hphoto img{max-height:420px}
 .nc .wordmark{margin-top:-10vw}
 .nc .ttl{padding-bottom:0}}
+.nc .anat{margin:0 auto;max-width:440px;width:100%;display:grid;gap:16px;padding-left:14px}
+.nc .anat .aside{position:relative}
+.nc .anat .aside.back{width:90%;margin-left:auto}
+.nc .anat img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 22px 50px rgba(16,42,92,.28)}
+.nc .anat .co{position:absolute;left:-14px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--cob);font:700 13px/1 Manrope,sans-serif;padding:5px 12px 5px 5px;border-radius:999px;box-shadow:0 6px 18px rgba(16,42,92,.22)}
+.nc .anat .co i{width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font:400 13px Prata,serif;font-style:normal}
+.nc .anat .side{position:absolute;right:12px;top:10px;font:600 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;opacity:.8;font-style:normal}
 .nc .how{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.nc .card{aspect-ratio:5/7;max-width:360px;width:100%;margin:0 auto;border-radius:22px;background:linear-gradient(160deg,#6E8FC7,#8D97C9 55%,#B3A3CF);color:#10213F;padding:30px 26px;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(16,42,92,.25);position:relative}
-.nc .card .tag{font-size:13px;font-weight:700;opacity:.75}
-.nc .card .ph{font-family:Prata,serif;font-size:25px;line-height:1.2;margin:18px 0 auto}
-.nc .card .pr{font-size:14px;line-height:1.5;background:rgba(255,255,255,.35);border-radius:12px;padding:12px 14px;margin-top:16px}
-.nc .card .be{font-size:13px;line-height:1.45;margin-top:10px;opacity:.85}
-.nc .card .n{position:absolute;right:22px;top:26px;font-size:13px;font-weight:700;opacity:.7}
 .nc .steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
 .nc .steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
 .nc .steps i{width:44px;height:44px;border-radius:50%;background:var(--powder);display:grid;place-items:center;font-style:normal;color:var(--cob);font-family:Prata,serif;font-size:18px}
@@ -183,10 +184,9 @@
   .nc.nc-anim .nc-band-img{inset:-16% 0}
   /* 3. Будова картки: нахил за курсором, підсвітка частин синхронно з кроками */
   .nc.nc-anim .tilt{transition:transform .4s var(--ease),box-shadow .4s;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-  .nc.nc-anim .tilt .ph,.nc.nc-anim .tilt .pr,.nc.nc-anim .tilt .be{transition:opacity .5s,transform .5s var(--ease),box-shadow .5s}
-  .nc.nc-anim .tilt.hl .ph,.nc.nc-anim .tilt.hl .pr,.nc.nc-anim .tilt.hl .be{opacity:.45}
-  .nc.nc-anim .tilt.hl-0 .ph,.nc.nc-anim .tilt.hl-1 .pr,.nc.nc-anim .tilt.hl-2 .be{opacity:1;transform:scale(1.04)}
-  .nc.nc-anim .tilt.hl-1 .pr{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+  .nc.nc-anim .tilt .co{transition:opacity .5s,transform .5s var(--ease),box-shadow .5s}
+  .nc.nc-anim .tilt.hl .co{opacity:.75}
+  .nc.nc-anim .tilt.hl-0 .c0,.nc.nc-anim .tilt.hl-1 .c1,.nc.nc-anim .tilt.hl-2 .c2{opacity:1;transform:translateY(-50%) scale(1.1);box-shadow:0 0 0 3px rgba(217,119,155,.45),0 6px 18px rgba(16,42,92,.22)}
   .nc.nc-anim .steps li.done{transition:border-color .4s,box-shadow .4s}
   .nc.nc-anim .steps li.act{border-color:var(--rose);box-shadow:0 10px 30px rgba(16,42,92,.10)}
   .nc.nc-anim .steps li.act i{background:var(--rose);color:#fff}

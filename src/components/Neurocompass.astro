@@ -39,12 +39,19 @@ const segs = (t: string) => t.split(' → ');
 
   <section class="band" id="how">
     <div class="wrap how">
-      <div class="card tilt" id="nc-anat" aria-label={c.how.card.label}>
-        <span class="tag">{c.how.card.tag}</span><span class="n">{c.how.card.n}</span>
-        <div class="ph">{c.how.card.ph}</div>
-        <div class="pr"><b>{c.how.card.prB}</b> {c.how.card.pr}</div>
-        <div class="be">{c.how.card.be}</div>
-      </div>
+      <figure class="anat tilt" id="nc-anat" aria-label={c.how.card.label}>
+        <div class="aside">
+          <img src={img('cards/16-front.webp')} alt={c.how.card.frontAlt} width="1100" height="683" loading="lazy" />
+          <span class="co c0" style="top:37%"><i>1</i>{c.how.card.co[0]}</span>
+          <span class="co c1" style="top:71%"><i>2</i>{c.how.card.co[1]}</span>
+          <em class="side">{c.how.card.front}</em>
+        </div>
+        <div class="aside back">
+          <img src={img('cards/16-back.webp')} alt={c.how.card.backAlt} width="1100" height="683" loading="lazy" />
+          <span class="co c2" style="top:45%"><i>3</i>{c.how.card.co[2]}</span>
+          <em class="side">{c.how.card.back}</em>
+        </div>
+      </figure>
       <div>
         <h2>{c.how.title}</h2>
         <p style="margin-top:16px;font-size:18px;color:var(--mute)">{c.how.text}</p>
