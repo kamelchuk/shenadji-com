@@ -1,0 +1,18 @@
+---
+import BlogCard from './BlogCard.astro';
+import { getPosts } from '../lib/blog';
+import { localize, type Lang } from '../i18n/utils';
+import '../styles/blog.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const posts = (await getPosts(lang)).slice(0, 4);
+const uk = lang === 'uk';
+---
+{posts.length > 0 && (
+  <section class="home-blog" id="blog"><div class="wrap">
+    <div data-reveal class="head"><div><span class="eyebrow">{uk ? 'Блог' : 'Blog'}</span><h2 style="margin-top:.5rem">{uk ? 'Тексти Шени' : 'Writings by Shena'}</h2><p>{uk ? 'Про шлях, практики, стан, тіло й стосунки. Думки, якими Шена ділиться з учнями.' : 'On the path, practice, inner state, body and relationships.'}</p></div></div>
+    <div class="blog-grid">{posts.map((p) => <BlogCard post={p} lang={lang} />)}</div>
+    <p class="blog-all"><a class="btn btn-line" href={localize('/blog', lang)}>{uk ? 'Усі статті' : 'All articles'} →</a></p>
+  </div></section>
+)}

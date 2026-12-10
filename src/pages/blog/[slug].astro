@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getPosts, postSlug, paragraphs, formatDate, type Post } from '../../lib/blog';
+import { botLink } from '../../site';
+import '../../styles/blog.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('uk');
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post, posts } }));
+}
+interface Props { post: Post; posts: Post[] }
+const { post, posts } = Astro.props;
+const { title, excerpt, date, cover, images, instagram } = post.data;
+const gallery = images.filter((_, i) => i > 0);
+const idx = posts.indexOf(post);
+const more = [...posts.slice(idx + 1), ...posts.slice(0, idx)].slice(0, 4);
+---
+<Base title={title} description={excerpt} alternate="/en/">
+  <article class="article"><div class="wrap">
+    <nav class="crumbs" aria-label="Навігація"><a href="/blog">Блог</a> · {formatDate(date, 'uk')}</nav>
+    <h1>{title}</h1>
+    <p class="meta">Шена Джи</p>
+    <figure class="art-cover"><Image src={cover} alt={title} widths={[480, 820, 1200]} sizes="(max-width: 860px) 100vw, 820px" loading="eager" /></figure>
+    <div class="art-body">
+      {paragraphs(post.body).map((lines) => <p>{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>)}
+    </div>
+    {gallery.length > 0 && (
+      <div class="art-gallery">{gallery.map((g) => <Image src={g} alt="" widths={[400, 800]} sizes="(max-width: 600px) 100vw, 400px" />)}</div>
+    )}
+    <div class="art-foot">
+      <p>Хочете пройти цей шлях не наодинці? Запишіться на індивідуальну роботу з Шеною.</p>
+      <a class="btn btn-cta" href={botLink('leads', 'blog')} target="_blank" rel="noopener" data-order-open data-order-format="session" data-lead-source={`blog_${postSlug(post)}`.slice(0, 60)}>Записатися</a>
+    </div>
+    {instagram && <p class="art-src">Вперше опубліковано в <a href={instagram} target="_blank" rel="noopener">Instagram</a>.</p>}
+  </div></article>
+  <section class="more-posts"><div class="wrap">
+    <div class="head"><h2>Інші статті</h2><a class="btn btn-line" href="/blog">Усі статті →</a></div>
+    <div class="blog-grid">{more.map((p) => <BlogCard post={p} lang="uk" />)}</div>
+  </div></section>
+</Base>

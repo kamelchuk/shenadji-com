@@ -14,6 +14,7 @@ const PROG_IMG: Record<string, ImageMetadata> = { individual: fIndividual, bazi:
 import ShopGrid from './ShopGrid.astro';
 import { shopText } from '../i18n/shop';
 import Hero from './Hero.astro';
+import BlogHome from './BlogHome.astro';
 import LeadForm from './LeadForm.astro';
 import '../styles/home-motion.css';
 import { botLink, FEATURES } from '../site';
@@ -217,6 +218,8 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', bazi: 'bazi
   <ShopGrid lang={lang} limit={4} />
   <p class="shop-all"><a class="btn btn-line" href={localize('/shop', lang)}>{shopText[lang].all} →</a></p>
 </div></section>
+
+<BlogHome lang={lang} />
 
 <section id="ethics"><div class="wrap">
   <div data-reveal class="head"><div><span class="eyebrow">{h.rules.eyebrow}</span><h2 style="margin-top:.5rem">{h.rules.title}</h2><p>{h.rules.text}</p></div></div>

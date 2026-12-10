@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { postSlug, type Post } from '../lib/blog';
+import { localize, type Lang } from '../i18n/utils';
+
+interface Props { post: Post; lang: Lang; eager?: boolean }
+const { post, lang, eager = false } = Astro.props;
+const href = localize(`/blog/${postSlug(post)}`, lang);
+---
+<article class="post-card">
+  <a class="pc-ph" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={post.data.cover} alt="" widths={[360, 560, 720]} sizes="(max-width: 600px) 80vw, (max-width: 980px) 45vw, 270px" loading={eager ? 'eager' : 'lazy'} />
+  </a>
+  <div class="pc-bd">
+    <h3><a href={href}>{post.data.title}</a></h3>
+    <p>{post.data.excerpt}</p>
+    <a class="pc-more" href={href}>{lang === 'uk' ? 'Читати далі' : 'Read more'}</a>
+  </div>
+</article>
