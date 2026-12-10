@@ -31,7 +31,7 @@ export const SOCIAL = {
   youtube: 'https://www.youtube.com/channel/UCvNntb0ws3ThWPnylXzE8yQ',
   telegramBot: BOT_URL,
   /** Telegram-канал Шени (той самий @username, що й змінна BLOG_CHANNEL у Cloudflare). Порожньо: канал не показуємо. */
-  telegramChannel: '',
+  telegramChannel: 'https://t.me/mastershenachannel',
 };
 
 /** Блоки, для яких ще немає рішень чи даних. Увімкнути, коли Юрій погодить. */
