@@ -1,10 +1,9 @@
 ---
-// Сторінка навчальної програми «24 руни». Програма в розробці; згодом тут буде вхід у LMS.
+// Лендінг курсу «Шлях 24 рун». Англійська версія поки заглушка (/en/programs/24-runes), перекладемо після затвердження.
 import Base from '../../layouts/Base.astro';
-import ComingSoon from '../../components/ComingSoon.astro';
+import Runes from '../../components/Runes.astro';
+import { rn } from '../../i18n/runes';
 ---
-<Base title="24 руни" description="Навчальна програма Шени Джи «24 руни»." alternate="/en/programs/24-runes">
-  <ComingSoon format="runes" lang="uk" eyebrow="Навчальна програма · скоро" title="24 руни"
-    text="Значення 24 рун, практика й робота з символом. Програма зараз у розробці. Напишіть боту, щоб дізнатися першими про старт."
-    action="Дізнатися першим" />
+<Base title={rn.uk.meta.title} description={rn.uk.meta.description} alternate="/en/programs/24-runes">
+  <Runes />
 </Base>
