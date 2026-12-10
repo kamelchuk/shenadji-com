@@ -32,7 +32,12 @@ export const SOCIAL = {
   telegramBot: BOT_URL,
   /** Telegram-канал Шени (той самий @username, що й змінна BLOG_CHANNEL у Cloudflare). Порожньо: канал не показуємо. */
   telegramChannel: 'https://t.me/mastershenachannel',
+  /** Англійський канал (змінна BLOG_CHANNEL_EN у Cloudflare). Порожньо: англійська версія сайту веде на український. */
+  telegramChannelEn: 'https://t.me/mastershenaenglish',
 };
+
+/** Telegram-канал Шени мовою сторінки. */
+export const channelFor = (lang: string) => (lang === 'en' && SOCIAL.telegramChannelEn) || SOCIAL.telegramChannel;
 
 /** Блоки, для яких ще немає рішень чи даних. Увімкнути, коли Юрій погодить. */
 export const FEATURES = {

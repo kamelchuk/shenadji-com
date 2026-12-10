@@ -48,6 +48,7 @@ export interface Env {
   BLOG_REPO?: string;
   BLOG_BRANCH?: string;
   BLOG_CHANNEL?: string; // @username Telegram-каналу Шени (worker/channel.ts)
+  BLOG_CHANNEL_EN?: string; // @username англійського каналу (worker/channel.ts, worker/mirror.ts)
 }
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>

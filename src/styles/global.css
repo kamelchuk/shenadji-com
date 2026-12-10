@@ -474,3 +474,10 @@ html.med-ok .med-locked{display:none}
 .legal-note{margin-top:2.5rem;max-width:68ch;padding:1rem 1.2rem;border-radius:12px;background:#F6DCE6;color:var(--ink);font-size:.95rem}
 .legal-links a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .lead-consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Пропозиція підписатися на Telegram-канал після заявки (TgChannelCta.astro) */
+.tg-cta{display:flex;align-items:center;gap:.9rem;margin:1.4rem auto 1rem;padding:1rem 1.1rem;max-width:34rem;background:var(--powder);border-radius:14px;text-align:left;color:var(--ink)}
+.tg-cta .tg-cta-ico{flex:none;color:#2AABEE}
+.tg-cta-text{flex:1;display:flex;flex-direction:column;gap:.2rem;font-size:.95rem;line-height:1.35}
+.tg-cta-text span{color:var(--ink-soft);font-size:.88rem}
+.tg-cta-btn{flex:none;white-space:nowrap}
+@media (max-width:520px){.tg-cta{flex-wrap:wrap}.tg-cta-btn{width:100%;text-align:center}}

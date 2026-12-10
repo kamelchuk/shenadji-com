@@ -186,4 +186,6 @@ Instagram часто не віддає пости серверам Cloudflare. �
 2. Змінна `BLOG_CHANNEL` = @username каналу (у `wrangler.jsonc` → vars і previews.vars) і те саме в `src/site.ts` → `SOCIAL.telegramChannel` (повне посилання https://t.me/...).
 3. У боті команда `/kanal`: «Показати наступну мені» (тест), «Опублікувати 1 зараз», «Залити всі тихо» (по 5 щохвилини без звуку, потім режим «Лише нові статті»), «Вимкнути».
 
+Англійський канал (`BLOG_CHANNEL_EN`, `SOCIAL.telegramChannelEn`): статті з `/en/blog/telegram.json` (архів доливається сам по 5 на хвилину без звуку), а власні пости Шени з українського каналу бот перекладає й публікує туди (worker/mirror.ts). Після зміни webhook відкрити `/api/blogbot/setup` ще раз.
+
 Стрічка статей для каналу: `/blog/telegram.json` (src/pages/blog/telegram.json.ts). Що вже в каналі, бот пам'ятає в D1 (`blog_channel`), дублів немає. Cron щохвилини (`triggers` у wrangler.jsonc). Під статтею на сайті посилання `/api/tg/<slug>` веде на її пост у каналі.

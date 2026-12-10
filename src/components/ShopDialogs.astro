@@ -1,4 +1,5 @@
 ---
+import TgChannelCta from './TgChannelCta.astro';
 // Вікно товару і форма замовлення магазину. Один раз на сторінку (у Base.astro).
 // Відкриваються будь-якою кнопкою:
 //   data-product-open="tea"  вікно товару (фото, опис, 3 супутні товари);
@@ -93,6 +94,7 @@ const x = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
     <h2>{t.doneTitle}</h2>
     <p class="lead-intro" data-co-done-text></p>
+    <TgChannelCta lang={lang} source="shop" />
     <button class="btn btn-cta" type="button" data-shop-close>{t.doneClose}</button>
   </div>
 </dialog>

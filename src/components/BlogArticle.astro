@@ -5,6 +5,7 @@ import BlogCard from './BlogCard.astro';
 import { postSlug, paragraphs, formatDate, type Post } from '../lib/blog';
 import { localize, type Lang } from '../i18n/utils';
 import { botLink, SOCIAL } from '../site';
+const enCh = !!SOCIAL.telegramChannelEn;
 import '../styles/blog.css';
 
 interface Props { post: Post; posts: Post[]; lang: Lang }
@@ -33,7 +34,7 @@ const blogHref = localize('/blog', lang);
       <a class="btn btn-cta" href={botLink('leads', 'blog')} target="_blank" rel="noopener" data-order-open data-order-format="session" data-lead-source={`blog_${uk ? '' : 'en_'}${postSlug(post)}`.slice(0, 60)}>{uk ? 'Записатися' : 'Book a session'}</a>
     </div>
     {SOCIAL.telegramChannel ? (
-      <p class="art-src">{uk ? 'Читайте й обговорюйте цю статтю в ' : 'Also in '}<a href={`/api/tg/${postSlug(post)}`} target="_blank" rel="noopener nofollow">{uk ? 'Telegram-каналі Шени' : "Shena's Telegram channel"}</a>{uk ? '.' : ' (in Ukrainian).'}</p>
+      <p class="art-src">{uk ? 'Читайте й обговорюйте цю статтю в ' : 'Also in '}<a href={`/api/tg/${uk ? '' : 'en/'}${postSlug(post)}`} target="_blank" rel="noopener nofollow">{uk ? 'Telegram-каналі Шени' : "Shena's Telegram channel"}</a>{uk || enCh ? '.' : ' (in Ukrainian).'}</p>
     ) : instagram && <p class="art-src">{uk ? 'Вперше опубліковано в ' : 'Originally published on '}<a href={instagram} target="_blank" rel="noopener">Instagram</a>{uk ? '.' : (' (in Ukrainian).')}</p>}
   </div></article>
   <section class="more-posts"><div class="wrap">
