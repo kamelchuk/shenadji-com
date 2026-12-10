@@ -2,6 +2,15 @@
 // Основа: макет /mnt/project-files/shena-sajt/maket і тексти старого сайту (архів 08.12.2026).
 // Позначки «[ ціна ]», «[ N ]», «[ дата ]» — плейсхолдери, поки немає даних від Шени.
 
+// Відгук. Підпис може бути анонімним за згодою клієнта: name — ім'я, ініціали
+// («О. К.») або псевдонім; alias: true додає позначку «ім'я змінено».
+// role, format (послуга, напр. «розбір Бацзи») і date необов'язкові.
+// shot — скріншот відгуку (напр. з Instagram), файл у public/reviews/, напр. 'reviews/olena.webp'.
+// На скріншоті ДО публікації закрити (розмити) обличчя на аватарці й фото, за потреби нік.
+// З shot поле text можна не заповнювати, тоді воно стає підписом-описом картинки для пошуку.
+// Лише справжні відгуки з дозволу клієнта на публікацію.
+export type Review = { name: string; text?: string; shot?: string; role?: string; format?: string; date?: string; alias?: boolean };
+
 export const home = {
   uk: {
     announce: {
@@ -100,10 +109,22 @@ export const home = {
     reviews: {
       eyebrow: 'Відгуки',
       title: 'Що кажуть ті, хто пройшов шлях',
+      prev: 'Попередній відгук',
+      next: 'Наступний відгук',
+      alias: 'ім’я змінено',
       items: [
         { name: 'Олександр', role: 'підприємець', date: 'Липень 2017', text: 'Я прийшов у стані перевантаження, з постійною напругою і складністю в рішеннях, а вже з перших сесій відчув більше ясності та внутрішньої опори. Шена вміє дуже точно бачити суть запиту, без зайвих слів і без «магічного» пафосу.' },
         { name: 'Ірина', role: 'мама трьох дітей', date: 'Жовтень 2022', text: 'З трьома дітьми я настільки звикла жити «на автоматі», що майже перестала чути себе. Шена дуже м’яко, але глибоко провела мене через практики, де я знову відчула тишу, тіло і свою внутрішню силу.' },
         { name: 'Марина', role: 'спортсменка', date: 'Січень 2024', text: 'Шена допомогла мені побачити глибші причини мого стану і дала практики, які реально працюють не тільки в моменті, а й у повсякденності. Я відчула більше балансу, впевненості та контакту з собою.' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-01.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-02.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-03.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-04.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-05.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-06.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-07.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-08.webp', text: 'Скріншот відгуку з Instagram' },
+        { name: 'Учениця', role: 'відгук з Instagram', date: 'Липень 2025', shot: 'reviews/insta-09.webp', text: 'Скріншот відгуку з Instagram' },
       ],
     },
     member: {
@@ -247,10 +268,22 @@ export const home = {
     reviews: {
       eyebrow: 'Testimonials',
       title: 'From those who have walked the path',
+      prev: 'Previous testimonial',
+      next: 'Next testimonial',
+      alias: 'name changed',
       items: [
         { name: 'Oleksandr', role: 'entrepreneur', date: 'July 2017', text: 'I came overloaded, constantly tense and struggling with decisions, and from the very first sessions I felt more clarity and inner support. Shena sees the core of a request very precisely, without extra words and without “magical” pathos.' },
         { name: 'Iryna', role: 'mother of three', date: 'October 2022', text: 'With three children I had got so used to living on autopilot that I almost stopped hearing myself. Shena gently but deeply guided me through practices where I felt stillness, my body and my inner strength again.' },
         { name: 'Maryna', role: 'athlete', date: 'January 2024', text: 'Shena helped me see the deeper causes of my state and gave me practices that really work, not only in the moment but in everyday life. I feel more balance, confidence and connection with myself.' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-01.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-02.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-03.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-04.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-05.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-06.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-07.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-08.webp', text: 'Screenshot of a testimonial from Instagram' },
+        { name: 'Student', role: 'Instagram testimonial (Ukrainian)', date: 'July 2025', shot: 'reviews/insta-09.webp', text: 'Screenshot of a testimonial from Instagram' },
       ],
     },
     member: {

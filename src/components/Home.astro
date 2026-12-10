@@ -14,6 +14,7 @@ const PROG_IMG: Record<string, ImageMetadata> = { individual: fIndividual, bazi:
 import ShopGrid from './ShopGrid.astro';
 import { shopText } from '../i18n/shop';
 import Hero from './Hero.astro';
+import type { Review } from '../i18n/home';
 import BlogHome from './BlogHome.astro';
 import LeadForm from './LeadForm.astro';
 import '../styles/home-motion.css';
@@ -194,13 +195,21 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', bazi: 'bazi
 
 <section class="reviews" id="reviews"><div class="wrap">
   <div data-reveal class="head"><div><span class="eyebrow">{h.reviews.eyebrow}</span><h2 style="margin-top:.5rem">{h.reviews.title}</h2></div></div>
-  <div class="quotes" data-stagger>
-    {h.reviews.items.map((r) => (
-      <figure class="quote">
-        <p>«{r.text}»</p>
-        <figcaption class="by"><span class="ava" aria-hidden="true">{r.name[0]}</span><span><b>{r.name}</b>{r.role} · <span class="date">{r.date}</span></span></figcaption>
-      </figure>
-    ))}
+  <div class="rv" data-reveal data-rv role="region" aria-roledescription="carousel" aria-label={h.reviews.title}>
+    <div class="rv-viewport"><div class="rv-track">
+      {(h.reviews.items as Review[]).map((r) => (
+        <figure class="quote">
+          {r.shot && <a class="shot" href={`/${r.shot}`} target="_blank" rel="noopener"><img src={`/${r.shot}`} alt={r.text ?? `${h.reviews.eyebrow}: ${r.name}`} loading="lazy" decoding="async" /></a>}
+          {r.text && !r.shot && <p>«{r.text}»</p>}
+          <figcaption class="by"><span class="ava" aria-hidden="true">{r.name[0]}</span><span><b>{r.name}</b>{[r.role, r.format].filter(Boolean).join(' · ')}{r.date && <> · <span class="date">{r.date}</span></>}{r.alias && <span class="alias">{h.reviews.alias}</span>}</span></figcaption>
+        </figure>
+      ))}
+    </div></div>
+    <div class="rv-nav">
+      <button type="button" class="rv-btn" data-rv-prev aria-label={h.reviews.prev}>←</button>
+      <div class="rv-dots"></div>
+      <button type="button" class="rv-btn" data-rv-next aria-label={h.reviews.next}>→</button>
+    </div>
   </div>
 </div></section>
 
@@ -245,4 +254,5 @@ const PROG_FORMAT: Record<string, string> = { individual: 'session', bazi: 'bazi
 
 <script>
   import '../scripts/motion.ts';
+  import '../scripts/reviews.ts';
 </script>

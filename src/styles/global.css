@@ -349,6 +349,23 @@ html.med-ok .med-locked{display:none}
 .lead-veteran small{display:inline-block;margin-top:.3rem;font-size:.75rem;font-weight:700;letter-spacing:.02em;color:#C2577F;background:#F6DCE6;border-radius:999px;padding:.15rem .6rem}
 .lead-veteran:has(input:checked){border-color:var(--rose);background:#FDF5F8}
 
+/* Слайдер відгуків по колу (src/scripts/reviews.ts) */
+.rv-viewport{overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -.4rem;padding:.4rem}
+.rv-track{display:flex;gap:1.2rem;transition:transform .8s cubic-bezier(.22,.7,.2,1);touch-action:pan-y}
+.rv-track>.quote{flex:0 0 calc((100% - 2.4rem)/3);scroll-snap-align:start}
+.rv.on .rv-viewport{overflow:hidden}
+.rv-nav{display:none;align-items:center;justify-content:center;gap:1rem;margin-top:1.6rem}
+.rv.on .rv-nav{display:flex}
+.rv-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(16,42,92,.18);background:var(--milk);color:var(--cobalt);font-size:1.1rem;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.rv-btn:hover{background:#D9779B;border-color:#D9779B;color:#fff;transform:translateY(-2px)}
+.rv-dots{display:flex;gap:.5rem}
+.rv-dot{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:rgba(16,42,92,.2);cursor:pointer;transition:background .2s,width .2s}
+.rv-dot[aria-current="true"]{background:#D9779B;width:22px;border-radius:5px}
+.quote .alias{display:block;font-size:.74rem;color:var(--ink-soft);font-style:italic}
+@media (max-width:860px){.rv-track>.quote{flex-basis:85%}}
+@media (prefers-reduced-motion:reduce){.rv-track{transition:none}}
+.quote .shot{display:block;border-radius:12px;overflow:hidden;background:#fff;margin:auto 0}
+.quote .shot img{display:block;width:100%;height:auto}
 /* Магазин: картки-кнопки, вікно товару, форма замовлення (ShopGrid, ShopDialogs, src/scripts/shop.ts) */
 .prod button.img{border:0;padding:0;width:100%;cursor:pointer;font:inherit;color:inherit}
 .prod-title{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
