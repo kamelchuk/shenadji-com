@@ -20,7 +20,7 @@ const uid = mode === 'dialog' ? 'lead-d' : 'lead-i';
     <h2 id={`${uid}-title`}>{f.title}</h2>
     <p class="lead-intro">{f.text}</p>
     <form class="lead-form" data-lead-form data-target={target} data-source={source} data-lang={lang} data-sending={f.sending} novalidate>
-      <Fields uid={uid} lang={lang} />
+      <Fields uid={uid} lang={lang} veteran={false} />
     </form>
   </dialog>
 ) : (
@@ -29,7 +29,7 @@ const uid = mode === 'dialog' ? 'lead-d' : 'lead-i';
     <h2 id={`${uid}-title`}>{f.title}</h2>
     <p class="lead-intro">{f.text}</p>
     <form class="lead-form" data-lead-form data-target={target} data-source={source} data-lang={lang} data-sending={f.sending} data-inline novalidate>
-      <Fields uid={uid} lang={lang} />
+      <Fields uid={uid} lang={lang} veteran={false} />
     </form>
   </div>
 )}

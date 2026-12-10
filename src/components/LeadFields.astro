@@ -2,8 +2,9 @@
 import { meditationsText } from '../i18n/meditations';
 import type { Lang } from '../i18n/utils';
 // consent і submit перекривають тексти форми медитацій (форма замовлення має свої); слот before — поля над контактами.
-interface Props { uid: string; lang: Lang; consent?: string; submit?: string }
-const { uid, lang } = Astro.props;
+// veteran=false ховає галочку знижки (безкоштовні медитації: знижка там не має сенсу, Юрій 10.12.2026).
+interface Props { uid: string; lang: Lang; consent?: string; submit?: string; veteran?: boolean }
+const { uid, lang, veteran = true } = Astro.props;
 const f = meditationsText[lang].form;
 const consent = Astro.props.consent ?? f.consent;
 const submit = Astro.props.submit ?? f.submit;
@@ -26,7 +27,7 @@ const submit = Astro.props.submit ?? f.submit;
 <!-- Пастка для ботів: людина це поле не бачить і не заповнює -->
 <div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
 <!-- Військовим і ветеранам Шена дає знижку 50%: позначка йде в таблицю й у Telegram -->
-<label class="lead-veteran"><input type="checkbox" name="veteran" value="yes" /> <span><b>{f.veteran}</b><small>{f.veteranNote}</small></span></label>
+{veteran && <label class="lead-veteran"><input type="checkbox" name="veteran" value="yes" /> <span><b>{f.veteran}</b><small>{f.veteranNote}</small></span></label>}
 <label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span set:html={consent} /></label>
 <p class="lead-error" data-lead-error hidden role="alert">{f.error}</p>
 <button class="btn btn-cta" type="submit">{submit}</button>
