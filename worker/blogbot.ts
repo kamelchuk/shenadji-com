@@ -370,6 +370,8 @@ async function onCallback(env: Env, db: D1, q: { id: string; data?: string; mess
     case 'pub': {
       if (row.status !== 'preview') return say(env, chat, 'Спершу підготуйте пост.', [[['✨ Підготувати пост', 'prep']]]);
       if (!env.GITHUB_TOKEN) return say(env, chat, 'Не налаштовано GITHUB_TOKEN у Cloudflare, публікація поки неможлива.');
+      // На сайті в кожного посту є обкладинка (cover обов'язковий у src/content.config.ts): без фото збірка впала б.
+      if (!d.photos.length) return say(env, chat, 'Для посту потрібне хоча б одне фото (воно стане обкладинкою). Надішліть фото, а потім натисніть «Підготувати пост».');
       await say(env, chat, 'Публікую…');
       try {
         const url = await publish(env, d);
@@ -386,14 +388,26 @@ async function onCallback(env: Env, db: D1, q: { id: string; data?: string; mess
 export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<Response> {
   if (!env.BLOG_BOT_TOKEN) return json({ ok: false, error: 'BLOG_BOT_TOKEN не задано' }, 503);
 
+  // Зайві пробіли чи перенос рядка, вставлені разом із секретом у дашборді, ламають запити до Telegram і GitHub.
+  env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: env.BLOG_BOT_USERS?.replace(/\s+/g, '') };
+
   if (url.pathname === '/api/blogbot/setup') {
-    const me = await tg<{ username: string }>(env, 'getMe', {});
-    const hook = await tg(env, 'setWebhook', {
-      url: `${url.origin}/api/blogbot/hook`, secret_token: await webhookSecret(env),
-      allowed_updates: ['message', 'callback_query'], max_connections: 1, drop_pending_updates: true,
-    });
-    await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'start', description: 'Як користуватися' }] });
-    return json({ ok: true, bot: `@${me.username}`, webhook: hook, users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).length, github: !!env.GITHUB_TOKEN, ai: !!env.AI, db: !!env.DB });
+    // Кожен крок окремо, щоб сторінка показала, що саме не так (замість помилки 1101).
+    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).length, ai: !!env.AI, db: !!env.DB };
+    try { out.bot = `@${(await tg<{ username: string }>(env, 'getMe', {})).username}`; }
+    catch (e) { return json({ ok: false, step: 'Telegram getMe: перевірте BLOG_BOT_TOKEN', error: String(e), ...out }, 500); }
+    try {
+      out.webhook = await tg(env, 'setWebhook', {
+        url: `${url.origin}/api/blogbot/hook`, secret_token: await webhookSecret(env),
+        allowed_updates: ['message', 'callback_query'], max_connections: 1, drop_pending_updates: true,
+      });
+      await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'start', description: 'Як користуватися' }] });
+    } catch (e) { return json({ ok: false, step: 'Telegram setWebhook', error: String(e), ...out }, 500); }
+    if (env.GITHUB_TOKEN) {
+      try { const r = await gh(env, `/git/ref/heads/${env.BLOG_BRANCH || 'main'}`); out.github = r.status === 200 ? 'ok' : `GitHub ${r.status}: токен не бачить репозиторій`; }
+      catch (e) { out.github = String(e); }
+    } else out.github = 'GITHUB_TOKEN не задано';
+    return json({ ok: true, ...out });
   }
 
   if (url.pathname !== '/api/blogbot/hook' || req.method !== 'POST') return json({ ok: false, error: 'not found' }, 404);
