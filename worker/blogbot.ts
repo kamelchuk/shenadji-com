@@ -446,7 +446,7 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   const allowed = (env.BLOG_BOT_USERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   try {
     if (!from || !allowed.includes(String(from))) {
-      if (chat && upd.message) await say(env, chat, `Цей бот лише для команди shenadji.com.\nВаш Telegram id: <code>${from}</code>\n<i>У списку: ${allowed.length ? allowed.join(', ') : 'нікого'}</i>`);
+      if (chat && upd.message) await say(env, chat, `Цей бот лише для команди shenadji.com.\nВаш Telegram id: <code>${from}</code>`);
       return json({ ok: true });
     }
     if (upd.message) await onMessage(env, env.DB, upd.message);
