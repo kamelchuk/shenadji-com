@@ -17,7 +17,8 @@
 // Тексти готує Workers AI (binding AI), ключ не потрібен.
 import { Buffer } from 'node:buffer';
 import { json, esc, type Env, type D1 } from './common';
-import { channelId, channelUrl, ensureChannel, getMode, pending, postNext, sendItem, setMode } from './channel';
+import { channelId, channelUrl, channels, ensureChannel, getMode, pending, postNext, sendItem, setMode } from './channel';
+import { onChannelPost, type ChannelMsg } from './mirror';
 
 const SITE = 'https://shenadji.com';
 const AI_MODELS = ['@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
@@ -127,7 +128,7 @@ function aiText(out: unknown): string {
 }
 
 /** Питає моделі по черзі, доки відповідь не пройде перевірку ok (типово: не порожня). */
-async function ask(env: Env, system: string, user: string, ok: (t: string) => boolean = Boolean): Promise<string> {
+export async function ask(env: Env, system: string, user: string, ok: (t: string) => boolean = Boolean): Promise<string> {
   if (!env.AI) throw new Error('Workers AI (binding AI) не підключено');
   let last: unknown;
   for (const model of AI_MODELS) {
@@ -308,12 +309,17 @@ async function publish(env: Env, d: Draft): Promise<string> {
 
 // ---------- Telegram-канал (worker/channel.ts) ----------
 const MODE_TEXT = { off: 'вимкнено', burst: 'іде заливка архіву (тихо, по 5 статей щохвилини)', auto: 'нові статті блогу йдуть у канал самі' };
+async function enLine(env: Env, db: D1) {
+  if (!channels(env).includes('en')) return '';
+  const en = await pending(env, db, 'en');
+  return `\n\n<b>Англійський канал ${esc(channelId(env, 'en'))}</b>\nУ каналі: ${en.posted} · ще не опубліковано: ${en.todo.length} з ${en.feed.length}\nВласні пости Шени з українського каналу перекладаються туди автоматично.`;
+}
 async function channelPanel(env: Env, db: D1, chat: number) {
   if (!channelId(env)) return say(env, chat, 'Канал не налаштовано: додайте змінну BLOG_CHANNEL (@username каналу) у Cloudflare.');
   await ensureChannel(db);
   const [{ feed, todo, posted }, mode] = await Promise.all([pending(env, db), getMode(db)]);
   return say(env, chat, `<b>Канал ${esc(channelId(env))}</b>\nУ каналі: ${posted} · ще не опубліковано: ${todo.length} з ${feed.length}\nРежим: ${MODE_TEXT[mode]}`
-    + (todo[0] ? `\nНаступна: «${esc(todo[0].title)}»` : ''), [
+    + (todo[0] ? `\nНаступна: «${esc(todo[0].title)}»` : '') + await enLine(env, db), [
     [['👁 Показати наступну мені', 'ch:test']],
     [['📤 Опублікувати 1 зараз', 'ch:one']],
     [[`📚 Залити всі ${todo.length} тихо`, 'ch:burst']],
@@ -478,7 +484,7 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
     try {
       out.webhook = await tg(env, 'setWebhook', {
         url: `${url.origin}/api/blogbot/hook`, secret_token: await webhookSecret(env),
-        allowed_updates: ['message', 'callback_query'], max_connections: 1, drop_pending_updates: true,
+        allowed_updates: ['message', 'callback_query', 'channel_post'], max_connections: 1, drop_pending_updates: true,
       });
       await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'kanal', description: 'Telegram-канал: статті блогу' }, { command: 'start', description: 'Як користуватися' }] });
     } catch (e) { return json({ ok: false, step: 'Telegram setWebhook', error: String(e), ...out }, 500); }
@@ -494,11 +500,16 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   if (!env.DB) return json({ ok: false, error: 'DB' }, 503);
   await ensure(env.DB);
 
-  const upd = await req.json() as { update_id: number; message?: Msg; callback_query?: Parameters<typeof onCallback>[2] & { from: { id: number } } };
+  const upd = await req.json() as { update_id: number; channel_post?: ChannelMsg; message?: Msg; callback_query?: Parameters<typeof onCallback>[2] & { from: { id: number } } };
   // Telegram повторює доставку, якщо відповідь затрималась: кожне оновлення обробляємо один раз.
   const fresh = await env.DB.prepare(`INSERT OR IGNORE INTO blog_updates (update_id, at) VALUES (?, ?)`).bind(upd.update_id, now()).run();
   if (!fresh.meta.changes) return json({ ok: true });
 
+  // Пост в українському каналі: перекладаємо в англійський (worker/mirror.ts).
+  if (upd.channel_post) {
+    try { await onChannelPost(env, env.DB, upd.channel_post); } catch (e) { console.error('mirror', String(e)); }
+    return json({ ok: true });
+  }
   const from = upd.message?.from?.id ?? upd.callback_query?.from.id;
   const chat = upd.message?.chat.id ?? upd.callback_query?.message?.chat.id;
   const allowed = (env.BLOG_BOT_USERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);

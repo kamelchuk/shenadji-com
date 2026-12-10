@@ -21,6 +21,7 @@ import { handleShop } from './shop';
 import { handleAdmin } from './admin';
 import { handleBlogBot } from './blogbot';
 import { handleTgLink, runChannel } from './channel';
+import { flushAlbums } from './mirror';
 
 
 interface Lead {
@@ -137,6 +138,7 @@ export default {
   // Cron (wrangler.jsonc → triggers): статті блогу в Telegram-канал Шени.
   async scheduled(_ev: unknown, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(runChannel(env).catch((e) => console.error('channel', String(e))));
+    ctx.waitUntil(flushAlbums(env).catch((e) => console.error('mirror', String(e))));
   },
 };
 

@@ -1,5 +1,5 @@
 ---
-import { SOCIAL, BOT_HANDLE } from '../site';
+import { SOCIAL, BOT_HANDLE, channelFor } from '../site';
 import { localize, pathFor, type Lang } from '../i18n/utils';
 import { t } from '../i18n/ui';
 import { home as homeText } from '../i18n/home';
@@ -47,7 +47,7 @@ const home = localize('/', lang);
         <li><a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram · @master.shena</a></li>
         <li><a href={SOCIAL.tiktok} target="_blank" rel="noopener">TikTok · @master.shena</a></li>
         <li><a href={SOCIAL.youtube} target="_blank" rel="noopener">YouTube</a></li>
-        {SOCIAL.telegramChannel && <li><a href={SOCIAL.telegramChannel} target="_blank" rel="noopener">{lang === 'uk' ? 'Telegram-канал Шени' : "Shena's Telegram channel"}</a></li>}
+        {SOCIAL.telegramChannel && <li><a href={channelFor(lang)} target="_blank" rel="noopener">{lang === 'uk' ? 'Telegram-канал Шени' : "Shena's Telegram channel"}</a></li>}
         <li><a href={SOCIAL.telegramBot} target="_blank" rel="noopener">Telegram · {BOT_HANDLE}</a></li>
       </ul>
     </div>
