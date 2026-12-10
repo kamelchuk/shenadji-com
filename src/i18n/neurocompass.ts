@@ -1,6 +1,6 @@
 // Тексти лендінгу «Нейрокомпас» (UA і EN). Джерело: макет із треду про лендінг
 // (/mnt/project-files/shena-sajt/neurocompass/maket/index.html) і тексти neurocompass.com.ua.
-// Демо-картки — приклад за структурою колоди; справжні 5 карток Шена ще надішле.
+// Демо «Витягни картку»: 5 справжніх карток колоди (фото обох сторін у public/neurocompass/cards/).
 
 export const PRICE_UAH = 1369;
 
@@ -35,21 +35,27 @@ export const nc = {
     },
     draw: {
       title: 'Спробуй: витягни картку',
-      text: 'Подумай, що зараз відбувається всередині, і натисни на колоду. Зроби практику з картки просто тут, поки читаєш.',
+      text: 'Подумай, що зараз відбувається всередині, і натисни на колоду. Прочитай фразу і зроби практику просто тут, поки читаєш. Потім переверни картку: на звороті користь.',
       back: 'Натисни, щоб витягти картку',
-      flipLabel: 'Перевернути картку',
+      flipLabel: 'Витягти картку з колоди',
+      turnLabel: 'Перевернути картку',
       again: 'Витягти іншу',
       whole: 'Хочу всю колоду',
-      example: 'приклад',
-      practice: 'Практика.',
-      small: 'Це приклади карток, складені за структурою колоди. У колоді 72 картки.',
+      hintFront: 'Лицьова сторона. Натисни на картку, щоб побачити користь',
+      hintBack: 'Зворот. Натисни ще раз, щоб повернутися до практики',
+      pickLabel: 'Обрати картку',
+      boxAlt: 'Коробка колоди Нейрокомпас: 72 інструменти, що перемикають твій стан за 2 хвилини',
+      small: 'Це 5 справжніх карток з колоди. Усього їх 72.',
+      // Тексти переписано з фото справжніх карток дослівно (Юрій, 10.12.2026). Картинки: public/neurocompass/cards/
       cards: [
-        { t: 'Опора', p: 'Мені не треба вирішити все одразу', x: 'Постав обидві стопи на підлогу. Відчуй вагу тіла 5 повільних видихів.', b: 'Відчуття опори через тіло знижує тривогу швидше, ніж думки про неї.' },
-        { t: 'Тиша', p: 'Я можу зупинитися на хвилину', x: 'Закрий очі на 60 секунд і порахуй звуки навколо, не оцінюючи їх.', b: 'Перемикання уваги на сенсорику виводить з циклу прокручування думок.' },
-        { t: 'Крок', p: 'Досить одного маленького кроку', x: 'Назви вголос одну дію на 2 хвилини і зроби її зараз.', b: 'Завершена дія дає мозку здоровий дофамін і повертає відчуття контролю.' },
-        { t: 'Дихання', p: 'Мій видих довший за страх', x: 'Вдих на 4, видих на 6. Повтори 6 разів.', b: 'Довгий видих активує парасимпатичну систему і сповільнює серцебиття.' },
-        { t: 'Межа', p: 'Я маю право сказати «ні»', x: 'Притисни долоні одна до одної на 10 секунд, потім відпусти.', b: 'Тілесне відчуття межі допомагає зібратися і відокремити своє від чужого.' },
+        { n: 3, cat: 'Стоп', p: 'Це хвиля. Я не зобов’язана стати нею.', x: 'Назви емоцію одним словом, додай “я помічаю…”', b: 'роз’єднує тебе з емоцією, зменшує її “владу”' },
+        { n: 16, cat: 'Фокус', p: 'Що я бачу прямо перед собою?', x: 'знайди три кути/лінії в просторі і повільно проведи поглядом', b: 'стабілізує увагу, вимикає “хаотичний скрол”' },
+        { n: 30, cat: 'Сенс', p: 'Не все, що болить, є небезпекою.', x: 'відрізни: “болить = неприємно” чи “небезпечно”, один факт', b: 'знижує страх відчуттів, додає ясності' },
+        { n: 47, cat: 'Дія', p: 'Я прошу допомогу одним реченням.', x: 'напиши/скажи: “Можеш допомогти з ___ сьогодні?”', b: 'зменшує самотність і перевантаження, покращує контакт' },
+        { n: 57, cat: 'Стосунки', p: 'Я обираю розмову, а не війну.', x: 'скажи: “Я хочу зрозуміти, а не сперечатись.”', b: 'знижує захисність, відкриває діалог' },
       ],
+      benefit: 'Користь',
+      motto: 'Один крок. Один видих. Одне повернення.',
     },
     args: {
       title: '5 аргументів, чому це працює',
@@ -168,21 +174,27 @@ export const nc = {
     },
     draw: {
       title: 'Try it: draw a card',
-      text: 'Think about what is going on inside you right now and tap the deck. Do the card’s practice right here while you read.',
+      text: 'Think about what is going on inside you right now and tap the deck. Read the phrase and do the practice right here. Then turn the card over: the benefit is on the back.',
       back: 'Tap to draw a card',
-      flipLabel: 'Flip the card',
+      flipLabel: 'Draw a card from the deck',
+      turnLabel: 'Turn the card over',
       again: 'Draw another',
       whole: 'I want the whole deck',
-      example: 'example',
-      practice: 'Practice.',
-      small: 'These are example cards written in the deck’s structure. The deck has 72 cards (in Ukrainian).',
+      hintFront: 'Front. Tap the card to see the benefit',
+      hintBack: 'Back. Tap again to return to the practice',
+      pickLabel: 'Choose a card',
+      boxAlt: 'The Neurocompass box: 72 tools that shift your state in 2 minutes',
+      small: 'These are 5 real cards from the deck. There are 72 in all; the cards are printed in Ukrainian.',
+      // Переклад текстів справжніх карток (на самих картках українською).
       cards: [
-        { t: 'Ground', p: 'I don’t have to solve everything at once', x: 'Put both feet on the floor. Feel the weight of your body for 5 slow exhales.', b: 'Feeling support through the body lowers anxiety faster than thinking about it.' },
-        { t: 'Stillness', p: 'I can stop for a minute', x: 'Close your eyes for 60 seconds and count the sounds around you without judging them.', b: 'Shifting attention to the senses breaks the loop of racing thoughts.' },
-        { t: 'Step', p: 'One small step is enough', x: 'Say out loud one action that takes 2 minutes and do it now.', b: 'A finished action gives the brain healthy dopamine and restores a sense of control.' },
-        { t: 'Breath', p: 'My exhale is longer than my fear', x: 'Breathe in for 4, out for 6. Repeat 6 times.', b: 'A long exhale activates the parasympathetic system and slows the heartbeat.' },
-        { t: 'Boundary', p: 'I have the right to say “no”', x: 'Press your palms together for 10 seconds, then let go.', b: 'Feeling a boundary in the body helps you gather yourself and separate what is yours from what is not.' },
+        { n: 3, cat: 'Stop', p: 'This is a wave. I don’t have to become it.', x: 'Name the emotion in one word, then add “I notice…”', b: 'separates you from the emotion and weakens its “power”' },
+        { n: 16, cat: 'Focus', p: 'What do I see right in front of me?', x: 'find three corners or lines in the space and slowly trace them with your eyes', b: 'steadies attention and switches off “chaotic scrolling”' },
+        { n: 30, cat: 'Meaning', p: 'Not everything that hurts is a danger.', x: 'tell apart: “it hurts = unpleasant” or “dangerous”, one fact', b: 'lowers fear of sensations and adds clarity' },
+        { n: 47, cat: 'Action', p: 'I ask for help in one sentence.', x: 'write or say: “Can you help me with ___ today?”', b: 'eases loneliness and overload, improves connection' },
+        { n: 57, cat: 'Relationships', p: 'I choose a conversation, not a war.', x: 'say: “I want to understand, not to argue.”', b: 'lowers defensiveness and opens a dialogue' },
       ],
+      benefit: 'Benefit',
+      motto: 'One step. One breath. One return.',
     },
     args: {
       title: '5 reasons it works',

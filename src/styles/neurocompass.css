@@ -44,19 +44,28 @@
 @media(max-width:760px){.nc .how{grid-template-columns:minmax(0,1fr)}}
 .nc .draw{background:var(--cob);color:#fff}
 .nc .dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.nc .flip{perspective:1400px;max-width:360px;width:100%;margin:0 auto;aspect-ratio:5/7;cursor:pointer;background:none;border:0;padding:0;display:block}
 .nc .fin{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
 .nc .flip.on .fin{transform:rotateY(180deg)}
-.nc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;overflow:hidden}
-.nc .back{background:#2A1B47 url(/neurocompass/box-mockup.webp) center 40%/150% no-repeat;display:grid;place-items:end center;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
-.nc .back span{background:rgba(16,42,92,.85);border-radius:999px;padding:10px 18px;font-weight:700;color:#fff;font-size:15px}
-.nc .front{transform:rotateY(180deg)}
-.nc .front .card{max-width:none;height:100%;text-align:left}
+/* Демо «Витягни картку»: коробка = закрита картка, далі справжні картки (лице / зворот) */
+.nc .deck{display:grid;gap:14px;justify-items:center}
+.nc .flip{perspective:1600px;max-width:560px;width:100%;margin:0 auto;aspect-ratio:1100/683;cursor:pointer;background:none;border:0;padding:0;display:block}
+.nc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.nc .face.fb{transform:rotateY(180deg)}
+.nc .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.38))}
+.nc .face img.boxpic{inset:2% 0;height:96%;transform:rotate(-4deg)}
+.nc .hint{min-height:1.6em;margin:0;font-size:15px;opacity:.85;text-align:center}
+.nc .picks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.nc .picks button{font:600 14px Manrope,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
+.nc .picks button:hover{border-color:#fff}
+.nc .picks button[aria-pressed=true]{background:var(--rose);border-color:var(--rose)}
+.nc .tr{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.08);font-size:16px;line-height:1.5}
+.nc .tr b{display:block;font-size:13px;opacity:.7;margin-bottom:4px}
+.nc .tr:empty{display:none}
 .nc .dgrid p{opacity:.85;font-size:18px}
 .nc .dgrid .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
 .nc .small{font-size:13px;opacity:.65;margin-top:16px}
 @media(max-width:760px){.nc .dgrid{grid-template-columns:minmax(0,1fr)}
-.nc .flip{max-width:300px}}
+.nc .flip{max-width:480px}}
 .nc .args{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
 .nc .arg{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
 .nc .arg h3{color:var(--cob);margin-bottom:10px}
@@ -143,7 +152,6 @@
 .nc .nc-sub .wrap{display:flex;gap:18px;flex-wrap:wrap;min-height:48px;align-items:center;font-size:15px;color:#fff}
 .nc .nc-sub a{text-decoration:none;opacity:.85}.nc .nc-sub a:hover{opacity:1}
 @media(max-width:860px){.nc .nc-sub{display:none}}
-.nc .back{background-image:url(/neurocompass/box-mockup.webp)}
 .nc .ok a{color:inherit;font-weight:700}
 .nc .seller{margin-top:14px;font-size:13px;color:var(--mute)}
 .nc .flip{color:inherit}
@@ -184,7 +192,7 @@
   .nc.nc-anim .steps li.act i{background:var(--rose);color:#fff}
   .nc.nc-anim .steps i{transition:background .4s,color .4s}
   /* 4. Колода погойдується, «Витягти іншу» тасує */
-  .nc.nc-anim .flip:not(.on){animation:ncSway 5s ease-in-out infinite}
+  .nc.nc-anim .flip.idle{animation:ncSway 5s ease-in-out infinite}
   .nc.nc-anim .flip.shuf{animation:ncShuffle .55s var(--ease)}
   /* 5. Віяло 72 карток розкривається */
   .nc.nc-anim .fan[data-rv]{transform:none;clip-path:inset(0 38% 0 38% round 40px);transition:clip-path 1.4s var(--ease),opacity .6s}
