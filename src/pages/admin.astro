@@ -10,17 +10,18 @@ import '../styles/admin.css';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Адмінка магазину · Shena Dji</title>
+    <title>Адмінка · Shena Dji</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&display=swap" />
   </head>
   <body class="adm">
     <header class="adm-top">
       <div class="wrap">
-        <a href="/" class="adm-logo">Shena Dji · <b>Магазин</b></a>
+        <a href="/" class="adm-logo">Shena Dji · <b>Адмінка</b></a>
         <nav class="adm-tabs" hidden data-tabs>
           <button type="button" data-tab="products" class="on">Товари</button>
           <button type="button" data-tab="orders">Замовлення</button>
+          <button type="button" data-tab="students">Учні</button>
         </nav>
         <span class="adm-user" data-user></span>
       </div>
@@ -54,6 +55,22 @@ import '../styles/admin.css';
           </select>
         </div>
         <div data-orders></div>
+      </section>
+      <section data-view="students" hidden>
+        <div class="adm-bar"><h1>Учні курсів</h1></div>
+        <p class="adm-hint">Тут відкривається доступ до кабінету навчання (/learn). Після «Відкрити доступ» з'явиться посилання для входу: надішліть його учениці в Telegram чи на пошту (діє 7 днів, одноразове). Щоденник учениці приватний: тут видно лише, скільки уроків пройдено.</p>
+        <form class="adm-form adm-grant" data-grant>
+          <div class="adm-grid">
+            <label>Email учениці <input type="email" name="email" required /></label>
+            <label>Ім'я <input name="name" maxlength="100" /></label>
+            <label>Курс <select name="course" data-course-sel></select></label>
+            <label>Старт темпу <small>з цього дня рахуємо тижні</small><input type="date" name="started_at" /></label>
+          </div>
+          <label>Примітка <small>напр. «оплата на картку 10.12», бачите лише ви</small><input name="note" maxlength="300" /></label>
+          <div class="adm-actions"><button class="btn btn-cta" type="submit">Відкрити доступ</button></div>
+          <p class="adm-link" data-grant-link hidden></p>
+        </form>
+        <div class="adm-list" data-students></div>
       </section>
     </main>
     <script>

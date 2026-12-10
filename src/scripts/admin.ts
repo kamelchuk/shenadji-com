@@ -55,7 +55,7 @@ export function initAdmin() {
     window.scrollTo(0, 0);
   };
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.tab === 'orders') void loadOrders(); else void loadProducts();
+    if (b.dataset.tab === 'orders') void loadOrders(); else if (b.dataset.tab === 'students') void loadStudents(); else void loadProducts();
   }));
 
   async function start() {
@@ -285,4 +285,59 @@ export function initAdmin() {
   });
 
   void start();
+
+  // ---------- Учні (LMS, worker/learn.ts) ----------
+  interface Student { email: string; name: string; course: string; created_at: string; started_at: string | null; source: string; note: string; done: number; last_at: string | null }
+  let courses: { id: string; title: string; lessons: number }[] = [];
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
+  const showLink = (link: string, who: string) => {
+    const box = q('[data-grant-link]');
+    box.hidden = false;
+    box.innerHTML = `Посилання для входу для ${esc(who)}:<br><input readonly value="${esc(link)}" /> <button type="button" class="btn btn-line" data-copy>Скопіювати</button>`;
+    box.querySelector<HTMLInputElement>('input')!.select();
+    box.querySelector('[data-copy]')!.addEventListener('click', () => { void navigator.clipboard.writeText(link); box.querySelector('[data-copy]')!.textContent = 'Скопійовано ✓'; });
+    box.scrollIntoView({ block: 'center' });
+  };
+  async function loadStudents() {
+    const out = await api('/learn/students');
+    courses = out.courses;
+    q('[data-course-sel]').innerHTML = courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+    const list: Student[] = out.students;
+    const total = (id: string) => courses.find((c) => c.id === id)?.lessons ?? 1;
+    q('[data-students]').innerHTML = list.map((s) => `
+      <div class="adm-item adm-student">
+        <span class="t"><b>${esc(s.name || s.email)}</b><small>${esc(s.email)} · ${esc(courses.find((c) => c.id === s.course)?.title ?? s.course)} · з ${day(s.created_at)} · старт темпу ${day(s.started_at)}${s.note ? ` · ${esc(s.note)}` : ''}</small>
+          <span class="adm-prog"><i style="width:${Math.round((s.done / total(s.course)) * 100)}%"></i></span>
+          <small>Пройдено ${s.done} з ${total(s.course)} · остання активність ${day(s.last_at)}</small></span>
+        <span class="adm-st-a">
+          <button type="button" class="btn btn-line" data-link="${esc(s.email)}" data-course="${esc(s.course)}">Посилання для входу</button>
+          <button type="button" class="del" data-revoke="${esc(s.email)}" data-course="${esc(s.course)}">Закрити доступ</button>
+        </span>
+      </div>`).join('') || '<p class="adm-empty">Учнів ще немає. Відкрийте доступ першій учениці формою вище.</p>';
+    show('students');
+  }
+  q<HTMLFormElement>('[data-grant]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target as HTMLFormElement);
+    const body = Object.fromEntries(f.entries());
+    try {
+      const out = await api('/learn/students', { method: 'POST', body: JSON.stringify(body) });
+      (e.target as HTMLFormElement).reset();
+      await loadStudents();
+      showLink(out.link, String(body.email));
+      say('');
+    } catch (err) { say(`Не вдалося: ${(err as Error).message === 'email' ? 'перевірте email' : (err as Error).message}`, true); }
+  });
+  q('[data-students]').addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const link = t.closest<HTMLElement>('[data-link]');
+    const rev = t.closest<HTMLElement>('[data-revoke]');
+    try {
+      if (link) { const out = await api('/learn/link', { method: 'POST', body: JSON.stringify({ email: link.dataset.link, course: link.dataset.course }) }); showLink(out.link, link.dataset.link!); }
+      if (rev && confirm(`Закрити доступ до курсу для ${rev.dataset.revoke}? Прогрес і щоденник учениці збережуться, доступ можна відкрити знову.`)) {
+        await api(`/learn/students?email=${encodeURIComponent(rev.dataset.revoke!)}&course=${encodeURIComponent(rev.dataset.course!)}`, { method: 'DELETE' });
+        await loadStudents();
+      }
+    } catch (err) { say(`Помилка: ${(err as Error).message}`, true); }
+  });
 }

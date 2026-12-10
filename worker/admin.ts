@@ -9,6 +9,7 @@
 // Нічого не налаштовано → адмінка закрита (503).
 import { ORDER_STATUSES, type Product, type OrderStatus } from '../src/data/shop';
 import { json, clean, sameOrigin, type Env } from './common';
+import { handleLearnAdmin } from './learn';
 import { allProducts, ensureDB, saveProductStmt, paymentsAvailable, sendEbooks, type OrderRow } from './shop';
 
 // ---------- Перевірка входу ----------
@@ -96,6 +97,7 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
   const p = url.pathname.replace(/^\/api\/admin/, '');
   const m = req.method;
   try {
+    if (p.startsWith('/learn/')) return await handleLearnAdmin(req, env, url, p);
     if (p === '/me') return json({ ok: true, user, db: !!env.DB, files: !!env.FILES, email: !!env.EMAIL, payments: paymentsAvailable(env) });
 
     if (p === '/products' && m === 'GET') return json({ ok: true, products: await allProducts(env) });

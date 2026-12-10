@@ -1,0 +1,39 @@
+---
+// Зміст курсу: модулі й уроки зі станами (пройдено, поточний, закрито). Стан додає src/scripts/learn.ts через data-lesson.
+import type { Course } from '../../data/courses';
+import { lessonLabel, type Lesson } from '../../lib/learn';
+
+interface Props { course: Course; lessons: Lesson[]; current?: string; variant?: 'full' | 'side' }
+const { course, lessons, current, variant = 'full' } = Astro.props;
+const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'урок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'уроки' : 'уроків');
+const groups = course.modules.map((m) => ({ m, items: lessons.filter((l) => l.data.module === m.n) }));
+---
+<div class={`lo lo-${variant}`}>
+  {groups.map(({ m, items }) => (
+    <details class="lo-mod" open={variant === 'full' || items.some((l) => l.slug === current)} data-module={m.n}>
+      <summary>
+        <span class="lo-mod-k">Модуль {m.n} · {m.weeks}</span>
+        <span class="lo-mod-t">{m.title}</span>
+        {variant === 'full' && m.glyphs && <span class="lo-glyphs" aria-hidden="true">{m.glyphs}</span>}
+        <span class="lo-count" data-mod-count={m.n}>{items.length} {plural(items.length)}</span>
+      </summary>
+      {variant === 'full' && <p class="lo-desc">{m.desc}</p>}
+      {variant === 'full' && m.note && <p class="lo-note">{m.note}</p>}
+      <ol class="lo-list">
+        {items.map((l) => (
+          <li>
+            <a href={`/learn/${course.id}/${l.slug}`} data-lesson={l.slug} class:list={['lo-item', { 'is-current': l.slug === current }]} aria-current={l.slug === current ? 'page' : undefined}>
+              <span class="lo-glyph" aria-hidden="true">{l.data.glyph ?? (l.data.kind === 'integration' ? '◯' : l.data.kind === 'final' ? '✶' : '·')}</span>
+              <span class="lo-text">
+                <small>{lessonLabel(l)}{course.free.includes(l.slug) && <em class="lo-free"> · відкрито</em>}</small>
+                <b>{l.data.title}</b>
+                {variant === 'full' && l.data.subtitle && <span class="lo-sub">{l.data.subtitle}</span>}
+              </span>
+              <span class="lo-state" aria-hidden="true"></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  ))}
+</div>

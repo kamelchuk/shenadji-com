@@ -33,6 +33,8 @@ export interface Env {
   WFP_DOMAIN?: string;
   MONO_TOKEN?: string;
   NP_API_KEY?: string;
+  // LMS (worker/learn.ts): "1" лише на прев'ю — уроки відкриті без входу, прогрес у браузері.
+  LMS_DEMO?: string;
   // Адмінка (worker/admin.ts)
   ADMIN_EMAILS?: string;
   ACCESS_TEAM_DOMAIN?: string;

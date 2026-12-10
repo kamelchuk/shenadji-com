@@ -12,8 +12,9 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Лише /api/* йде через код Worker; решта сторінок віддається напряму як статика.
-    "run_worker_first": ["/api/*"]
+    // Через код Worker ідуть /api/* і кабінет навчання /learn/* (перевірка доступу до уроків, worker/learn.ts);
+    // решта сторінок віддається напряму як статика.
+    "run_worker_first": ["/api/*", "/learn", "/learn/*"]
   },
   // Пошта про заявки через Cloudflare Email Service. Відправник має бути на домені shenadji.com,
   // домен треба увімкнути в Email → Email Sending (див. README, розділ «Заявки»).
@@ -45,6 +46,8 @@
   // або `npx wrangler preview base-config secret put TG_BOT_TOKEN`). Без них прев'ю пише лише в таблицю.
   "previews": {
     "vars": {
+      // Прев'ю: кабінет навчання відкритий без входу (демо), прогрес зберігається в браузері.
+      "LMS_DEMO": "1",
       "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
       "LEAD_EMAIL_FROM": "site@shenadji.com",
       "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse"

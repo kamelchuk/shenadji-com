@@ -1,0 +1,85 @@
+---
+// Урок курсу. Сторінка статична; доступ перевіряє Worker (worker/learn.ts → gateLearn) до того, як віддати HTML.
+// Практика «Сім днів», щоденник і «Урок пройдено» оживляє src/scripts/learn.ts (сервер або браузер у демо).
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Outline from '../../../components/learn/Outline.astro';
+import '../../../styles/learn.css';
+import { COURSES, courseLessons, lessonLabel, moduleOf } from '../../../lib/learn';
+
+export async function getStaticPaths() {
+  const out = [];
+  for (const id of Object.keys(COURSES)) {
+    const lessons = await courseLessons(id);
+    for (const l of lessons) out.push({ params: { course: id, lesson: l.slug }, props: { slug: l.slug } });
+  }
+  return out;
+}
+const course = COURSES[Astro.params.course!];
+const lessons = await courseLessons(course.id);
+const i = lessons.findIndex((l) => l.slug === Astro.props.slug);
+const lesson = lessons[i];
+const prev = lessons[i - 1];
+const next = lessons[i + 1];
+const mod = moduleOf(course, lesson.data.module);
+const { Content } = await render(lesson);
+const d = lesson.data;
+---
+<Base title={`${d.title} · ${course.title}`} description={d.subtitle} noindex alternate="/en/">
+  <div class="ln ln-lesson" data-learn-lesson={lesson.slug} data-learn-course={course.id}>
+    <div class="ln-bar">
+      <div class="wrap ln-bar-in">
+        <button class="ln-toc-btn" type="button" data-toc-open aria-controls="ln-side" aria-expanded="false">☰ <span>Зміст</span></button>
+        <a href={`/learn/${course.id}`} class="ln-bar-t">{course.title}</a>
+        <span class="ln-bar-m">{mod.short}</span>
+        <div class="ln-bar-p" title="Пройдено уроків"><i data-bar style="width:0%"></i></div>
+        <span class="ln-bar-n"><span data-done>0</span>/{lessons.length}</span>
+      </div>
+    </div>
+
+    <div class="wrap ln-grid">
+      <aside class="ln-side" id="ln-side" data-side>
+        <div class="ln-side-h"><b>Зміст курсу</b><button type="button" data-toc-close aria-label="Закрити">✕</button></div>
+        <Outline course={course} lessons={lessons} current={lesson.slug} variant="side" />
+      </aside>
+
+      <article class="ln-article">
+        <div class="ln-banner demo" data-banner="demo" hidden>
+          <div><b>Демо-режим прев'ю.</b><p>Позначки й щоденник зберігаються лише в цьому браузері.</p></div>
+        </div>
+        <header class={`ln-head kind-${d.kind}`}>
+          {d.glyph ? <div class="ln-glyph" aria-hidden="true">{d.glyph}</div> : <div class="ln-glyph small" aria-hidden="true">{d.kind === 'integration' ? '◯' : d.kind === 'final' ? '✶' : 'ᚱ'}</div>}
+          <div>
+            <p class="ln-kicker">{lessonLabel(lesson)} · {mod.title}</p>
+            <h1>{d.title}</h1>
+            {d.subtitle && <p class="ln-subtitle">{d.subtitle}</p>}
+            {d.facts && <p class="ln-facts">{d.facts.split(' · ').map((f) => <span>{f}</span>)}</p>}
+          </div>
+        </header>
+
+        <div class="ln-prose">
+          <Content />
+        </div>
+
+        <div class="ln-finish" data-finish>
+          <div>
+            <b data-finish-t>Прожили цей урок?</b>
+            <p class="ln-muted" data-finish-p>{d.kind === 'rune' ? 'Позначте урок пройденим, коли відчуєте ознаки, що руну прожито. Позначку можна зняти.' : 'Позначте урок пройденим, щоб бачити свій шлях у кабінеті.'}</p>
+          </div>
+          <button class="btn btn-cta" type="button" data-done-btn>Урок пройдено</button>
+        </div>
+
+        <nav class="ln-nav" aria-label="Сусідні уроки">
+          {prev ? <a href={`/learn/${course.id}/${prev.slug}`} class="prev"><small>← Попередній</small><b>{prev.data.glyph} {prev.data.title}</b></a> : <span />}
+          {next ? <a href={`/learn/${course.id}/${next.slug}`} class="next" data-next><small>Наступний →</small><b>{next.data.glyph} {next.data.title}</b></a> : <a href={`/learn/${course.id}`} class="next"><small>Кінець курсу →</small><b>До кабінету</b></a>}
+        </nav>
+      </article>
+    </div>
+    <div class="ln-scrim" data-toc-close hidden></div>
+  </div>
+  <script type="application/json" id="ln-lesson" set:html={JSON.stringify({ course: course.id, slug: lesson.slug, title: d.title, days: d.days, questions: d.questions, total: lessons.length, free: course.free.includes(lesson.slug), lessons: lessons.map((l) => l.slug) })} />
+  <script>
+    import { initLesson } from '../../../scripts/learn';
+    initLesson();
+  </script>
+</Base>

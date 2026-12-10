@@ -1,0 +1,70 @@
+---
+// Кабінет навчання: вхід без пароля (код на пошту) і список своїх курсів. Дані з /api/learn/* (worker/learn.ts).
+import Base from '../../layouts/Base.astro';
+import '../../styles/learn.css';
+import { COURSES, courseLessons } from '../../lib/learn';
+
+const cards = await Promise.all(Object.values(COURSES).map(async (c) => ({ id: c.id, title: c.title, subtitle: c.subtitle, landing: c.landing, total: (await courseLessons(c.id)).length })));
+---
+<Base title="Кабінет навчання" description="Особистий кабінет учениць курсів Шени Джи" noindex alternate="/en/">
+  <div class="ln ln-home" data-learn-home>
+    <section class="ln-hero slim">
+      <div class="ln-runes" aria-hidden="true">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛟ ᛞ</div>
+      <div class="wrap">
+        <p class="eyebrow">Shena Dji · навчання</p>
+        <h1 data-hello>Кабінет навчання</h1>
+        <p class="ln-lead" data-hello-p>Тут живуть ваші курси: уроки, щоденна практика, щоденник і ваш шлях від першого уроку до останнього.</p>
+      </div>
+    </section>
+
+    <div class="wrap ln-home-in">
+      <p class="ln-muted" data-loading>Завантаження…</p>
+
+      <div class="ln-banner demo" data-banner="demo" hidden>
+        <div><b>Демо-режим прев'ю.</b><p>Вхід не потрібен: курс відкритий, позначки й щоденник зберігаються лише в цьому браузері. На shenadji.com кабінет відкривається після входу за кодом з пошти.</p></div>
+      </div>
+
+      <form class="ln-login" data-login hidden novalidate>
+        <h2>Вхід у кабінет</h2>
+        <p class="ln-muted">Без пароля: введіть пошту, яку вказували під час запису на курс, і ми надішлемо код для входу.</p>
+        <div data-step="email">
+          <label>Ваша пошта <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="name@gmail.com" /></label>
+          <button class="btn btn-cta" type="submit">Отримати код</button>
+        </div>
+        <div data-step="code" hidden>
+          <p class="ln-sent">Якщо ця пошта є серед учасниць, на неї вже летить лист з кодом. Перевірте також «Спам» і «Промоакції».</p>
+          <label>Код з листа <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="000000" /></label>
+          <button class="btn btn-cta" type="submit">Увійти</button>
+          <button class="ln-link" type="button" data-back>Змінити пошту</button>
+        </div>
+        <p class="ln-err" role="alert" data-err hidden></p>
+        <p class="ln-help">Немає листа або пошта змінилася? <a href="#" data-order-open data-order-format="runes" data-order-topic="Вхід у кабінет навчання">Напишіть Шені</a>, і вона надішле посилання для входу.</p>
+      </form>
+
+      <section class="ln-courses" data-courses hidden>
+        <h2>Мої курси</h2>
+        <div class="ln-cards">
+          {cards.map((c) => (
+            <a class="ln-card" href={`/learn/${c.id}`} data-course-card={c.id} hidden>
+              <div class="ln-card-art" aria-hidden="true"><span>ᚠ ᚢ ᚦ ᚨ</span><span>ᚱ ᚲ ᚷ ᚹ</span></div>
+              <div class="ln-card-b">
+                <small>Курс · {c.total} уроків</small>
+                <b>{c.title}</b>
+                <span>{c.subtitle}</span>
+                <div class="ln-card-p"><i data-card-bar style="width:0%"></i></div>
+                <small class="ln-card-n" data-card-n>Ще не розпочато</small>
+              </div>
+            </a>
+          ))}
+        </div>
+        <p class="ln-none" data-none hidden>У вашому кабінеті ще немає курсів. <a href="/programs/24-runy">Курс «Шлях 24 рун»</a></p>
+        <button class="ln-link" type="button" data-logout hidden>Вийти з кабінету</button>
+      </section>
+    </div>
+  </div>
+  <script type="application/json" id="ln-home" set:html={JSON.stringify({ courses: cards })} />
+  <script>
+    import { initHome } from '../../scripts/learn';
+    initHome();
+  </script>
+</Base>
