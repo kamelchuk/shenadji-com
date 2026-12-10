@@ -407,12 +407,14 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   if (!env.BLOG_BOT_TOKEN) return json({ ok: false, error: 'BLOG_BOT_TOKEN не задано' }, 503);
 
   // Зайві пробіли чи перенос рядка, вставлені разом із секретом у дашборді, ламають запити до Telegram і GitHub.
+  const rawUsers = env.BLOG_BOT_USERS;
   env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: (env.BLOG_BOT_USERS?.match(/\d{5,}/g) ?? []).join(',') };
   // Зі списку беремо лише числа: «Ваш id: 123», пробіли, крапки з комою тощо не заважають.
 
   if (url.pathname === '/api/blogbot/setup') {
     // Кожен крок окремо, щоб сторінка показала, що саме не так (замість помилки 1101).
-    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).map((id) => `…${id.slice(-3)}`), ai: !!env.AI, db: !!env.DB };
+    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean),
+      usersRaw: { length: (rawUsers ?? '').length, codes: [...(rawUsers ?? '')].slice(0, 40).map((c) => (/[\d,]/.test(c) ? c : `U+${c.codePointAt(0)!.toString(16)}`)).join(' ') }, ai: !!env.AI, db: !!env.DB };
     try { out.bot = `@${(await tg<{ username: string }>(env, 'getMe', {})).username}`; }
     catch (e) { return json({ ok: false, step: 'Telegram getMe: перевірте BLOG_BOT_TOKEN', error: String(e), ...out }, 500); }
     try {
@@ -444,7 +446,7 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   const allowed = (env.BLOG_BOT_USERS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   try {
     if (!from || !allowed.includes(String(from))) {
-      if (chat && upd.message) await say(env, chat, `Цей бот лише для команди shenadji.com.\nВаш Telegram id: <code>${from}</code>`);
+      if (chat && upd.message) await say(env, chat, `Цей бот лише для команди shenadji.com.\nВаш Telegram id: <code>${from}</code>\n<i>У списку: ${allowed.length ? allowed.join(', ') : 'нікого'}</i>`);
       return json({ ok: true });
     }
     if (upd.message) await onMessage(env, env.DB, upd.message);
