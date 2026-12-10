@@ -62,15 +62,22 @@ const segs = (t: string) => t.split(' → ');
 
   <section class="band draw" id="draw">
     <div class="wrap dgrid">
-      <button class="flip" id="nc-flip" type="button" aria-label={c.draw.flipLabel}>
-        <div class="fin">
-          <div class="face back"><span>{c.draw.back}</span></div>
-          <div class="face front"><div class="card" id="nc-dcard" aria-live="polite"></div></div>
+      <div class="deck">
+        <button class="flip idle" id="nc-flip" type="button" aria-label={c.draw.flipLabel}>
+          <div class="fin">
+            <div class="face fa"><img class="boxpic" src={img('cards/box.webp')} alt={c.draw.boxAlt} width="700" height="1107" loading="lazy" /></div>
+            <div class="face fb"><img alt="" width="1100" height="683" /></div>
+          </div>
+        </button>
+        <p class="hint" id="nc-hint" aria-live="polite">{c.draw.back}</p>
+        <div class="picks" role="group" aria-label={c.draw.pickLabel}>
+          {c.draw.cards.map((k, i) => <button type="button" data-pick={i} aria-pressed="false">{k.n} · {k.cat}</button>)}
         </div>
-      </button>
+      </div>
       <div>
         <h2>{c.draw.title}</h2>
         <p style="margin-top:16px">{c.draw.text}</p>
+        {lang === 'en' && <div class="tr" id="nc-tr" aria-live="polite"></div>}
         <div class="row"><button class="btn" id="nc-again" type="button">{c.draw.again}</button><a class="btn ghost" href="#order" data-shop-buy="neurocompass">{c.draw.whole}</a></div>
         <p class="small">{c.draw.small}</p>
       </div>
@@ -182,36 +189,65 @@ const segs = (t: string) => t.split(' → ');
 
   <a class="nc-stick" id="nc-stick" href="#order" data-shop-buy="neurocompass" aria-hidden="true" tabindex="-1">{c.stickyCta} · {price}</a>
 
-  <script type="application/json" id="nc-data" set:html={JSON.stringify({ cards: c.draw.cards, example: c.draw.example, practice: c.draw.practice, required: c.order.form.required, pending: c.order.form.pending, bot: c.order.form.bot, currency: c.order.currency, locale: lang === 'uk' ? 'uk-UA' : 'en-US', labels: { name: c.order.form.name, tel: c.order.form.tel, np: c.order.form.np, qty: c.order.form.qty, pay: c.order.form.pay, total: c.order.form.total } })} />
+  <script type="application/json" id="nc-data" set:html={JSON.stringify({ cards: c.draw.cards, benefit: c.draw.benefit, motto: c.draw.motto, hintFront: c.draw.hintFront, hintBack: c.draw.hintBack, turnLabel: c.draw.turnLabel, cardsBase: img('cards/'), required: c.order.form.required, pending: c.order.form.pending, bot: c.order.form.bot, currency: c.order.currency, locale: lang === 'uk' ? 'uk-UA' : 'en-US', labels: { name: c.order.form.name, tel: c.order.form.tel, np: c.order.form.np, qty: c.order.form.qty, pay: c.order.form.pay, total: c.order.form.total } })} />
 </div>
 
 <script>
-  type Card = { t: string; p: string; x: string; b: string };
+  type Card = { n: number; cat: string; p: string; x: string; b: string };
   const data = JSON.parse(document.getElementById('nc-data')!.textContent || '{}');
   const cards: Card[] = data.cards;
 
-  // Демо-картка, що перевертається
+  // Демо «Витягни картку». Дві грані: показуємо нове на прихованій грані й перевертаємо.
+  // Стан: 'box' (коробка = закрита картка) → 'front' (лице) ⇄ 'back' (зворот з користю).
   const flip = document.getElementById('nc-flip')!;
-  const dc = document.getElementById('nc-dcard')!;
-  let last = -1;
-  const el = (tag: string, cls: string, text: string) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-  const pick = () => {
-    let i;
-    do { i = Math.floor(Math.random() * cards.length); } while (i === last && cards.length > 1);
-    last = i;
+  const faces = [flip.querySelector<HTMLImageElement>('.fa img')!, flip.querySelector<HTMLImageElement>('.fb img')!];
+  const hint = document.getElementById('nc-hint')!;
+  const tr = document.getElementById('nc-tr');
+  const picks = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const src = (i: number, side: 'front' | 'back') => `${data.cardsBase}${pad(cards[i].n)}-${side}.webp`;
+  let shown = 0; // яка грань зараз видима (0 = .fa)
+  let cur = -1; let side: 'box' | 'front' | 'back' = 'box'; let busy = false;
+  // Підвантажуємо картки, коли блок наблизився до екрана
+  new IntersectionObserver(([en], o) => {
+    if (!en.isIntersecting) return; o.disconnect();
+    cards.forEach((_, i) => { new Image().src = src(i, 'front'); new Image().src = src(i, 'back'); });
+  }, { rootMargin: '400px' }).observe(flip);
+
+  const show = async (i: number, s: 'front' | 'back') => {
+    if (busy) return; busy = true;
     const c = cards[i];
-    const pr = el('div', 'pr', '');
-    pr.append(el('b', '', data.practice + ' '), el('span', '', c.x));
-    dc.replaceChildren(el('span', 'tag', c.t), el('span', 'n', data.example), el('div', 'ph', c.p), pr, el('div', 'be', c.b));
+    const hid = 1 - shown;
+    const im = faces[hid];
+    im.className = '';
+    im.src = src(i, s);
+    im.alt = s === 'front' ? `${c.n} · ${c.cat}. ${c.p} ${c.x}` : `${c.n}. ${data.benefit}: ${c.b}. ${data.motto}`;
+    try { await im.decode(); } catch { /* показуємо як є */ }
+    shown = hid; cur = i; side = s;
+    flip.classList.toggle('on', shown === 1);
+    flip.classList.remove('idle');
+    flip.setAttribute('aria-label', data.turnLabel);
+    hint.textContent = s === 'front' ? data.hintFront : data.hintBack;
+    picks.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    if (tr) {
+      const h = document.createElement('b');
+      h.textContent = s === 'front' ? `${c.n} · ${c.cat}` : `${c.n} · ${data.benefit}`;
+      tr.replaceChildren(h, document.createTextNode(s === 'front' ? `${c.p} ${c.x}` : `${c.b}. ${data.motto}`));
+    }
+    setTimeout(() => { busy = false; }, 500);
   };
-  pick();
-  flip.addEventListener('click', () => { if (!flip.classList.contains('on')) pick(); flip.classList.toggle('on'); });
+  const random = () => { let i; do { i = Math.floor(Math.random() * cards.length); } while (i === cur && cards.length > 1); return i; };
+
+  flip.addEventListener('click', () => {
+    if (side === 'box') void show(random(), 'front');
+    else void show(cur, side === 'front' ? 'back' : 'front');
+  });
   flip.addEventListener('animationend', () => flip.classList.remove('shuf'));
   document.getElementById('nc-again')!.addEventListener('click', () => {
     flip.classList.remove('shuf'); void flip.offsetWidth; flip.classList.add('shuf');
-    flip.classList.remove('on');
-    setTimeout(() => { pick(); flip.classList.add('on'); }, 450);
+    void show(random(), 'front');
   });
+  picks.forEach((b, j) => b.addEventListener('click', () => { if (j !== cur || side !== 'front') void show(j, 'front'); }));
 
   // Форма замовлення: поки без онлайн-оплати, показуємо дані для бота
   const form = document.getElementById('nc-form') as HTMLFormElement;
