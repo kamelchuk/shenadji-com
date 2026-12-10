@@ -1,6 +1,6 @@
 ---
 title: "RUNES: A Path to Healing and Creation"
-excerpt: "Discover how runic symbols can unlock deeper healing and creative power. Join a close‑knit community to study each RUNE’s energy and transform your life."
+excerpt: "Discover how RUNic symbols can unlock deeper healing and creative power. Join a close‑knit community to study each RUNE’s energy and transform your life."
 date: "2026-12-10T01:55:00.980Z"
 cover: "../../assets/blog/runy-yak-shliakh-do-ztsilennia-i-tvorchosti/01.jpg"
 images:
@@ -15,4 +15,4 @@ There are many warnings, many fears, a whole magical‑ritual aura that surround
 
 Just as in many other systems I’m familiar with, when you discard the human craving to “have everything and do nothing,” you clear the informational field, find what’s valuable and important, and an astonishing wisdom and potential unfold—for anyone who finds the strength to dive in and interact sincerely, from the stance of a partner rather than a beggar or a commander.
 
-I’m thinking of creating a closed group focused precisely on this kind of runic interaction. We’ll study each RUNE as an energy already present in the body, explore its meanings and states, observe and heal. Interested?
+I’m thinking of creating a closed group focused precisely on this kind of RUNic interaction. We’ll study each RUNE as an energy already present in the body, explore its meanings and states, observe and heal. Interested?
