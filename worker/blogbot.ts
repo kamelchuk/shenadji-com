@@ -370,6 +370,8 @@ async function onCallback(env: Env, db: D1, q: { id: string; data?: string; mess
     case 'pub': {
       if (row.status !== 'preview') return say(env, chat, 'Спершу підготуйте пост.', [[['✨ Підготувати пост', 'prep']]]);
       if (!env.GITHUB_TOKEN) return say(env, chat, 'Не налаштовано GITHUB_TOKEN у Cloudflare, публікація поки неможлива.');
+      // На сайті в кожного посту є обкладинка (cover обов'язковий у src/content.config.ts): без фото збірка впала б.
+      if (!d.photos.length) return say(env, chat, 'Для посту потрібне хоча б одне фото (воно стане обкладинкою). Надішліть фото, а потім натисніть «Підготувати пост».');
       await say(env, chat, 'Публікую…');
       try {
         const url = await publish(env, d);
