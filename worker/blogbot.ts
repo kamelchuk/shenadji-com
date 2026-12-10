@@ -32,6 +32,7 @@ interface Draft {
   body?: string;           // markdown українською
   slug?: string;
   group?: string;          // останній media_group_id, щоб не відповідати на кожне фото альбому
+  noEnglish?: boolean;     // англійську версію не вдалося зробити
 }
 interface Row { id: number; status: 'collecting' | 'preview'; awaiting: string; data: string }
 
@@ -226,6 +227,18 @@ const ext = (buf: ArrayBuffer) => {
   return 'jpg';
 };
 
+const EN_BODY_PROMPT = `Translate this blog post by Master Shena (Shena Dji), a spiritual mentor, from Ukrainian into natural, warm English.
+Keep her voice, personal tone and meaning; add nothing and cut nothing. Separate paragraphs with a blank line. Return only the translation.`;
+const EN_META_PROMPT = `You edit the English blog of Master Shena (Shena Dji), a spiritual mentor. Given a post, return ONLY JSON: {"title": "...", "excerpt": "..."}.
+title: up to 40 characters, no quotes or emoji, warm and meaningful, not clickbait. excerpt: 120–160 characters, one or two sentences inviting to read.`;
+
+async function toEnglish(env: Env, d: Draft) {
+  const body = stripTags(await ask(env, EN_BODY_PROMPT, d.body ?? ''));
+  const meta = parseJson(await ask(env, EN_META_PROMPT, `Ukrainian title: ${d.title}\n\n${body.slice(0, 6000)}`));
+  if (!body || !meta?.title) throw new Error('AI не повернув англійську версію');
+  return { title: clip(meta.title.replace(/^"|"$/g, ''), 60), excerpt: clip(meta.excerpt ?? '', 220), body };
+}
+
 async function publish(env: Env, d: Draft): Promise<string> {
   const branch = env.BLOG_BRANCH || 'main';
   // Вільна адреса: якщо така вже є, додаємо -2, -3…
@@ -242,18 +255,23 @@ async function publish(env: Env, d: Draft): Promise<string> {
     files.push({ path: `src/assets/blog/${slug}/${name}`, content: Buffer.from(buf).toString('base64'), encoding: 'base64' });
   }
   const q = (s: string) => JSON.stringify(s);
-  const fm = [
+  const fm = (title: string, excerpt: string, lang: 'uk' | 'en') => [
     '---',
-    `title: ${q(d.title ?? '')}`,
-    `excerpt: ${q(d.excerpt ?? '')}`,
+    `title: ${q(title)}`,
+    `excerpt: ${q(excerpt)}`,
     `date: ${q(isoDate(d.date))}`,
     ...(names.length ? [`cover: ${q(`../../assets/blog/${slug}/${names[0]}`)}`, 'images:', ...names.map((n) => `  - ${q(`../../assets/blog/${slug}/${n}`)}`)] : []),
     ...(d.instagram ? [`instagram: ${q(d.instagram)}`] : []),
-    `lang: "uk"`,
+    `lang: "${lang}"`,
     '---',
     '',
   ].join('\n');
-  files.push({ path: `src/content/blog/${slug}.md`, content: fm + toMarkdown(d.body ?? '') + '\n', encoding: 'utf-8' });
+  files.push({ path: `src/content/blog/${slug}.md`, content: fm(d.title ?? '', d.excerpt ?? '', 'uk') + toMarkdown(d.body ?? '') + '\n', encoding: 'utf-8' });
+  // Англійська версія для /en/blog (той самий slug, файл <slug>.en.md). Якщо переклад не вдався, публікуємо лише українською.
+  try {
+    const en = await toEnglish(env, d);
+    files.push({ path: `src/content/blog/${slug}.en.md`, content: fm(en.title, en.excerpt, 'en') + toMarkdown(en.body) + '\n', encoding: 'utf-8' });
+  } catch (e) { console.error('blogbot en', String(e)); d.noEnglish = true; }
 
   // Один коміт з усіма файлами через Git Data API.
   const ref = await gh(env, `/git/ref/heads/${branch}`);
@@ -376,7 +394,7 @@ async function onCallback(env: Env, db: D1, q: { id: string; data?: string; mess
       try {
         const url = await publish(env, d);
         await db.prepare(`UPDATE blog_drafts SET status = 'published', awaiting = '', data = ?, updated_at = ? WHERE id = ?`).bind(JSON.stringify(d), now(), row.id).run();
-        return say(env, chat, `✅ Готово! Сайт оновиться за 2–3 хвилини:\n${url}`);
+        return say(env, chat, `✅ Готово! Сайт оновиться за 2–3 хвилини:\n${url}${d.noEnglish ? '\n\nАнглійську версію зробити не вдалося, пост буде лише українською.' : `\nАнглійською: ${url.replace('/blog/', '/en/blog/')}`}`);
       } catch (e) {
         console.error('publish', String(e));
         return say(env, chat, `Не вдалося опублікувати: ${esc(String(e)).slice(0, 300)}`, [[['✅ Спробувати ще раз', 'pub']]]);
