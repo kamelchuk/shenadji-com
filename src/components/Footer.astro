@@ -28,6 +28,7 @@ const home = localize('/', lang);
       <h4>{tr('footer.shena')}</h4>
       <ul>
         <li><a href={`${home}#about`}>{tr('nav.about')}</a></li>
+        {lang === 'uk' && <li><a href={localize('/blog', lang)}>{tr('nav.blog')}</a></li>}
         <li><a href={`${home}#ethics`}>{tr('footer.ethics')}</a></li>
         <li><a href={`${home}#faq`}>{tr('nav.faq')}</a></li>
       </ul>
