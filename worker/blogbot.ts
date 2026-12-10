@@ -389,11 +389,12 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   if (!env.BLOG_BOT_TOKEN) return json({ ok: false, error: 'BLOG_BOT_TOKEN не задано' }, 503);
 
   // Зайві пробіли чи перенос рядка, вставлені разом із секретом у дашборді, ламають запити до Telegram і GitHub.
-  env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: env.BLOG_BOT_USERS?.replace(/\s+/g, '') };
+  env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: (env.BLOG_BOT_USERS?.match(/\d{5,}/g) ?? []).join(',') };
+  // Зі списку беремо лише числа: «Ваш id: 123», пробіли, крапки з комою тощо не заважають.
 
   if (url.pathname === '/api/blogbot/setup') {
     // Кожен крок окремо, щоб сторінка показала, що саме не так (замість помилки 1101).
-    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).length, ai: !!env.AI, db: !!env.DB };
+    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).map((id) => `…${id.slice(-3)}`), ai: !!env.AI, db: !!env.DB };
     try { out.bot = `@${(await tg<{ username: string }>(env, 'getMe', {})).username}`; }
     catch (e) { return json({ ok: false, step: 'Telegram getMe: перевірте BLOG_BOT_TOKEN', error: String(e), ...out }, 500); }
     try {
