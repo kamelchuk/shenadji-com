@@ -47,6 +47,7 @@ const home = localize('/', lang);
         <li><a href={SOCIAL.instagram} target="_blank" rel="noopener">Instagram · @master.shena</a></li>
         <li><a href={SOCIAL.tiktok} target="_blank" rel="noopener">TikTok · @master.shena</a></li>
         <li><a href={SOCIAL.youtube} target="_blank" rel="noopener">YouTube</a></li>
+        {SOCIAL.telegramChannel && <li><a href={SOCIAL.telegramChannel} target="_blank" rel="noopener">{lang === 'uk' ? 'Telegram-канал Шени' : "Shena's Telegram channel"}</a></li>}
         <li><a href={SOCIAL.telegramBot} target="_blank" rel="noopener">Telegram · {BOT_HANDLE}</a></li>
       </ul>
     </div>

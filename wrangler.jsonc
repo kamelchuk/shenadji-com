@@ -25,11 +25,15 @@
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "shenadji-shop-files" }],
   // Workers AI для Telegram-бота блогу (worker/blogbot.ts): назва, анонс, переклад українською. Ключ не потрібен.
   "ai": { "binding": "AI" },
+  // Щохвилини: статті блогу в Telegram-канал Шени (worker/channel.ts). У режимі «off» нічого не робить.
+  "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
     "LEAD_EMAIL_FROM": "site@shenadji.com",
     // Google Форма, прив'язана до Таблиці заявок (Диск: # CLAUDE / Shena / shenadji.com).
-    "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse"
+    "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse",
+    // Telegram-канал Шени для статей блогу (worker/channel.ts).
+    "BLOG_CHANNEL": "@mastershenachannel"
   },
   // Змінні, додані вручну в дашборді, не стирати під час деплою з git (інакше тип Text зникає після кожного деплою).
   "keep_vars": true,
@@ -47,7 +51,8 @@
     "vars": {
       "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
       "LEAD_EMAIL_FROM": "site@shenadji.com",
-      "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse"
+      "LEAD_FORM_URL": "https://docs.google.com/forms/d/e/1FAIpQLSdlK2Tmn7LHRmO_LM5b_iTh7wSwwN7xqK0CTc0hn58oq8i_Ew/formResponse",
+      "BLOG_CHANNEL": "@mastershenachannel"
     }
   }
 }

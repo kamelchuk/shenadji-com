@@ -17,6 +17,7 @@
 // Тексти готує Workers AI (binding AI), ключ не потрібен.
 import { Buffer } from 'node:buffer';
 import { json, esc, type Env, type D1 } from './common';
+import { channelId, channelUrl, ensureChannel, getMode, pending, postNext, sendItem, setMode } from './channel';
 
 const SITE = 'https://shenadji.com';
 const AI_MODELS = ['@cf/openai/gpt-oss-120b', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
@@ -305,6 +306,41 @@ async function publish(env: Env, d: Draft): Promise<string> {
   return `${SITE}/blog/${slug}/`;
 }
 
+// ---------- Telegram-канал (worker/channel.ts) ----------
+const MODE_TEXT = { off: 'вимкнено', burst: 'іде заливка архіву (тихо, по 5 статей щохвилини)', auto: 'нові статті блогу йдуть у канал самі' };
+async function channelPanel(env: Env, db: D1, chat: number) {
+  if (!channelId(env)) return say(env, chat, 'Канал не налаштовано: додайте змінну BLOG_CHANNEL (@username каналу) у Cloudflare.');
+  await ensureChannel(db);
+  const [{ feed, todo, posted }, mode] = await Promise.all([pending(env, db), getMode(db)]);
+  return say(env, chat, `<b>Канал ${esc(channelId(env))}</b>\nУ каналі: ${posted} · ще не опубліковано: ${todo.length} з ${feed.length}\nРежим: ${MODE_TEXT[mode]}`
+    + (todo[0] ? `\nНаступна: «${esc(todo[0].title)}»` : ''), [
+    [['👁 Показати наступну мені', 'ch:test']],
+    [['📤 Опублікувати 1 зараз', 'ch:one']],
+    [[`📚 Залити всі ${todo.length} тихо`, 'ch:burst']],
+    [['🔁 Лише нові статті', 'ch:auto'], ['⏸ Вимкнути', 'ch:off']],
+  ]);
+}
+async function onChannelButton(env: Env, db: D1, chat: number, data: string) {
+  await ensureChannel(db);
+  switch (data) {
+    case 'ch:test': {
+      const { todo } = await pending(env, db);
+      if (!todo[0]) return say(env, chat, 'Усі статті вже в каналі.');
+      await sendItem(env, chat, todo[0], true);
+      return say(env, chat, 'Ось так стаття виглядатиме в каналі.', [[['📤 Опублікувати її', 'ch:one']], [['Назад', 'ch:panel']]]);
+    }
+    case 'ch:one': {
+      const n = await postNext(env, db, 1, false);
+      await say(env, chat, n ? `Опубліковано: ${channelUrl(env)}` : 'Усі статті вже в каналі.');
+      break;
+    }
+    case 'ch:burst': await setMode(db, 'burst'); await say(env, chat, 'Починаю заливку: по 5 статей щохвилини без звуку. Після неї нові статті йтимуть у канал самі.'); break;
+    case 'ch:auto': await setMode(db, 'auto'); break;
+    case 'ch:off': await setMode(db, 'off'); break;
+  }
+  return channelPanel(env, db, chat);
+}
+
 // ---------- Обробка повідомлень ----------
 const HELP = `Надішліть мені пост для блогу:
 • посилання на пост в Instagram, або
@@ -312,7 +348,7 @@ const HELP = `Надішліть мені пост для блогу:
 
 Я підготую назву, анонс і текст українською, покажу, як буде, і після «Опублікувати» пост з'явиться на shenadji.com/blog за 2–3 хвилини.
 
-/new почати новий пост · /cancel скасувати`;
+/new почати новий пост · /cancel скасувати · /kanal статті в Telegram-каналі`;
 
 type Msg = { message_id: number; chat: { id: number }; from?: { id: number; first_name?: string }; text?: string; caption?: string; media_group_id?: string;
   photo?: { file_id: string; width: number }[]; document?: { file_id: string; mime_type?: string }; forward_origin?: unknown };
@@ -321,6 +357,7 @@ async function onMessage(env: Env, db: D1, m: Msg) {
   const chat = m.chat.id;
   const text = (m.text ?? m.caption ?? '').trim();
   if (/^\/(start|help)/.test(text)) return say(env, chat, HELP);
+  if (/^\/(kanal|channel)/.test(text)) return channelPanel(env, db, chat);
   if (/^\/(cancel|new)/.test(text)) {
     await db.prepare(`UPDATE blog_drafts SET status = 'cancelled', updated_at = ? WHERE chat_id = ? AND status IN ('collecting','preview')`).bind(now(), chat).run();
     return say(env, chat, /^\/new/.test(text) ? 'Добре, надсилайте новий пост.' : 'Скасовано.');
@@ -389,6 +426,7 @@ async function onCallback(env: Env, db: D1, q: { id: string; data?: string; mess
   await tg(env, 'answerCallbackQuery', { callback_query_id: q.id }).catch(() => {});
   const chat = q.message?.chat.id;
   if (!chat) return;
+  if (q.data?.startsWith('ch:')) return onChannelButton(env, db, chat, q.data);
   const row = await active(db, chat);
   if (!row) return say(env, chat, 'Цей пост уже опубліковано або скасовано. Надішліть новий.');
   const d = JSON.parse(row.data) as Draft;
@@ -436,7 +474,7 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
         url: `${url.origin}/api/blogbot/hook`, secret_token: await webhookSecret(env),
         allowed_updates: ['message', 'callback_query'], max_connections: 1, drop_pending_updates: true,
       });
-      await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'start', description: 'Як користуватися' }] });
+      await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'kanal', description: 'Telegram-канал: статті блогу' }, { command: 'start', description: 'Як користуватися' }] });
     } catch (e) { return json({ ok: false, step: 'Telegram setWebhook', error: String(e), ...out }, 500); }
     if (env.GITHUB_TOKEN) {
       try { const r = await gh(env, `/git/ref/heads/${env.BLOG_BRANCH || 'main'}`); out.github = r.status === 200 ? 'ok' : `GitHub ${r.status}: токен не бачить репозиторій`; }
