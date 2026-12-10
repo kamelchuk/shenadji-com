@@ -9,6 +9,7 @@
 // Секрети задаються в Cloudflare: Workers → shenadji-com → Settings → Variables and Secrets.
 // Поки секрету немає, відповідний канал просто пропускається.
 //
+// /api/blogbot/* — Telegram-бот для публікацій у блог (worker/blogbot.ts).
 // /api/shop/*, /api/np/* — магазин (worker/shop.ts); /api/admin/* — адмінка (worker/admin.ts).
 //
 // Форма замовлення (OrderForm.astro) додає format (id з ORDER_FORMATS) і topic (тема картки чи програми):
@@ -18,6 +19,7 @@ import { ORDER_FORMATS, VETERAN_FORMATS } from '../src/i18n/order';
 import { json, clean, esc, sameOrigin, tgSend, toSheet as sheetRow, sendMail, type Env, type ExecutionContext } from './common';
 import { handleShop } from './shop';
 import { handleAdmin } from './admin';
+import { handleBlogBot } from './blogbot';
 
 
 interface Lead {
@@ -124,6 +126,7 @@ export default {
       if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
       return handleLead(req, env, ctx);
     }
+    if (url.pathname.startsWith('/api/blogbot/')) return handleBlogBot(req, env, url);
     if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
     if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);

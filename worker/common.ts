@@ -38,6 +38,13 @@ export interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   ADMIN_PASSWORD?: string;
+  // Telegram-бот блогу (worker/blogbot.ts)
+  AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
+  BLOG_BOT_TOKEN?: string;
+  BLOG_BOT_USERS?: string;
+  GITHUB_TOKEN?: string;
+  BLOG_REPO?: string;
+  BLOG_BRANCH?: string;
 }
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>

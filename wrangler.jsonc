@@ -23,6 +23,8 @@
   // Таблиці створює сам Worker під час першого запиту.
   "d1_databases": [{ "binding": "DB", "database_name": "shenadji-shop" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "shenadji-shop-files" }],
+  // Workers AI для Telegram-бота блогу (worker/blogbot.ts): назва, анонс, переклад українською. Ключ не потрібен.
+  "ai": { "binding": "AI" },
   "vars": {
     "LEAD_EMAIL_TO": "shenakamelchuk@gmail.com,shena@slova.org.ua",
     "LEAD_EMAIL_FROM": "site@shenadji.com",
@@ -34,6 +36,7 @@
   // Секрети (задаються в Cloudflare → Settings → Variables and Secrets, обов'язково тип Secret):
   // TG_BOT_TOKEN, TG_CHAT_ID — бот сповіщень Шені в Telegram.
   // WFP_MERCHANT, WFP_SECRET — WayForPay; MONO_TOKEN — monobank еквайринг; NP_API_KEY — Нова Пошта (за бажанням).
+  // BLOG_BOT_TOKEN, BLOG_BOT_USERS, GITHUB_TOKEN — Telegram-бот блогу (worker/blogbot.ts, README «Бот блогу»).
   // ADMIN_PASSWORD — пароль адмінки; або Cloudflare Access: ACCESS_TEAM_DOMAIN, ACCESS_AUD, ADMIN_EMAILS (див. worker/admin.ts).
   "observability": { "enabled": true },
   // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,

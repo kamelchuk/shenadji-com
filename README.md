@@ -153,3 +153,21 @@ Self-hosted, шляхи `shenadji.com/admin` і `shenadji.com/api/admin`, пол
 `ACCESS_AUD`, `ADMIN_EMAILS`. Без жодного адмінка закрита.
 
 Локально: `npm run build && npx wrangler dev --local` з `.dev.vars` (`ADMIN_PASSWORD=...`, тестовий WayForPay `test_merch_n1`).
+
+## Бот блогу (Telegram)
+
+Шена і Юрій надсилають окремому боту посилання на пост Instagram або текст і фото (можна альбомом чи пересланим повідомленням).
+Бот (worker/blogbot.ts) готує назву до 40 знаків, анонс 120–160 знаків і текст українською (пости іншими мовами перекладає Workers AI,
+українські лишає як є, лише без хештегів), показує попередній перегляд з кнопками «Опублікувати», «Назва», «Анонс», «Текст»,
+«Інший варіант назви», «Скасувати». Після «Опублікувати» робить один коміт у main:
+`src/content/blog/<slug>.md` (title, excerpt, date, cover, images, instagram, lang) і фото `src/assets/blog/<slug>/NN.jpg`.
+Cloudflare перезбирає сайт, пост з'являється на /blog за 2–3 хвилини.
+
+Instagram часто не віддає пости серверам Cloudflare. Тоді бот запам'ятовує посилання і просить переслати текст і фото.
+
+Налаштування (один раз):
+1. @BotFather → /newbot → токен.
+2. Cloudflare → Workers → shenadji-com → Settings → Variables and Secrets, тип **Secret**:
+   `BLOG_BOT_TOKEN` (токен), `BLOG_BOT_USERS` (Telegram id через кому; бот показує id у відповідь на будь-яке повідомлення),
+   `GITHUB_TOKEN` (fine-grained token: лише репозиторій kamelchuk/shenadji-com, Contents: Read and write).
+3. Відкрити https://shenadji.com/api/blogbot/setup — реєструє webhook і меню бота, показує, чого бракує.
