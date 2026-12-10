@@ -54,10 +54,10 @@ export const home = {
       pick: 'Підібрати формат',
       items: [
         { id: 'individual', icon: 'person', badge: 'Найчастіше обирають', meta: ['1:1', '60–90 хв', 'онлайн / офлайн'], title: 'Індивідуальна робота', text: 'Глибока персональна робота зі станом, запитом і внутрішніми змінами.', price: '[ ціна ] грн', action: 'Записатися' },
-        { id: 'bazi', icon: 'bazi', badge: 'Окремий формат', meta: ['1:1', 'розбір + PDF', 'онлайн'], title: 'Розбір карти Бацзи', text: 'Чотири стовпи за датою й часом народження: сильні сторони, цикли, вдалі періоди для рішень.', price: '[ ціна ] грн', action: 'Записатися' },
+        { id: 'bazi', icon: 'bazi', badge: 'Окремий формат', meta: ['1:1', 'розбір + PDF', 'онлайн'], title: 'Розбір карти Бацзи', text: 'Чотири стовпи за датою й часом народження: сильні сторони, цикли, вдалі періоди для рішень.', price: '100 €', action: 'Записатися' },
         { id: 'mentoring', icon: 'house', meta: ['супровід', 'від 3 місяців', 'онлайн'], title: 'Менторство', text: 'Практика, підтримка кола й поступова інтеграція змін у життя.', price: '[ ціна ] грн / міс', action: 'Деталі' },
         { id: 'groups', icon: 'group', meta: ['група', '[ N ] тижнів', 'Telegram + ефіри'], title: 'Групи', text: 'Системний супровід, ясність рішень і глибоке налаштування вектора.', price: '[ ціна ] грн', action: 'Деталі' },
-        { id: 'retreat', icon: 'mountain', meta: ['3,5 дні', 'до 15+ людей', 'Україна / закордон'], title: 'Ретрит', text: 'Інтенсивне занурення, відновлення ресурсу й трансформація через практику.', price: 'від $750', action: 'Деталі' },
+        { id: 'retreat', icon: 'mountain', meta: ['3,5 дні', 'до 15+ людей', 'Україна / закордон'], title: 'Ретрит', text: 'Інтенсивне занурення, відновлення ресурсу й трансформація через практику.', price: 'від 700 €', action: 'Деталі' },
         { id: 'tea', icon: 'tea', meta: ['1–8 людей', '2 години', 'офлайн'], title: 'Чайна церемонія', text: 'Повільна практика уважності з чаєм. Для пар, друзів і команд.', price: '[ ціна ] грн', action: 'Замовити' },
       ],
     },
@@ -120,7 +120,7 @@ export const home = {
       items: [
         { date: '[ дата ] · Сатсанг', title: 'Сатсанг онлайн', place: 'Zoom · 19:00' },
         { date: '[ дата ] · Лекція', title: 'Стан як база рішень', place: 'Київ' },
-        { date: '[ дата ] · Ретрит', title: 'Ретрит, 3,5 дні', place: '[ локація ] · від $750' },
+        { date: '[ дата ] · Ретрит', title: 'Ретрит, 3,5 дні', place: '[ локація ] · від 700 €' },
       ],
       action: 'Зареєструватися',
     },
@@ -201,10 +201,10 @@ export const home = {
       pick: 'Help me choose',
       items: [
         { id: 'individual', icon: 'person', badge: 'Most popular', meta: ['1:1', '60–90 min', 'online / in person'], title: 'Individual sessions', text: 'Deep personal work with your inner state, your request and inner change.', price: '[ price ] UAH', action: 'Book' },
-        { id: 'bazi', icon: 'bazi', badge: 'Separate format', meta: ['1:1', 'reading + PDF', 'online'], title: 'BaZi chart reading', text: 'The Four Pillars of your birth date and time: strengths, cycles and good periods for decisions.', price: '[ price ] UAH', action: 'Book' },
+        { id: 'bazi', icon: 'bazi', badge: 'Separate format', meta: ['1:1', 'reading + PDF', 'online'], title: 'BaZi chart reading', text: 'The Four Pillars of your birth date and time: strengths, cycles and good periods for decisions.', price: '€100', action: 'Book' },
         { id: 'mentoring', icon: 'house', meta: ['guidance', 'from 3 months', 'online'], title: 'Mentoring', text: 'Practice, the support of a circle and gradual integration of change into life.', price: '[ price ] UAH / month', action: 'Details' },
         { id: 'groups', icon: 'group', meta: ['group', '[ N ] weeks', 'Telegram + live calls'], title: 'Groups', text: 'Structured guidance, clear decisions and deep alignment of direction.', price: '[ price ] UAH', action: 'Details' },
-        { id: 'retreat', icon: 'mountain', meta: ['3.5 days', 'up to 15+ people', 'Ukraine / abroad'], title: 'Retreat', text: 'Intensive immersion, restoring your resources and transformation through practice.', price: 'from $750', action: 'Details' },
+        { id: 'retreat', icon: 'mountain', meta: ['3.5 days', 'up to 15+ people', 'Ukraine / abroad'], title: 'Retreat', text: 'Intensive immersion, restoring your resources and transformation through practice.', price: 'from €700', action: 'Details' },
         { id: 'tea', icon: 'tea', meta: ['1–8 people', '2 hours', 'in person'], title: 'Tea ceremony', text: 'A slow mindfulness practice with tea. For couples, friends and teams.', price: '[ price ] UAH', action: 'Order' },
       ],
     },
@@ -267,7 +267,7 @@ export const home = {
       items: [
         { date: '[ date ] · Satsang', title: 'Online satsang', place: 'Zoom · 19:00 Kyiv' },
         { date: '[ date ] · Talk', title: 'State as the basis of decisions', place: 'Kyiv' },
-        { date: '[ date ] · Retreat', title: 'Retreat, 3.5 days', place: '[ location ] · from $750' },
+        { date: '[ date ] · Retreat', title: 'Retreat, 3.5 days', place: '[ location ] · from €700' },
       ],
       action: 'Register',
     },
