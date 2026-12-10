@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogCard from './BlogCard.astro';
+import { getPosts } from '../lib/blog';
+import type { Lang } from '../i18n/utils';
+import '../styles/blog.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uk = lang === 'uk';
+const posts = await getPosts(lang);
+---
+<Base
+  title={uk ? 'Блог' : 'Blog'}
+  description={uk ? 'Тексти Шени Джи про духовний шлях, практики, стан, тіло, стосунки та депресію.' : 'Writings by Shena Dji on the spiritual path, practice, inner state, the body, relationships and depression.'}
+>
+  <div class="blog-page">
+    <section class="blog-hero"><div class="wrap">
+      <span class="eyebrow">{uk ? 'Блог' : 'Blog'}</span>
+      <h1 style="margin-top:.5rem">{uk ? 'Тексти Шени' : 'Writings by Shena'}</h1>
+      <p>{uk
+        ? `Про шлях до себе, медитацію, карму і дхарму, тіло, стосунки, депресію та відновлення сил. ${posts.length} статей.`
+        : `On the path to yourself, meditation, karma and dharma, the body, relationships, depression and restoring your strength. ${posts.length} articles.`}</p>
+    </div></section>
+    <section style="padding-top:0"><div class="wrap">
+      <div class="blog-grid">{posts.map((p, i) => <BlogCard post={p} lang={lang} eager={i < 4} />)}</div>
+    </div></section>
+  </div>
+</Base>

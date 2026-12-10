@@ -20,7 +20,7 @@ const bl = (bot: Parameters<typeof botLink>[0], ...parts: string[]) => botLink(b
       <a href={`${home}#programs`}>{tr('nav.programs')}</a>
       <a href={pathFor('neurocompass', lang)}>{tr('nav.neurocompass')}</a>
       <a href={`${home}#about`}>{tr('nav.about')}</a>
-      {lang === 'uk' && <a href={localize('/blog', lang)}>{tr('nav.blog')}</a>}
+      <a href={localize('/blog', lang)}>{tr('nav.blog')}</a>
       <a href={localize('/shop', lang)}>{tr('nav.shop')}</a>
       <a href={`${home}#faq`}>{tr('nav.faq')}</a>
     </nav>
