@@ -33,7 +33,7 @@ export const SOCIAL = {
   /** Telegram-канал Шени (той самий @username, що й змінна BLOG_CHANNEL у Cloudflare). Порожньо: канал не показуємо. */
   telegramChannel: 'https://t.me/mastershenachannel',
   /** Англійський канал (змінна BLOG_CHANNEL_EN у Cloudflare). Порожньо: англійська версія сайту веде на український. */
-  telegramChannelEn: '',
+  telegramChannelEn: 'https://t.me/mastershenaenglish',
 };
 
 /** Telegram-канал Шени мовою сторінки. */
