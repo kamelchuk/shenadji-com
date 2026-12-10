@@ -1,5 +1,5 @@
 ---
-// Лендінг курсу «Шлях 24 рун». Тексти: src/i18n/runes.ts. Стилі: src/styles/runes.css (усе під .rn).
+// Лендінг курсу «Шлях 24 РУН». Тексти: src/i18n/runes.ts. Стилі: src/styles/runes.css (усе під .rn).
 // Кнопки запису відкривають спільну форму заявки (OrderForm) з форматом «runes».
 import { Image } from 'astro:assets';
 import '../styles/runes.css';
@@ -11,9 +11,9 @@ import photoAuthor from '../assets/magic/magic-beach-moon.jpg';
 
 const lang = 'uk' as const;
 const c = rn[lang];
-const join = { href: botLink('leads', 'runes'), target: '_blank', rel: 'noopener', 'data-order-open': '', 'data-order-format': 'runes', 'data-order-topic': 'Шлях 24 рун' };
+const join = { href: botLink('leads', 'runes'), target: '_blank', rel: 'noopener', 'data-order-open': '', 'data-order-format': 'runes', 'data-order-topic': 'Шлях 24 РУН' };
 const aboutHref = `${localize('/', lang)}#about`;
-// Кільце з 24 рун: координати по колу
+// Кільце з 24 РУН: координати по колу
 const ring = (r: number) => RUNES.map((x, i) => {
   const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
   return { ...x, i, x: 200 + r * Math.cos(a), y: 200 + r * Math.sin(a), rot: (i / 24) * 360 };
@@ -255,7 +255,7 @@ const glyph = (d: string, cls = '') => `<svg class="g ${cls}" viewBox="0 0 10 16
   // День у році (невисокосний рік, 29.02 рахуємо як 28.02 + 1, тобто 1 березня не зсуваємо).
   const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const doy = (m: number, d: number) => DAYS.slice(0, m - 1).reduce((a, b) => a + b, 0) + Math.min(d, DAYS[m - 1]);
-  // Календар рун: відлік від Феху 29.06; кожна руна триває до початку наступної.
+  // Календар РУН: відлік від Феху 29.06; кожна РУНА триває до початку наступної.
   const starts = runes.map((r) => doy(r.from[0], r.from[1]));
   const shift = (x: number) => (x - starts[0] + 365) % 365;
   const calRune = (m: number, d: number) => {

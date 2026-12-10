@@ -8,7 +8,7 @@ export const ORDER_FORMATS = [
   { id: 'bazi', uk: 'Розбір карти Бацзи', en: 'Bazi chart reading' },
   { id: 'groups', uk: 'Групові практики', en: 'Group practice' },
   { id: 'retreat', uk: 'Ретрит', en: 'Retreat' },
-  { id: 'runes', uk: 'Курс «Шлях 24 рун»', en: 'Course “The Path of 24 Runes”' },
+  { id: 'runes', uk: 'Курс «Шлях 24 РУН»', en: 'Course “The Path of 24 RUNES”' },
   { id: 'neurocompass', uk: 'Колода «Нейрокомпас»', en: 'Neurocompass card deck' },
   { id: 'tea', uk: 'Чайна церемонія', en: 'Tea ceremony' },
   { id: 'kintsugi', uk: 'Книга «Кінцугі»', en: 'Book “Kintsugi”' },
