@@ -160,7 +160,7 @@ Self-hosted, шляхи `shenadji.com/admin` і `shenadji.com/api/admin`, пол
 Бот (worker/blogbot.ts) готує назву до 40 знаків, анонс 120–160 знаків і текст українською (пости іншими мовами перекладає Workers AI,
 українські лишає як є, лише без хештегів), показує попередній перегляд з кнопками «Опублікувати», «Назва», «Анонс», «Текст»,
 «Інший варіант назви», «Скасувати». Після «Опублікувати» робить один коміт у main:
-`src/content/blog/<slug>.md` (title, excerpt, date, cover, images, instagram, lang) і фото `src/assets/blog/<slug>/NN.jpg`.
+`src/content/blog/<slug>.md` (title, excerpt, date, cover, images, instagram, lang), англійську версію `<slug>.en.md` (переклад Workers AI) і фото `src/assets/blog/<slug>/NN.jpg`.
 Cloudflare перезбирає сайт, пост з'являється на /blog за 2–3 хвилини.
 
 Instagram часто не віддає пости серверам Cloudflare. Тоді бот запам'ятовує посилання і просить переслати текст і фото.
