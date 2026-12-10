@@ -22,6 +22,7 @@ import { handleShop } from './shop';
 import { handleAdmin } from './admin';
 import { handleBlogBot } from './blogbot';
 import { handleLearn, gateLearn } from './learn';
+import { handleTgLink, runChannel } from './channel';
 
 
 interface Lead {
@@ -129,12 +130,17 @@ export default {
       return handleLead(req, env, ctx);
     }
     if (url.pathname.startsWith('/api/blogbot/')) return handleBlogBot(req, env, url);
+    if (url.pathname.startsWith('/api/tg/')) return handleTgLink(env, url);
     if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
     if (url.pathname.startsWith('/api/learn/')) return handleLearn(req, env, url);
     if (url.pathname === '/learn' || url.pathname.startsWith('/learn/')) return gateLearn(req, env, url);
     if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     return env.ASSETS.fetch(req);
+  },
+  // Cron (wrangler.jsonc → triggers): статті блогу в Telegram-канал Шени.
+  async scheduled(_ev: unknown, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(runChannel(env).catch((e) => console.error('channel', String(e))));
   },
 };
 

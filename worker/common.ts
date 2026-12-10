@@ -47,6 +47,7 @@ export interface Env {
   GITHUB_TOKEN?: string;
   BLOG_REPO?: string;
   BLOG_BRANCH?: string;
+  BLOG_CHANNEL?: string; // @username Telegram-каналу Шени (worker/channel.ts)
 }
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>

@@ -178,3 +178,12 @@ Instagram часто не віддає пости серверам Cloudflare. �
    `BLOG_BOT_TOKEN` (токен), `BLOG_BOT_USERS` (Telegram id через кому; бот показує id у відповідь на будь-яке повідомлення),
    `GITHUB_TOKEN` (fine-grained token: лише репозиторій kamelchuk/shenadji-com, Contents: Read and write).
 3. Відкрити https://shenadji.com/api/blogbot/setup — реєструє webhook і меню бота, показує, чого бракує.
+
+### Статті в Telegram-канал Шени
+
+Бот блогу публікує статті й у канал (worker/channel.ts). Налаштування:
+1. Додати бота блогу адміністратором каналу з правом «Публікувати повідомлення».
+2. Змінна `BLOG_CHANNEL` = @username каналу (у `wrangler.jsonc` → vars і previews.vars) і те саме в `src/site.ts` → `SOCIAL.telegramChannel` (повне посилання https://t.me/...).
+3. У боті команда `/kanal`: «Показати наступну мені» (тест), «Опублікувати 1 зараз», «Залити всі тихо» (по 5 щохвилини без звуку, потім режим «Лише нові статті»), «Вимкнути».
+
+Стрічка статей для каналу: `/blog/telegram.json` (src/pages/blog/telegram.json.ts). Що вже в каналі, бот пам'ятає в D1 (`blog_channel`), дублів немає. Cron щохвилини (`triggers` у wrangler.jsonc). Під статтею на сайті посилання `/api/tg/<slug>` веде на її пост у каналі.
