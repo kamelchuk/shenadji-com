@@ -1,0 +1,26 @@
+---
+// Сторінка юридичного документа (/oferta, /privacy, /ethics і /en/...). Текст — markdown із src/content/legal.
+import Base from '../layouts/Base.astro';
+import { Content as Oferta } from '../content/legal/oferta.md';
+import { Content as Privacy } from '../content/legal/privacy.md';
+import { Content as Ethics } from '../content/legal/ethics.md';
+import { legalText, type LegalDoc } from '../i18n/legal';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang; doc: LegalDoc }
+const { lang, doc } = Astro.props;
+const t = legalText[lang];
+const d = t[doc];
+const Body = { oferta: Oferta, privacy: Privacy, ethics: Ethics }[doc];
+---
+<Base title={d.title} description={d.lead}>
+  <section class="page-hero"><div class="wrap">
+    <span class="eyebrow">{d.eyebrow}</span>
+    <h1>{d.title}</h1>
+    <p>{d.lead}</p>
+  </div></section>
+  <section><div class="wrap">
+    {t.note && <p class="legal-note">{t.note}</p>}
+    <article class="prose legal-doc" lang="uk"><Body /></article>
+  </div></section>
+</Base>

@@ -1,0 +1,64 @@
+---
+// Адмінка магазину: товари й замовлення. Сторінка статична, дані через /api/admin/* (worker/admin.ts).
+// Захист: Cloudflare Access на /admin і /api/admin або пароль ADMIN_PASSWORD (див. worker/admin.ts, README).
+import '../styles/global.css';
+import '../styles/admin.css';
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Адмінка магазину · Shena Dji</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&display=swap" />
+  </head>
+  <body class="adm">
+    <header class="adm-top">
+      <div class="wrap">
+        <a href="/" class="adm-logo">Shena Dji · <b>Магазин</b></a>
+        <nav class="adm-tabs" hidden data-tabs>
+          <button type="button" data-tab="products" class="on">Товари</button>
+          <button type="button" data-tab="orders">Замовлення</button>
+        </nav>
+        <span class="adm-user" data-user></span>
+      </div>
+    </header>
+    <main class="wrap adm-main">
+      <p class="adm-msg" data-msg>Завантаження…</p>
+
+      <form class="adm-login" data-login hidden>
+        <h1>Вхід в адмінку</h1>
+        <label>Пароль <input type="password" name="pw" autocomplete="current-password" required /></label>
+        <button class="btn btn-cta" type="submit">Увійти</button>
+      </form>
+
+      <p class="adm-status" data-status hidden></p>
+
+      <section data-view="products" hidden>
+        <div class="adm-bar"><h1>Товари</h1><button class="btn btn-cta" type="button" data-new>+ Додати товар</button></div>
+        <p class="adm-hint">Порядок на сайті: за полем «Порядок» (менше — вище). На головній показуються перші 4 видимі товари.</p>
+        <div class="adm-list" data-products></div>
+      </section>
+
+      <section data-view="edit" hidden>
+        <div class="adm-bar"><h1 data-edit-title>Товар</h1><button class="btn btn-line" type="button" data-back>← До списку</button></div>
+        <form class="adm-form" data-edit></form>
+      </section>
+
+      <section data-view="orders" hidden>
+        <div class="adm-bar"><h1>Замовлення</h1>
+          <select data-order-filter>
+            <option value="">Усі</option>
+          </select>
+        </div>
+        <div data-orders></div>
+      </section>
+    </main>
+    <script>
+      import { initAdmin } from '../scripts/admin';
+      initAdmin();
+    </script>
+  </body>
+</html>

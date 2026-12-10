@@ -1,0 +1,17 @@
+---
+// Сторінка магазину /shop (EN /en/shop): усі товари. Вікно товару й форма замовлення: ShopDialogs.astro (у Base).
+import Base from '../layouts/Base.astro';
+import ShopGrid from './ShopGrid.astro';
+import { shopText } from '../i18n/shop';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = shopText[lang];
+---
+<Base title={t.pageTitle} description={t.pageText}>
+  <section class="shop-bg shop-page"><div class="wrap">
+    <div class="head"><div><span class="eyebrow">{t.eyebrow}</span><h1 style="margin-top:.5rem">{t.title}</h1><p>{t.pageText}</p></div></div>
+    <ShopGrid lang={lang} />
+  </div></section>
+</Base>

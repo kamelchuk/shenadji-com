@@ -1,0 +1,75 @@
+---
+// Сторінка після оплати /shop/thanks?o=<номер>&t=<токен>. Сюди веде /api/shop/return після WayForPay чи monobank.
+// Показує стан оплати (питає /api/shop/status кілька разів, поки банк підтверджує) і посилання на е-книгу.
+import Base from '../layouts/Base.astro';
+import { shopText } from '../i18n/shop';
+import { localize, type Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = shopText[lang];
+---
+<Base title={t.thanksTitle} noindex>
+  <section class="shop-thanks"><div class="wrap">
+    <div class="thanks-card" data-thanks data-t={JSON.stringify({ paid: t.thanksPaid, pending: t.thanksPending, failed: t.thanksFailed, unknown: t.thanksUnknown, done: t.doneText, manual: t.doneManual })}>
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1>{t.thanksTitle}</h1>
+      <p class="lead-intro" data-thanks-text>{t.thanksPending.replace('{n}', '…')}</p>
+      <div data-thanks-ebooks hidden>
+        <p>{t.thanksEbook}</p>
+        <ul></ul>
+      </div>
+      <div class="thanks-actions">
+        <button class="btn btn-cta" type="button" data-thanks-retry hidden>{t.retry}</button>
+        <a class="btn btn-line" href={localize('/shop', lang)}>{t.back}</a>
+      </div>
+    </div>
+  </div></section>
+</Base>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-thanks]');
+  if (box) {
+    const t = JSON.parse(box.dataset.t || '{}') as Record<string, string>;
+    const text = box.querySelector<HTMLElement>('[data-thanks-text]')!;
+    const eb = box.querySelector<HTMLElement>('[data-thanks-ebooks]')!;
+    const retry = box.querySelector<HTMLButtonElement>('[data-thanks-retry]')!;
+    const q = new URLSearchParams(location.search);
+    const o = q.get('o') || ''; const tk = q.get('t') || '';
+    let tries = 0;
+    const check = async () => {
+      tries++;
+      try {
+        const r = await fetch(`/api/shop/status?o=${encodeURIComponent(o)}&t=${encodeURIComponent(tk)}`);
+        const s = await r.json();
+        if (!r.ok || !s.ok) { text.textContent = t.unknown; return; }
+        if (s.paid) {
+          text.textContent = t.paid.replace('{n}', s.number);
+          if (s.ebooks?.length) {
+            eb.hidden = false;
+            eb.querySelector('ul')!.innerHTML = s.ebooks.map((b: { title: string; url: string }) => `<li><a href="${b.url}">${b.title.replace(/[<>&"]/g, '')}</a></li>`).join('');
+          }
+        } else if (s.status === 'pending') {
+          if (tries < 8) { text.textContent = t.pending.replace('{n}', s.number); setTimeout(check, 2500 * tries); }
+          else { text.textContent = t.failed.replace('{n}', s.number); retry.hidden = false; }
+        } else if (s.status === 'cancelled') { text.textContent = t.failed.replace('{n}', s.number); }
+        else text.textContent = (s.payment === 'manual' ? t.manual : t.done).replace('{n}', s.number);
+      } catch { if (tries < 8) setTimeout(check, 3000); else text.textContent = t.unknown; }
+    };
+    if (o && tk) check(); else text.textContent = t.unknown;
+    retry.addEventListener('click', async () => {
+      retry.disabled = true;
+      const r = await fetch('/api/shop/repay', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ o, t: tk }) });
+      const out = await r.json().catch(() => ({}));
+      retry.disabled = false;
+      if (!out.pay?.url) return;
+      if (out.pay.method === 'POST') {
+        const f = document.createElement('form'); f.method = 'POST'; f.action = out.pay.url; f.acceptCharset = 'utf-8';
+        for (const [k, v] of Object.entries(out.pay.fields as Record<string, string | string[]>)) for (const val of Array.isArray(v) ? v : [v]) {
+          const i = document.createElement('input'); i.type = 'hidden'; i.name = Array.isArray(v) ? `${k}[]` : k; i.value = String(val); f.append(i);
+        }
+        document.body.append(f); f.submit();
+      } else location.href = out.pay.url;
+    });
+  }
+</script>

@@ -18,6 +18,9 @@ export const ORDER_FORMATS = [
   { id: 'other', uk: 'Інше / ще не знаю, порадьте', en: 'Something else / not sure yet' },
 ] as const;
 
+/** Знижка 50% військовим і ветеранам діє лише на ці послуги (Юрій, 09.12.2026); на товари її немає. */
+export const VETERAN_FORMATS: readonly string[] = ['session', 'bazi', 'mentoring', 'groups', 'retreat', 'tea'];
+
 export type OrderFormatId = (typeof ORDER_FORMATS)[number]['id'];
 
 export const orderText = {
@@ -28,7 +31,7 @@ export const orderText = {
     topic: 'Тема',
     format: 'Що вас цікавить',
     formatPh: 'Оберіть формат',
-    consent: 'Погоджуюся, щоб мої дані використали для зв’язку зі мною щодо цієї заявки.',
+    consent: 'Погоджуюся з <a href="/oferta" target="_blank" rel="noopener">умовами оферти</a> і з тим, щоб мої дані використали для зв’язку щодо цієї заявки відповідно до <a href="/privacy" target="_blank" rel="noopener">політики конфіденційності</a>.',
     submit: 'Надіслати заявку',
     doneTitle: 'Дякуємо, заявку отримано',
     doneText: 'Шена зв’яжеться з вами найближчим часом: на email або в Telegram, якщо ви його вказали.',
@@ -41,7 +44,7 @@ export const orderText = {
     topic: 'Topic',
     format: 'What are you interested in',
     formatPh: 'Choose a format',
-    consent: 'I agree that my data may be used to contact me about this request.',
+    consent: 'I accept the <a href="/en/oferta" target="_blank" rel="noopener">terms</a> and agree that my data may be used to contact me about this request under the <a href="/en/privacy" target="_blank" rel="noopener">privacy policy</a>.',
     submit: 'Send request',
     doneTitle: 'Thank you, we got your request',
     doneText: 'Shena will contact you soon by email, or in Telegram if you left it.',

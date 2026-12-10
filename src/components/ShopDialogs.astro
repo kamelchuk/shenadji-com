@@ -1,0 +1,103 @@
+---
+// Вікно товару і форма замовлення магазину. Один раз на сторінку (у Base.astro).
+// Відкриваються будь-якою кнопкою:
+//   data-product-open="tea"  вікно товару (фото, опис, 3 супутні товари);
+//   data-shop-buy="tea"      одразу форма замовлення з цим товаром і галочками для 3 супутніх.
+// Логіка: src/scripts/shop.ts. Замовлення: POST /api/shop/order (worker/shop.ts).
+import { SEED, visible } from '../data/shop';
+import { shopText } from '../i18n/shop';
+import { meditationsText } from '../i18n/meditations';
+import type { Lang } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = shopText[lang];
+const f = meditationsText[lang].form;
+const x = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>`;
+---
+<script type="application/json" id="shop-data" set:html={JSON.stringify({ lang, t, products: visible(SEED) }).replace(/</g, '\\u003c')} />
+
+<dialog class="shop-dialog pd-dialog" id="product-dialog" aria-label={t.more}>
+  <button class="lead-close" type="button" data-shop-close aria-label={t.close} set:html={x} />
+  <div data-pd-body></div>
+</dialog>
+
+<dialog class="shop-dialog co-dialog" id="checkout-dialog" aria-labelledby="co-title">
+  <button class="lead-close" type="button" data-shop-close aria-label={t.close} set:html={x} />
+  <div data-co-body>
+    <span class="eyebrow">{t.eyebrow}</span>
+    <h2 id="co-title">{t.checkout}</h2>
+    <form class="lead-form co-form" data-co-form novalidate>
+      <div class="co-items" data-co-items></div>
+      <div class="co-addons" data-co-addons-wrap hidden>
+        <p class="co-h">{t.addons}</p>
+        <div data-co-addons></div>
+      </div>
+
+      <p class="co-h">{t.contacts}</p>
+      <label class="lf" for="co-name">{t.name}</label>
+      <input id="co-name" name="name" required maxlength="100" autocomplete="name" placeholder={t.namePh} />
+      <div class="lead-pair">
+        <div>
+          <label class="lf" for="co-phone">{t.phone} <span data-co-phone-opt>{t.optional}</span></label>
+          <input id="co-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder={t.phonePh} />
+        </div>
+        <div>
+          <label class="lf" for="co-email">{t.email}</label>
+          <input id="co-email" name="email" type="email" required maxlength="150" autocomplete="email" inputmode="email" placeholder={t.emailPh} />
+        </div>
+      </div>
+      <p class="co-note" data-co-ebook-note hidden>{t.emailEbook}</p>
+      <label class="lf" for="co-tg">{t.telegram} <span>{t.optional}</span></label>
+      <input id="co-tg" name="telegram" maxlength="64" autocomplete="off" autocapitalize="off" placeholder={f.telegramPh} />
+
+      <fieldset class="co-delivery" data-co-delivery hidden>
+        <legend class="co-h">{t.delivery}</legend>
+        <div data-np-auto>
+          <label class="lf" for="co-city">{t.city}</label>
+          <div class="np-box">
+            <input id="co-city" data-np-city autocomplete="off" placeholder={t.cityPh} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="co-city-list" />
+            <ul class="np-list" id="co-city-list" role="listbox" hidden></ul>
+          </div>
+          <label class="lf" for="co-wh">{t.warehouse}</label>
+          <div class="np-box">
+            <input id="co-wh" data-np-wh autocomplete="off" placeholder={t.warehousePh} disabled role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="co-wh-list" />
+            <ul class="np-list" id="co-wh-list" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div data-np-manual hidden>
+          <label class="lf" for="co-np-text">{t.npManual}</label>
+          <input id="co-np-text" name="npText" maxlength="200" placeholder={t.npManualPh} />
+        </div>
+        <p class="co-note">{t.deliveryNote}</p>
+      </fieldset>
+
+      <fieldset class="co-pay">
+        <legend class="co-h">{t.payment}</legend>
+        <div data-co-pay></div>
+        <p class="co-note" data-co-cod-note hidden>{t.codNoEbook}</p>
+      </fieldset>
+
+      <label class="lf" for="co-comment">{t.comment} <span>{t.optional}</span></label>
+      <input id="co-comment" name="comment" maxlength="500" placeholder={t.commentPh} />
+
+      <div class="lead-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <label class="lead-consent"><input type="checkbox" name="consent" value="yes" required /> <span set:html={t.consent} /></label>
+
+      <div class="co-totals" data-co-totals></div>
+      <p class="lead-error" data-co-error hidden role="alert">{t.error}</p>
+      <button class="btn btn-cta" type="submit" data-co-submit>{t.submit}</button>
+    </form>
+  </div>
+  <div class="order-done" data-co-done hidden role="status">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+    <h2>{t.doneTitle}</h2>
+    <p class="lead-intro" data-co-done-text></p>
+    <button class="btn btn-cta" type="button" data-shop-close>{t.doneClose}</button>
+  </div>
+</dialog>
+
+<script>
+  import { initShop } from '../scripts/shop';
+  initShop();
+</script>
