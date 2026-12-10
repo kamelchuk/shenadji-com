@@ -209,16 +209,22 @@ html.ln-noscroll{overflow:hidden}
 .ln-home-in{padding-block:2rem 5rem;min-height:40vh}
 .ln-login{max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(1.4rem,3vw,2.2rem);display:grid;gap:1rem;box-shadow:0 18px 40px -28px rgba(16,42,92,.35)}
 .ln-login h1,.ln-login h2{font-size:1.7rem}
-.ln-login [data-step]{display:grid;gap:1rem}
 .ln-login label{display:grid;gap:.4rem;font-weight:600;color:var(--cobalt);font-size:.92rem}
 .ln-login input{font:inherit;font-size:1.05rem;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
-.ln-login input[name="code"]{letter-spacing:.4em;font-size:1.4rem;text-align:center}
 .ln-login input:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,119,155,.18)}
 .ln-sent{background:#EEF7F0;color:#1E6B3A;border-radius:12px;padding:.7rem .9rem;font-size:.92rem}
 .ln-err{color:#B3261E;font-weight:600;font-size:.92rem}
 .ln-err a{color:inherit}
 .ln-help{font-size:.85rem;color:var(--mute)}
 .ln-help a{color:var(--rose-ink)}
+.ln-pass{margin-top:2rem;max-width:460px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:.9rem 1.2rem}
+.ln-pass summary{cursor:pointer;font-weight:600;color:var(--cobalt)}
+.ln-pass form{display:grid;gap:.9rem;margin-top:1rem}
+.ln-pass label{display:grid;gap:.35rem;font-weight:600;color:var(--cobalt);font-size:.9rem}
+.ln-pass label small{font-weight:400;color:var(--mute)}
+.ln-pass input{font:inherit;padding:.7rem .9rem;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ln-pass input:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 4px rgba(217,119,155,.18)}
+.ln-pass .ln-err.is-ok{color:#2e7d4f}
 .ln-courses h2{margin-bottom:1.2rem}
 .ln-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
 .ln-card{display:flex;flex-direction:column;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}

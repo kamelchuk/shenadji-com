@@ -3,6 +3,11 @@
 // Захист: Cloudflare Access на /admin і /api/admin або пароль ADMIN_PASSWORD (див. worker/admin.ts, README).
 import '../styles/global.css';
 import '../styles/admin.css';
+import { COURSES, courseLessons } from '../lib/learn';
+
+// Питання щоденника по уроках: щоб у вкладці «Учні» показати відповіді учениці поруч із питаннями.
+const lmsLessons = Object.fromEntries(await Promise.all(Object.keys(COURSES).map(async (id) => [id,
+  (await courseLessons(id)).map((l) => ({ slug: l.slug, title: l.data.title, glyph: l.data.glyph ?? '', days: l.data.days, questions: l.data.questions }))])));
 ---
 <!doctype html>
 <html lang="uk">
@@ -58,7 +63,7 @@ import '../styles/admin.css';
       </section>
       <section data-view="students" hidden>
         <div class="adm-bar"><h1>Учні курсів</h1></div>
-        <p class="adm-hint">Тут відкривається доступ до кабінету навчання (/learn). Після «Відкрити доступ» з'явиться посилання для входу: надішліть його учениці в Telegram чи на пошту (діє 7 днів, одноразове). Щоденник учениці приватний: тут видно лише, скільки уроків пройдено.</p>
+        <p class="adm-hint">Доступ до кабінету навчання (/learn). Учениці, які оплатили курс на сайті, з'являються тут самі й отримують логін і пароль листом. Тут можна відкрити доступ вручну (напр. оплата на картку), створити новий пароль і переглянути щоденник.</p>
         <form class="adm-form adm-grant" data-grant>
           <div class="adm-grid">
             <label>Email учениці <input type="email" name="email" required /></label>
@@ -67,12 +72,13 @@ import '../styles/admin.css';
             <label>Старт темпу <small>з цього дня рахуємо тижні</small><input type="date" name="started_at" /></label>
           </div>
           <label>Примітка <small>напр. «оплата на картку 10.12», бачите лише ви</small><input name="note" maxlength="300" /></label>
-          <div class="adm-actions"><button class="btn btn-cta" type="submit">Відкрити доступ</button></div>
+          <div class="adm-actions"><button class="btn btn-cta" type="submit">Відкрити доступ</button><small class="adm-hint" data-mail-note></small></div>
           <p class="adm-link" data-grant-link hidden></p>
         </form>
         <div class="adm-list" data-students></div>
       </section>
     </main>
+    <script type="application/json" id="lms-lessons" set:html={JSON.stringify(lmsLessons)} />
     <script>
       import { initAdmin } from '../scripts/admin';
       initAdmin();

@@ -22,6 +22,7 @@
 //   NP_API_KEY                 — (за бажанням) ключ API Нової Пошти
 import { createHmac } from 'node:crypto';
 import { SEED, visible, canBuy, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
+import { courseAccess } from './admin';
 import { json, clean, esc, sameOrigin, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
 
 // ---------- База ----------
@@ -248,7 +249,9 @@ async function markPaid(env: Env, o: OrderRow, origin: string) {
   const fresh = { ...o, status: 'paid' as const };
   let ebookNote = '';
   if (d.lines.some((l) => l.kind === 'ebook')) ebookNote = await sendEbooks(env, fresh, origin);
-  await notifyOrder(env, fresh, d, 'paid', ebookNote);
+  // Курс: відкрити кабінет навчання, пароль новій учениці листом (worker/learn.ts).
+  const lmsNote = d.lines.some((l) => l.kind === 'course') ? await courseAccess(env, fresh, origin) : '';
+  await notifyOrder(env, fresh, d, 'paid', [ebookNote, lmsNote].filter(Boolean).join('\n'));
 }
 
 async function wfpCallback(req: Request, env: Env): Promise<Response> {

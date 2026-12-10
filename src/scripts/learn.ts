@@ -286,57 +286,55 @@ export async function initHome() {
       await fetch('/api/learn/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' });
       location.href = '/learn';
     });
-    if (me.user) return;
+    if (me.user) { initPassword(); return; }
     if (me.demo) return;
   }
 
-  // Вхід за кодом.
+  // Вхід: логін (пошта) і пароль.
   const form = $<HTMLFormElement>('[data-login]')!;
   form.hidden = false;
   const err = $('[data-err]', form)!;
   const say = (t: string) => { err.textContent = t; err.hidden = !t; };
-  const stepEmail = $('[data-step="email"]', form)!;
-  const stepCode = $('[data-step="code"]', form)!;
   const email = $<HTMLInputElement>('input[name="email"]', form)!;
-  const code = $<HTMLInputElement>('input[name="code"]', form)!;
+  const pass = $<HTMLInputElement>('input[name="password"]', form)!;
   let busy = false;
-  if (me.login === false) say('Вхід за кодом з пошти ще налаштовується. Напишіть Шені, і вона надішле вам посилання для входу.');
-  $('[data-back]', form)?.addEventListener('click', () => { stepCode.hidden = true; stepEmail.hidden = false; say(''); email.focus(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (busy) return;
     say('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('Перевірте адресу пошти.'); return; }
+    if (!pass.value.trim()) { say('Введіть пароль з листа.'); pass.focus(); return; }
     busy = true;
     try {
-      if (!stepEmail.hidden) {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('Перевірте адресу пошти.'); return; }
-        const r = await fetch('/api/learn/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), next }) });
-        const out = await r.json().catch(() => ({}));
-        if (out.error === 'mail off') { say('Вхід за кодом з пошти ще налаштовується. Напишіть Шені, і вона надішле вам посилання для входу.'); return; }
-        if (!out.ok) { say('Не вдалося надіслати код. Спробуйте ще раз за хвилину.'); return; }
-        stepEmail.hidden = true; stepCode.hidden = false; code.focus();
-      } else {
-        const r = await fetch('/api/learn/verify', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), code: code.value.trim() }) });
-        const out = await r.json().catch(() => ({}));
-        if (!out.ok) { say(out.error === 'code' ? 'Код не підходить. Перевірте цифри.' : 'Код застарів. Отримайте новий.'); return; }
-        location.href = next.startsWith('/learn/') ? next : '/learn';
-      }
-    } finally { busy = false; }
+      const r = await fetch('/api/learn/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), password: pass.value.trim() }) });
+      const out = await r.json().catch(() => ({}));
+      if (out.ok) { location.href = next.startsWith('/learn/') ? next : '/learn'; return; }
+      if (out.error === 'locked') say('Забагато спроб. Спробуйте ще раз за 15 хвилин.');
+      else if (out.error === 'wrong') say('Пошта або пароль не підходять. Перевірте лист з доступом.');
+      else say('Не вдалося увійти. Спробуйте ще раз за хвилину.');
+    } catch { say('Немає зв\u2019язку. Спробуйте ще раз.'); }
+    finally { busy = false; }
   });
 }
 
-// ---------- Вхід за посиланням ----------
-export function initEnter() {
-  const form = $<HTMLFormElement>('[data-enter]')!;
-  const err = $('[data-err]', form)!;
-  const params = new URLSearchParams(location.search);
+// ---------- Зміна пароля ----------
+function initPassword() {
+  const box = $('[data-pass]');
+  if (!box) return;
+  box.hidden = false;
+  const form = $<HTMLFormElement>('[data-pass-form]', box)!;
+  const msg = $('[data-pass-msg]', box)!;
+  const say = (t: string, ok = false) => { msg.textContent = t; msg.hidden = !t; msg.classList.toggle('is-ok', ok); };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = await fetch('/api/learn/enter', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: params.get('t') ?? '' }) });
+    say('');
+    const cur = $<HTMLInputElement>('input[name="current"]', form)!.value.trim();
+    const nxt = $<HTMLInputElement>('input[name="next"]', form)!.value.trim();
+    if (nxt.length < 8) { say('Новий пароль має бути щонайменше 8 символів.'); return; }
+    const r = await fetch('/api/learn/password', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ current: cur, next: nxt }) });
     const out = await r.json().catch(() => ({}));
-    if (!out.ok) { err.hidden = false; err.innerHTML = 'Посилання застаріло або вже використане. <a href="/learn">Увійти за кодом з пошти</a> або попросіть Шену надіслати нове.'; return; }
-    const next = params.get('next') ?? '';
-    location.href = /^\/learn[\w/-]*$/.test(next) ? next : '/learn';
+    if (out.ok) { form.reset(); say('Пароль змінено.', true); return; }
+    say(out.error === 'current' ? 'Поточний пароль не підходить.' : 'Не вдалося змінити пароль. Спробуйте ще раз.');
   });
 }
 

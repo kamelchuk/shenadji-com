@@ -71,3 +71,10 @@
 .adm-st-a .btn{padding:.45rem .9rem;font-size:.85rem}
 .adm-st-a .del{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer}
 .adm section{padding-block:0}
+.adm-pw{font-size:1.15rem;background:#fff;padding:.1rem .5rem;border-radius:6px;letter-spacing:.05em}
+.adm-link .btn{margin-top:.6rem}
+.adm-journal{flex-basis:100%;border-top:1px solid var(--line);padding-top:.8rem;display:grid;gap:1rem}
+.adm-jl h3{font-family:var(--body);font-size:1rem;font-weight:700}
+.adm-jl h3 small{font-weight:400;color:var(--ink-soft);font-size:.8rem}
+.adm-jl .q{font-size:.85rem;color:var(--cobalt);font-weight:600;margin-top:.5rem}
+.adm-jl .a{white-space:pre-line;background:var(--milk);border-radius:10px;padding:.5rem .7rem;font-size:.92rem}

@@ -21,24 +21,17 @@ const cards = await Promise.all(Object.values(COURSES).map(async (c) => ({ id: c
       <p class="ln-muted" data-loading>Завантаження…</p>
 
       <div class="ln-banner demo" data-banner="demo" hidden>
-        <div><b>Демо-режим прев'ю.</b><p>Вхід не потрібен: курс відкритий, позначки й щоденник зберігаються лише в цьому браузері. На shenadji.com кабінет відкривається після входу за кодом з пошти.</p></div>
+        <div><b>Демо-режим прев'ю.</b><p>Вхід не потрібен: курс відкритий, позначки й щоденник зберігаються лише в цьому браузері. На shenadji.com кабінет відкривається після входу за логіном і паролем.</p></div>
       </div>
 
       <form class="ln-login" data-login hidden novalidate>
         <h2>Вхід у кабінет</h2>
-        <p class="ln-muted">Без пароля: введіть пошту, яку вказували під час запису на курс, і ми надішлемо код для входу.</p>
-        <div data-step="email">
-          <label>Ваша пошта <input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="name@gmail.com" /></label>
-          <button class="btn btn-cta" type="submit">Отримати код</button>
-        </div>
-        <div data-step="code" hidden>
-          <p class="ln-sent">Якщо ця пошта є серед учасниць, на неї вже летить лист з кодом. Перевірте також «Спам» і «Промоакції».</p>
-          <label>Код з листа <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="000000" /></label>
-          <button class="btn btn-cta" type="submit">Увійти</button>
-          <button class="ln-link" type="button" data-back>Змінити пошту</button>
-        </div>
+        <p class="ln-muted">Логін і пароль приходять листом після оплати курсу або від Шени.</p>
+        <label>Логін (ваша пошта) <input type="email" name="email" autocomplete="username" inputmode="email" required placeholder="name@gmail.com" /></label>
+        <label>Пароль <input type="password" name="password" autocomplete="current-password" required /></label>
+        <button class="btn btn-cta" type="submit">Увійти</button>
         <p class="ln-err" role="alert" data-err hidden></p>
-        <p class="ln-help">Немає листа або пошта змінилася? <a href="#" data-order-open data-order-format="runes" data-order-topic="Вхід у кабінет навчання">Напишіть Шені</a>, і вона надішле посилання для входу.</p>
+        <p class="ln-help">Забули пароль або не отримали лист? <a href="#" data-order-open data-order-format="runes" data-order-topic="Пароль до кабінету навчання">Напишіть Шені</a>, і вона надішле новий.</p>
       </form>
 
       <section class="ln-courses" data-courses hidden>
@@ -58,6 +51,15 @@ const cards = await Promise.all(Object.values(COURSES).map(async (c) => ({ id: c
           ))}
         </div>
         <p class="ln-none" data-none hidden>У вашому кабінеті ще немає курсів. <a href="/programs/24-runy">Курс «Шлях 24 рун»</a></p>
+        <details class="ln-pass" data-pass hidden>
+          <summary>Змінити пароль</summary>
+          <form data-pass-form>
+            <label>Поточний пароль <input type="password" name="current" autocomplete="current-password" required /></label>
+            <label>Новий пароль <small>щонайменше 8 символів</small><input type="password" name="next" autocomplete="new-password" minlength="8" required /></label>
+            <button class="btn btn-line" type="submit">Зберегти пароль</button>
+            <p class="ln-err" role="alert" data-pass-msg hidden></p>
+          </form>
+        </details>
         <button class="ln-link" type="button" data-logout hidden>Вийти з кабінету</button>
       </section>
     </div>
