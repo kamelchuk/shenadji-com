@@ -334,7 +334,13 @@ async function onChannelButton(env: Env, db: D1, chat: number, data: string) {
       await say(env, chat, n ? `Опубліковано: ${channelUrl(env)}` : 'Усі статті вже в каналі.');
       break;
     }
-    case 'ch:burst': await setMode(db, 'burst'); await say(env, chat, 'Починаю заливку: по 5 статей щохвилини без звуку. Після неї нові статті йтимуть у канал самі.'); break;
+    case 'ch:burst': {
+      // Перші 5 одразу (і помилка, якщо є, видно тут), решту доллє cron щохвилини.
+      await setMode(db, 'burst');
+      const n = await postNext(env, db, 5, true);
+      await say(env, chat, `Опубліковано ${n} статей. Далі по 5 щохвилини без звуку, потім нові статті йтимуть у канал самі.`);
+      break;
+    }
     case 'ch:auto': await setMode(db, 'auto'); break;
     case 'ch:off': await setMode(db, 'off'); break;
   }
