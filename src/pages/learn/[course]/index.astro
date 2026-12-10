@@ -22,7 +22,7 @@ const meta = lessons.map((l) => ({ slug: l.slug, title: l.data.title, glyph: l.d
           <a class="ln-crumb" href="/learn">← Мій кабінет</a>
           <p class="eyebrow">Курс · {course.author}</p>
           <h1>{course.title}</h1>
-          <p class="ln-lead">{course.subtitle}. {lessons.length} уроків, близько семи місяців у темпі «руна на тиждень».</p>
+          <p class="ln-lead">{course.subtitle}. {lessons.length} уроків, близько семи місяців у темпі «РУНА на тиждень».</p>
           <div class="ln-actions">
             <a class="btn btn-cta" href={`/learn/${course.id}/${lessons[0].slug}`} data-continue>Почати з першого уроку</a>
             <a class="btn btn-ghost" href="#program">Зміст курсу</a>
@@ -55,7 +55,7 @@ const meta = lessons.map((l) => ({ slug: l.slug, title: l.data.title, glyph: l.d
         <div class="ln-week-h">
           <p class="eyebrow">Ваш темп</p>
           <h2>Тиждень <span data-week-n>1</span> з {course.pace.length}</h2>
-          <p class="ln-muted">Рекомендований ритм: одна руна на тиждень, між аеттами тиждень інтеграції. Можна йти повільніше, руна на місяць.</p>
+          <p class="ln-muted">Рекомендований ритм: одна РУНА на тиждень, між аеттами тиждень інтеграції. Можна йти повільніше, РУНА на місяць.</p>
         </div>
         <div class="ln-week-cards" data-week-cards></div>
       </section>
@@ -63,7 +63,7 @@ const meta = lessons.map((l) => ({ slug: l.slug, title: l.data.title, glyph: l.d
       <section class="ln-program" id="program">
         <div class="ln-sec-h">
           <h2>Програма курсу</h2>
-          <p class="ln-muted">Кожен урок руни має однакову будову: знак і ключова ідея, міф, місце у творенні світу, паралелі, руна в людині, зцілення, практика тижня на сім днів, питання для щоденника та ознаки, що руну прожито.</p>
+          <p class="ln-muted">Кожен урок РУНИ має однакову будову: знак і ключова ідея, міф, місце у творенні світу, паралелі, РУНА в людині, зцілення, практика тижня на сім днів, питання для щоденника та ознаки, що РУНУ прожито.</p>
         </div>
         <Outline course={course} lessons={lessons} />
       </section>

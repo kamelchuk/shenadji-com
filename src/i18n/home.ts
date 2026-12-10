@@ -42,8 +42,8 @@ export const home = {
       fits: "Що підійде",
       cta: "Написати Шені",
       courseLabel: "Курс",
-      courseTitle: "Шлях 24 рун",
-      courseText: "Навчальна програма Шени: руни як мова змін і внутрішнього вибору",
+      courseTitle: "Шлях 24 РУН",
+      courseText: "Навчальна програма Шени: РУНИ як мова змін і внутрішнього вибору",
       close: "Згорнути",
       items: [
         { id: "burnout", name: "Вигорання і втома", title: "Коли сил немає навіть на відпочинок", text: "Вигорання рідко лікується відпусткою: тіло відпочиває, а напруга всередині лишається. Шена починає зі стану: дихання, тілесна практика й тиша повертають ресурс, а потім разом шукаємо, що саме вас виснажує і що можна змінити.", quote: "Спершу відновлюємо опору, потім рішення.", formats: ["Індивідуальна сесія", "Безкоштовна медитація «Повернення до тиші»", "Ретрит для глибокого відновлення"] },
@@ -74,7 +74,7 @@ export const home = {
       eyebrow: 'Навчальні програми',
       title: 'Вчитися в Майстра',
       text: 'Авторські програми Шени з власним темпом. Скоро тут з’явиться особистий кабінет для навчання.',
-      runes: { badge: 'Скоро', title: '24 руни', text: 'Навчальна програма про 24 руни: значення, практика, робота з символом. Зараз у розробці.', action: 'Дізнатися першим' },
+      runes: { badge: 'Скоро', title: '24 РУНИ', text: 'Навчальна програма про 24 РУНИ: значення, практика, робота з символом. Зараз у розробці.', action: 'Дізнатися першим' },
       neuro: { badge: 'МАК-інструмент', title: 'Нейрокомпас', text: 'Авторська колода метафоричних карт для самостійної практики й роботи з фахівцем.', action: 'Детальніше' },
     },
     free: {
@@ -201,8 +201,8 @@ export const home = {
       fits: "What may help",
       cta: "Write to Shena",
       courseLabel: "Course",
-      courseTitle: "The Path of 24 Runes",
-      courseText: "Shena’s learning program: runes as a language of change and inner choice",
+      courseTitle: "The Path of 24 RUNES",
+      courseText: "Shena’s learning program: RUNES as a language of change and inner choice",
       close: "Collapse",
       items: [
         { id: "burnout", name: "Burnout and fatigue", title: "When you have no strength even to rest", text: "Burnout is rarely cured by a holiday: the body rests, but the tension inside remains. Shena starts with your state: breathing, body practice and silence restore your resources, and then together you look at what exactly drains you and what can change.", quote: "First we restore your footing, then decisions.", formats: ["Individual session", "Free meditation “Return to Silence”", "Retreat for deep restoration"] },
@@ -233,7 +233,7 @@ export const home = {
       eyebrow: 'Learning programs',
       title: 'Learn from the Master',
       text: 'Shena’s own programs, at your own pace. A personal learning space is coming soon.',
-      runes: { badge: 'Coming soon', title: '24 Runes', text: 'A learning program on the 24 runes: meanings, practice and working with the symbol. In development.', action: 'Be the first to know' },
+      runes: { badge: 'Coming soon', title: '24 RUNES', text: 'A learning program on the 24 RUNES: meanings, practice and working with the symbol. In development.', action: 'Be the first to know' },
       neuro: { badge: 'Metaphor cards', title: 'Neurocompass', text: 'Shena’s own deck of metaphorical cards for self-practice and work with a specialist.', action: 'Learn more' },
     },
     free: {
