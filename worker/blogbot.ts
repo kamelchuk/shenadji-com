@@ -80,7 +80,8 @@ async function create(db: D1, chat: number, user: number, d: Draft) {
 }
 
 // ---------- Instagram ----------
-const IG_RE = /https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)/i;
+const IG_RE = /https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]+)\S*/i;
+const IG_ANY = /https?:\/\/(?:www\.)?instagram\.com\/\S*/gi;
 
 const decode = (s: string) => s
   .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
@@ -117,21 +118,27 @@ function aiText(out: unknown): string {
   const o = out as Record<string, any>;
   if (typeof o?.response === 'string') return o.response;
   if (o?.response && typeof o.response === 'object') return JSON.stringify(o.response);
-  if (Array.isArray(o?.choices)) return o.choices[0]?.message?.content ?? '';
+  if (Array.isArray(o?.choices)) return o.choices[0]?.message?.content ?? o.choices[0]?.text ?? '';
   if (Array.isArray(o?.output)) {
     return o.output.filter((x: any) => x.type === 'message').flatMap((x: any) => x.content ?? []).map((c: any) => c.text ?? '').join('');
   }
   return typeof out === 'string' ? out : '';
 }
 
-async function ask(env: Env, system: string, user: string): Promise<string> {
+/** Питає моделі по черзі, доки відповідь не пройде перевірку ok (типово: не порожня). */
+async function ask(env: Env, system: string, user: string, ok: (t: string) => boolean = Boolean): Promise<string> {
   if (!env.AI) throw new Error('Workers AI (binding AI) не підключено');
   let last: unknown;
   for (const model of AI_MODELS) {
     try {
-      const out = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 4096, temperature: 0.4 });
+      // gpt-oss на Workers AI приймає формат Responses API (instructions + input), інші моделі — messages.
+      const out = await env.AI.run(model, model.includes('gpt-oss')
+        ? { instructions: system, input: user, reasoning: { effort: 'low' } }
+        : { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 4096, temperature: 0.4 });
       const t = aiText(out).trim();
-      if (t) return t;
+      if (ok(t)) return t;
+      last = `${model}: невідповідна відповідь`;
+      console.error('ai', model, 'bad output', JSON.stringify(out).slice(0, 500));
     } catch (e) { last = e; console.error('ai', model, String(e)); }
   }
   throw new Error(`AI: ${String(last ?? 'порожня відповідь')}`);
@@ -139,8 +146,15 @@ async function ask(env: Env, system: string, user: string): Promise<string> {
 
 const parseJson = (s: string) => {
   const m = s.match(/\{[\s\S]*\}/);
-  return m ? JSON.parse(m[0]) as Record<string, string> : null;
+  try { return m ? JSON.parse(m[0]) as Record<string, string> : null; } catch { return null; }
 };
+const hasTitle = (t: string) => typeof parseJson(t)?.title === 'string' && !!parseJson(t)!.title.trim();
+/** Запасний варіант, якщо AI не впорався: перше речення як назва, початок тексту як анонс (Шена може виправити кнопками). */
+function fallbackMeta(body: string) {
+  const flat = body.replace(/\s+/g, ' ').trim();
+  const first = flat.split(/(?<=[.!?…])\s/)[0] ?? flat;
+  return { title: clip(first.replace(/[.!?…]+$/, ''), 41), excerpt: clip(flat, 160) };
+}
 
 const META_PROMPT = `Ти редактор блогу Шени Джи (Master Shena), духовної наставниці. Тобі дають текст посту з Instagram.
 Поверни ЛИШЕ JSON без пояснень: {"title": "...", "excerpt": "..."}.
@@ -155,8 +169,10 @@ const TRANSLATE_PROMPT = `Переклади текст посту україн�
 async function prepare(env: Env, d: Draft, regen = false) {
   const src = stripTags(d.text);
   if (!d.body) d.body = isUkrainian(src) ? src : stripTags(await ask(env, TRANSLATE_PROMPT, src));
-  const meta = parseJson(await ask(env, META_PROMPT + (regen ? '\nЗапропонуй інший варіант, ніж очевидний.' : ''), d.body.slice(0, 6000)));
-  if (!meta?.title) throw new Error('AI не повернув назву');
+  let meta: Record<string, string> | null = null;
+  try { meta = parseJson(await ask(env, META_PROMPT + (regen ? '\nЗапропонуй інший варіант, ніж очевидний.' : ''), d.body.slice(0, 6000), hasTitle)); }
+  catch (e) { console.error('meta', String(e)); }
+  meta ??= fallbackMeta(d.body);
   d.title = clip(meta.title.replace(/^["«]|["»]$/g, ''), 60);
   d.excerpt = clip(meta.excerpt ?? '', 220);
 }
@@ -234,7 +250,7 @@ title: up to 40 characters, no quotes or emoji, warm and meaningful, not clickba
 
 async function toEnglish(env: Env, d: Draft) {
   const body = stripTags(await ask(env, EN_BODY_PROMPT, d.body ?? ''));
-  const meta = parseJson(await ask(env, EN_META_PROMPT, `Ukrainian title: ${d.title}\n\n${body.slice(0, 6000)}`));
+  const meta = parseJson(await ask(env, EN_META_PROMPT, `Ukrainian title: ${d.title}\n\n${body.slice(0, 6000)}`, hasTitle));
   if (!body || !meta?.title) throw new Error('AI не повернув англійську версію');
   return { title: clip(meta.title.replace(/^"|"$/g, ''), 60), excerpt: clip(meta.excerpt ?? '', 220), body };
 }
@@ -323,7 +339,7 @@ async function onMessage(env: Env, db: D1, m: Msg) {
 
   // Посилання на Instagram: новий пост.
   const ig = text.match(IG_RE);
-  if (ig && text.replace(IG_RE, '').trim().length < 20 && !m.photo) {
+  if (ig && text.replace(IG_ANY, '').trim().length < 20 && !m.photo) {
     await tg(env, 'sendChatAction', { chat_id: chat, action: 'typing' }).catch(() => {});
     const got = await fetchInstagram(ig[1]);
     const d: Draft = { text: got?.text ?? '', photos: (got?.photos ?? []).map((url) => ({ url })), instagram: `https://www.instagram.com/p/${ig[1]}/`, date: got?.date };
@@ -347,7 +363,7 @@ async function onMessage(env: Env, db: D1, m: Msg) {
   if (text) {
     const link = text.match(IG_RE);
     if (link && !d.instagram) d.instagram = `https://www.instagram.com/p/${link[1]}/`;
-    const clean = text.replace(IG_RE, '').trim();
+    const clean = text.replace(IG_ANY, '').trim();
     if (clean) d.text = d.text ? `${d.text}\n\n${clean}` : clean;
   }
   d.body = undefined;
