@@ -1,20 +1,4 @@
 ---
-import Base from '../../layouts/Base.astro';
-import BlogCard from '../../components/BlogCard.astro';
-import { getPosts } from '../../lib/blog';
-import '../../styles/blog.css';
-
-const posts = await getPosts('uk');
+import BlogIndex from '../../components/BlogIndex.astro';
 ---
-<Base title="Блог" alternate="/en/" description="Тексти Шени Джи про духовний шлях, практики, стан, тіло, стосунки та депресію.">
-  <div class="blog-page">
-    <section class="blog-hero"><div class="wrap">
-      <span class="eyebrow">Блог</span>
-      <h1 style="margin-top:.5rem">Тексти Шени</h1>
-      <p>Про шлях до себе, медитацію, карму і дхарму, тіло, стосунки, депресію та відновлення сил. {posts.length} статей.</p>
-    </div></section>
-    <section style="padding-top:0"><div class="wrap">
-      <div class="blog-grid">{posts.map((p, i) => <BlogCard post={p} lang="uk" eager={i < 4} />)}</div>
-    </div></section>
-  </div>
-</Base>
+<BlogIndex lang="uk" />

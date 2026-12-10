@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BlogCard from './BlogCard.astro';
+import { postSlug, paragraphs, formatDate, type Post } from '../lib/blog';
+import { localize, type Lang } from '../i18n/utils';
+import { botLink } from '../site';
+import '../styles/blog.css';
+
+interface Props { post: Post; posts: Post[]; lang: Lang }
+const { post, posts, lang } = Astro.props;
+const uk = lang === 'uk';
+const { title, excerpt, date, cover, images, instagram } = post.data;
+const gallery = images.filter((_, i) => i > 0);
+const idx = posts.indexOf(post);
+const more = [...posts.slice(idx + 1), ...posts.slice(0, idx)].slice(0, 4);
+const blogHref = localize('/blog', lang);
+---
+<Base title={title} description={excerpt}>
+  <article class="article"><div class="wrap">
+    <nav class="crumbs" aria-label={uk ? 'Навігація' : 'Breadcrumbs'}><a href={blogHref}>{uk ? 'Блог' : 'Blog'}</a> · {formatDate(date, lang)}</nav>
+    <h1>{title}</h1>
+    <p class="meta">{uk ? 'Шена Джи' : 'Shena Dji'}</p>
+    <figure class="art-cover"><Image src={cover} alt={title} widths={[480, 820, 1200]} sizes="(max-width: 860px) 100vw, 820px" loading="eager" /></figure>
+    <div class="art-body">
+      {paragraphs(post.body).map((lines) => <p>{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>)}
+    </div>
+    {gallery.length > 0 && (
+      <div class="art-gallery">{gallery.map((g) => <Image src={g} alt="" widths={[400, 800]} sizes="(max-width: 600px) 100vw, 400px" />)}</div>
+    )}
+    <div class="art-foot">
+      <p>{uk ? 'Хочете пройти цей шлях не наодинці? Запишіться на індивідуальну роботу з Шеною.' : 'Want to walk this path with guidance? Book a one-to-one session with Shena.'}</p>
+      <a class="btn btn-cta" href={botLink('leads', 'blog')} target="_blank" rel="noopener" data-order-open data-order-format="session" data-lead-source={`blog_${uk ? '' : 'en_'}${postSlug(post)}`.slice(0, 60)}>{uk ? 'Записатися' : 'Book a session'}</a>
+    </div>
+    {instagram && <p class="art-src">{uk ? 'Вперше опубліковано в ' : 'Originally published on '}<a href={instagram} target="_blank" rel="noopener">Instagram</a>{uk ? '.' : (' (in Ukrainian).')}</p>}
+  </div></article>
+  <section class="more-posts"><div class="wrap">
+    <div class="head"><h2>{uk ? 'Інші статті' : 'More articles'}</h2><a class="btn btn-line" href={blogHref}>{uk ? 'Усі статті' : 'All articles'} →</a></div>
+    <div class="blog-grid">{more.map((p) => <BlogCard post={p} lang={lang} />)}</div>
+  </div></section>
+</Base>
