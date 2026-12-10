@@ -1,0 +1,77 @@
+---
+// Сторінка курсу в кабінеті: прогрес, «продовжити», урок тижня за темпом, зміст модулів.
+// Відкрита всім (працює як програма курсу); самі уроки закриває Worker (worker/learn.ts → gateLearn).
+import Base from '../../../layouts/Base.astro';
+import Outline from '../../../components/learn/Outline.astro';
+import '../../../styles/learn.css';
+import { COURSES, courseLessons } from '../../../lib/learn';
+
+export async function getStaticPaths() {
+  return Object.keys(COURSES).map((course) => ({ params: { course } }));
+}
+const course = COURSES[Astro.params.course!];
+const lessons = await courseLessons(course.id);
+const meta = lessons.map((l) => ({ slug: l.slug, title: l.data.title, glyph: l.data.glyph ?? '', module: l.data.module, kind: l.data.kind }));
+---
+<Base title={`${course.title} · Кабінет`} description={course.subtitle} noindex alternate="/en/">
+  <div class="ln" data-learn-course={course.id}>
+    <section class="ln-hero">
+      <div class="ln-runes" aria-hidden="true">ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛟ ᛞ</div>
+      <div class="wrap ln-hero-in">
+        <div>
+          <a class="ln-crumb" href="/learn">← Мій кабінет</a>
+          <p class="eyebrow">Курс · {course.author}</p>
+          <h1>{course.title}</h1>
+          <p class="ln-lead">{course.subtitle}. {lessons.length} уроків, близько семи місяців у темпі «руна на тиждень».</p>
+          <div class="ln-actions">
+            <a class="btn btn-cta" href={`/learn/${course.id}/${lessons[0].slug}`} data-continue>Почати з першого уроку</a>
+            <a class="btn btn-ghost" href="#program">Зміст курсу</a>
+          </div>
+          <p class="ln-who" data-who hidden></p>
+        </div>
+        <div class="ln-ring" data-ring style="--p:0">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="bg" /><circle cx="60" cy="60" r="52" class="fg" pathLength="100" /></svg>
+          <div><b data-pct>0%</b><span><span data-done>0</span> з {lessons.length} уроків</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="ln-banner" data-banner="locked" hidden>
+        <div>
+          <b>Уроки відкриваються після запису на курс.</b>
+          <p>Два перші уроки вступу відкриті для всіх: почніть з них, щоб відчути метод. Якщо ви вже учасниця, увійдіть у кабінет.</p>
+        </div>
+        <div class="ln-banner-a">
+          <a class="btn btn-cta" href={course.landing}>Про курс і запис</a>
+          <a class="btn btn-line" data-login-link href="/learn">Увійти</a>
+        </div>
+      </div>
+      <div class="ln-banner demo" data-banner="demo" hidden>
+        <div><b>Демо-режим прев'ю.</b><p>Усі уроки відкриті без входу, позначки й щоденник зберігаються лише в цьому браузері. На shenadji.com уроки бачать тільки учасниці курсу.</p></div>
+      </div>
+
+      <section class="ln-week" data-week hidden>
+        <div class="ln-week-h">
+          <p class="eyebrow">Ваш темп</p>
+          <h2>Тиждень <span data-week-n>1</span> з {course.pace.length}</h2>
+          <p class="ln-muted">Рекомендований ритм: одна руна на тиждень, між аеттами тиждень інтеграції. Можна йти повільніше, руна на місяць.</p>
+        </div>
+        <div class="ln-week-cards" data-week-cards></div>
+      </section>
+
+      <section class="ln-program" id="program">
+        <div class="ln-sec-h">
+          <h2>Програма курсу</h2>
+          <p class="ln-muted">Кожен урок руни має однакову будову: знак і ключова ідея, міф, місце у творенні світу, паралелі, руна в людині, зцілення, практика тижня на сім днів, питання для щоденника та ознаки, що руну прожито.</p>
+        </div>
+        <Outline course={course} lessons={lessons} />
+      </section>
+    </div>
+  </div>
+  <script type="application/json" id="ln-meta" set:html={JSON.stringify({ course: course.id, lessons: meta, pace: course.pace, free: course.free })} />
+  <script>
+    import { initCourse } from '../../../scripts/learn';
+    initCourse();
+  </script>
+</Base>

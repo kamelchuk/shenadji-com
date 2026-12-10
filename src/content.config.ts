@@ -23,4 +23,26 @@ const blog = defineCollection({
     }),
 });
 
-export const collections = { blog };
+/**
+ * Уроки LMS. Один урок = src/content/learn/<курс>/NN-<slug>.md (NN задає порядок).
+ * Тексти перенесено з PDF курсу скриптом; практика «Сім днів» і питання щоденника винесені у frontmatter
+ * (days, questions), а в тексті на їхньому місці стоять <div data-days> і <div data-journal>, які оживляє src/scripts/learn.ts.
+ */
+const learn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/learn', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  schema: z.object({
+    module: z.number(),
+    order: z.number(),
+    num: z.string().default(''),
+    title: z.string(),
+    subtitle: z.string().default(''),
+    glyph: z.string().optional(),
+    kind: z.enum(['intro', 'rune', 'integration', 'final']),
+    facts: z.string().optional(),
+    days: z.array(z.string()).default([]),
+    questions: z.array(z.string()).default([]),
+    free: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, learn };

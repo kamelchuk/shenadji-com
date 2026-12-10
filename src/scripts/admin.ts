@@ -1,6 +1,9 @@
 // Адмінка магазину в браузері (src/pages/admin.astro). Сервер: worker/admin.ts.
 import { ORDER_STATUSES, ORDER_STATUS_UK, PAYMENT_UK, type Product, type OrderStatus, type PaymentMethod } from '../data/shop';
 import { esc } from './shop-render';
+import { COURSES } from '../data/courses';
+
+const LMS_COURSES: Record<string, string> = Object.fromEntries(Object.values(COURSES).map((c) => [c.id, c.title]));
 
 interface Order {
   id: number; number: string; created_at: string; status: OrderStatus; payment: PaymentMethod; total: number; email: string;
@@ -13,7 +16,7 @@ interface Order {
 }
 
 const STATUS_P: Record<Product['status'], string> = { active: 'В наявності', preorder: 'Передзамовлення', soldout: 'Немає в наявності', hidden: 'Приховано' };
-const KIND: Record<Product['kind'], string> = { physical: 'Фізичний товар (доставка НП)', ebook: 'Е-книга (файл на пошту)' };
+const KIND: Record<Product['kind'], string> = { physical: 'Фізичний товар (доставка НП)', ebook: 'Е-книга (файл на пошту)', course: 'Онлайн-курс (доступ у кабінет)' };
 const LOOK: Record<Product['look'], string> = { box: 'Коробка / предмет (з тінню)', book: 'Книга (обкладинка з тінню)', photo: 'Фото на всю картку' };
 
 export function initAdmin() {
@@ -55,7 +58,7 @@ export function initAdmin() {
     window.scrollTo(0, 0);
   };
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.tab === 'orders') void loadOrders(); else void loadProducts();
+    if (b.dataset.tab === 'orders') void loadOrders(); else if (b.dataset.tab === 'students') void loadStudents(); else void loadProducts();
   }));
 
   async function start() {
@@ -126,6 +129,7 @@ export function initAdmin() {
         <label>Статус ${sel('status', STATUS_P, d.status)}</label>
         <label>Порядок <input name="sort" type="number" step="1" value="${d.sort}" /></label>
         <label>Тип ${sel('kind', KIND, d.kind)}</label>
+        <label data-course-box>Курс <small>після оплати відкривається кабінет, пароль іде листом</small>${sel('course', LMS_COURSES, d.course ?? Object.keys(LMS_COURSES)[0])}</label>
         <label>Вигляд фото ${sel('look', LOOK, d.look)}</label>
         <label>Сторінка товару <small>напр. /neurocompass; можна порожньо</small><input name="link" value="${esc(d.link)}" /></label>
       </div>
@@ -163,6 +167,7 @@ export function initAdmin() {
     };
     const paintFile = () => {
       form.querySelector<HTMLElement>('[data-ebook-box]')!.hidden = form.querySelector<HTMLSelectElement>('[name="kind"]')!.value !== 'ebook';
+      form.querySelector<HTMLElement>('[data-course-box]')!.hidden = form.querySelector<HTMLSelectElement>('[name="kind"]')!.value !== 'course';
       form.querySelector<HTMLElement>('[data-file-info]')!.textContent = file ? `Поточний файл: ${file.name} (${(file.size / 1048576).toFixed(1)} МБ)` : 'Файл ще не завантажено: без нього е-книга не надішлеться покупцю автоматично.';
     };
     paintImgs(); paintFile();
@@ -209,7 +214,7 @@ export function initAdmin() {
       const id = isNew ? v('id').trim().toLowerCase() : d.id;
       if (isNew && products.some((x) => x.id === id)) { editMsg.textContent = 'Товар з таким кодом уже є.'; return; }
       const body = {
-        sort: Number(v('sort')), status: v('status'), kind: v('kind'), price: Number(v('price')), look: v('look'),
+        sort: Number(v('sort')), status: v('status'), kind: v('kind'), course: v('course'), price: Number(v('price')), look: v('look'),
         images, zsu: (form.elements.namedItem('zsu') as HTMLInputElement).checked, link: v('link').trim(), file,
         related: [v('rel0'), v('rel1'), v('rel2')].filter(Boolean),
         options: v('options').split('\n').map((s) => s.split('|').map((x) => x.trim())).filter((a) => a[0]).map(([uk, en]) => ({ uk, en: en || uk })),
@@ -273,8 +278,8 @@ export function initAdmin() {
     const m = box.querySelector<HTMLElement>('[data-o-msg]')!;
     try {
       if (b.matches('[data-o-save]')) {
-        await api(`/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status: box.querySelector<HTMLSelectElement>('[data-o-status]')!.value, note: box.querySelector<HTMLInputElement>('[data-o-note]')!.value }) });
-        m.textContent = 'Збережено.';
+        const r = await api(`/orders/${id}`, { method: 'PATCH', body: JSON.stringify({ status: box.querySelector<HTMLSelectElement>('[data-o-status]')!.value, note: box.querySelector<HTMLInputElement>('[data-o-note]')!.value }) });
+        m.textContent = r.lms ? `Збережено. ${r.lms}` : 'Збережено.';
         const st = box.querySelector<HTMLSelectElement>('[data-o-status]')!.value as OrderStatus;
         const pill = box.querySelector('.pill')!; pill.className = `pill ${st}`; pill.textContent = ORDER_STATUS_UK[st];
       } else if (b.matches('[data-o-ebook]')) {
@@ -285,4 +290,90 @@ export function initAdmin() {
   });
 
   void start();
+
+  // ---------- Учні (LMS, worker/learn.ts) ----------
+  interface Student { email: string; name: string; course: string; created_at: string; started_at: string | null; source: string; note: string; done: number; last_at: string | null }
+  type LessonQ = { slug: string; title: string; glyph: string; days: string[]; questions: string[] };
+  const LESSONS: Record<string, LessonQ[]> = JSON.parse(document.getElementById('lms-lessons')?.textContent || '{}');
+  let courses: { id: string; title: string; lessons: number }[] = [];
+  let mailOn = false;
+  const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
+  const showCreds = (email: string, password: string | null, mailed: boolean, course: string) => {
+    const box = q('[data-grant-link]');
+    box.hidden = false;
+    if (!password) { box.innerHTML = `Курс відкрито для ${esc(email)}. У неї вже є пароль від кабінету: вхід тим самим логіном. Якщо вона його забула, натисніть «Новий пароль» у списку.`; box.scrollIntoView({ block: 'center' }); return; }
+    const title = courses.find((c) => c.id === course)?.title ?? '';
+    const msgText = `Вітаю! Ваш доступ до курсу «${title}» відкрито.\nКабінет: ${location.origin}/learn\nЛогін: ${email}\nПароль: ${password}\nПароль можна змінити в кабінеті.`;
+    box.innerHTML = `<b>Логін:</b> ${esc(email)}<br><b>Пароль:</b> <code class="adm-pw">${esc(password)}</code><br>
+      <small>${mailed ? 'Лист з логіном і паролем надіслано учениці.' : 'Лист не надіслано (пошта сайту не увімкнена): перешліть дані учениці самі.'} Пароль показується лише зараз.</small><br>
+      <button type="button" class="btn btn-line" data-copy>Скопіювати повідомлення для учениці</button>`;
+    box.querySelector('[data-copy]')!.addEventListener('click', () => { void navigator.clipboard.writeText(msgText); box.querySelector('[data-copy]')!.textContent = 'Скопійовано ✓'; });
+    box.scrollIntoView({ block: 'center' });
+  };
+  async function loadStudents() {
+    const out = await api('/learn/students');
+    courses = out.courses;
+    mailOn = out.email;
+    q('[data-course-sel]').innerHTML = courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('');
+    q('[data-mail-note]').textContent = mailOn ? 'Логін і пароль також підуть учениці листом.' : 'Пошта сайту ще не увімкнена: пароль покажемо тут, передайте його учениці самі.';
+    const list: Student[] = out.students;
+    const total = (id: string) => courses.find((c) => c.id === id)?.lessons ?? 1;
+    q('[data-students]').innerHTML = list.map((s) => `
+      <div class="adm-item adm-student">
+        <span class="t"><b>${esc(s.name || s.email)}</b><small>${esc(s.email)} · ${esc(courses.find((c) => c.id === s.course)?.title ?? s.course)} · з ${day(s.created_at)} · старт темпу ${day(s.started_at)} · ${s.source === 'admin' ? 'вручну' : esc(s.source)}${s.note ? ` · ${esc(s.note)}` : ''}</small>
+          <span class="adm-prog"><i style="width:${Math.round((s.done / total(s.course)) * 100)}%"></i></span>
+          <small>Пройдено ${s.done} з ${total(s.course)} · остання активність ${day(s.last_at)}</small></span>
+        <span class="adm-st-a">
+          <button type="button" class="btn btn-line" data-journal="${esc(s.email)}" data-course="${esc(s.course)}" data-name="${esc(s.name || s.email)}">Щоденник</button>
+          <button type="button" class="btn btn-line" data-pw="${esc(s.email)}" data-course="${esc(s.course)}">Новий пароль</button>
+          <button type="button" class="del" data-revoke="${esc(s.email)}" data-course="${esc(s.course)}">Закрити доступ</button>
+        </span>
+        <div class="adm-journal" data-journal-box="${esc(s.email)}|${esc(s.course)}" hidden></div>
+      </div>`).join('') || '<p class="adm-empty">Учнів ще немає. Відкрийте доступ першій учениці формою вище.</p>';
+    show('students');
+  }
+  async function showJournal(btn: HTMLElement) {
+    const box = q(`[data-journal-box="${CSS.escape(`${btn.dataset.journal}|${btn.dataset.course}`)}"]`);
+    if (!box.hidden) { box.hidden = true; return; }
+    const out = await api(`/learn/journal?email=${encodeURIComponent(btn.dataset.journal!)}&course=${encodeURIComponent(btn.dataset.course!)}`);
+    const data = out.lessons as Record<string, { done_at: string | null; updated_at: string; days?: boolean[]; answers?: Record<string, string> }>;
+    const lessons = LESSONS[btn.dataset.course!] ?? [];
+    const parts = lessons.filter((l) => data[l.slug]).map((l) => {
+      const st = data[l.slug];
+      const days = st.days ? st.days.filter(Boolean).length : 0;
+      const answers = l.questions.map((qq, i) => st.answers?.[String(i)]?.trim() ? `<p class="q">${esc(qq)}</p><p class="a">${esc(st.answers[String(i)])}</p>` : '').join('');
+      return `<div class="adm-jl"><h3>${esc(l.glyph)} ${esc(l.title)} <small>${st.done_at ? `пройдено ${day(st.done_at)}` : 'в процесі'}${l.days.length ? ` · практика ${days} з ${l.days.length} днів` : ''} · оновлено ${day(st.updated_at)}</small></h3>${answers || '<p class="adm-hint">Відповідей у щоденнику ще немає.</p>'}</div>`;
+    });
+    box.innerHTML = parts.join('') || '<p class="adm-hint">Учениця ще не почала записувати.</p>';
+    box.hidden = false;
+  }
+  q<HTMLFormElement>('[data-grant]').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target as HTMLFormElement);
+    const body = Object.fromEntries(f.entries());
+    try {
+      const out = await api('/learn/students', { method: 'POST', body: JSON.stringify(body) });
+      (e.target as HTMLFormElement).reset();
+      await loadStudents();
+      showCreds(out.email, out.password, out.mailed, String(body.course));
+      say('');
+    } catch (err) { say(`Не вдалося: ${(err as Error).message === 'email' ? 'перевірте email' : (err as Error).message}`, true); }
+  });
+  q('[data-students]').addEventListener('click', async (e) => {
+    const t = e.target as HTMLElement;
+    const pw = t.closest<HTMLElement>('[data-pw]');
+    const jr = t.closest<HTMLElement>('[data-journal]');
+    const rev = t.closest<HTMLElement>('[data-revoke]');
+    try {
+      if (jr) await showJournal(jr);
+      if (pw && confirm(`Створити новий пароль для ${pw.dataset.pw}? Старий перестане працювати.${mailOn ? ' Новий піде учениці листом.' : ''}`)) {
+        const out = await api('/learn/password', { method: 'POST', body: JSON.stringify({ email: pw.dataset.pw, course: pw.dataset.course, mail: true }) });
+        showCreds(pw.dataset.pw!, out.password, out.mailed, pw.dataset.course!);
+      }
+      if (rev && confirm(`Закрити доступ до курсу для ${rev.dataset.revoke}? Прогрес і щоденник учениці збережуться, доступ можна відкрити знову.`)) {
+        await api(`/learn/students?email=${encodeURIComponent(rev.dataset.revoke!)}&course=${encodeURIComponent(rev.dataset.course!)}`, { method: 'DELETE' });
+        await loadStudents();
+      }
+    } catch (err) { say(`Помилка: ${(err as Error).message}`, true); }
+  });
 }

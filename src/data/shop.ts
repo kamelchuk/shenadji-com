@@ -6,7 +6,7 @@
 //   2) рендериться в статичний HTML сайту, поки браузер не підтягне живий каталог з /api/shop/products.
 
 export type ProductStatus = 'active' | 'preorder' | 'soldout' | 'hidden';
-export type ProductKind = 'physical' | 'ebook';
+export type ProductKind = 'physical' | 'ebook' | 'course';
 export type ProductLook = 'book' | 'box' | 'photo';
 
 export interface ProductText {
@@ -40,6 +40,8 @@ export interface Product {
   options: ProductOption[];
   /** Окрема сторінка товару, якщо є (напр. /neurocompass). */
   link: string;
+  /** Для kind = course: id курсу з src/data/courses.ts; після оплати покупниці відкривається кабінет з логіном і паролем. */
+  course?: string;
   /** Файл е-книги в R2 (лише для kind = ebook): надсилається покупцю після оплати. */
   file?: { key: string; name: string; size: number } | null;
   uk: ProductText;

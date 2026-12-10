@@ -11,6 +11,7 @@
 //
 // /api/blogbot/* — Telegram-бот для публікацій у блог (worker/blogbot.ts).
 // /api/shop/*, /api/np/* — магазин (worker/shop.ts); /api/admin/* — адмінка (worker/admin.ts).
+// /api/learn/* і сторінки /learn/* — кабінет навчання (LMS, worker/learn.ts).
 //
 // Форма замовлення (OrderForm.astro) додає format (id з ORDER_FORMATS) і topic (тема картки чи програми):
 // у колонку «Що хоче» йде «Формат · тема».
@@ -20,6 +21,7 @@ import { json, clean, esc, sameOrigin, tgSend, toSheet as sheetRow, sendMail, ty
 import { handleShop } from './shop';
 import { handleAdmin } from './admin';
 import { handleBlogBot } from './blogbot';
+import { handleLearn, gateLearn } from './learn';
 import { handleTgLink, runChannel } from './channel';
 
 
@@ -130,6 +132,8 @@ export default {
     if (url.pathname.startsWith('/api/blogbot/')) return handleBlogBot(req, env, url);
     if (url.pathname.startsWith('/api/tg/')) return handleTgLink(env, url);
     if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
+    if (url.pathname.startsWith('/api/learn/')) return handleLearn(req, env, url);
+    if (url.pathname === '/learn' || url.pathname.startsWith('/learn/')) return gateLearn(req, env, url);
     if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     return env.ASSETS.fetch(req);

@@ -46,5 +46,5 @@ export const FEATURES = {
 
 /** Майбутні розділи. Шляхи зарезервовані, щоб не зайняти їх іншим. */
 export const RESERVED_PATHS = {
-  lms: '/learn', // власна LMS, зараз не будуємо
+  lms: '/learn', // кабінет навчання (LMS), worker/learn.ts
 };

@@ -9,6 +9,8 @@
 // Нічого не налаштовано → адмінка закрита (503).
 import { ORDER_STATUSES, type Product, type OrderStatus } from '../src/data/shop';
 import { json, clean, sameOrigin, type Env } from './common';
+import { handleLearnAdmin, enrollFromOrder } from './learn';
+import { COURSES } from '../src/data/courses';
 import { allProducts, ensureDB, saveProductStmt, paymentsAvailable, sendEbooks, type OrderRow } from './shop';
 
 // ---------- Перевірка входу ----------
@@ -77,7 +79,8 @@ function parseProduct(raw: Record<string, unknown>, id: string, prev?: Product):
   return {
     id, sort: Math.round(Number(raw.sort) || 0),
     status: STATUSES.includes(raw.status as never) ? raw.status as Product['status'] : 'hidden',
-    kind: raw.kind === 'ebook' ? 'ebook' : 'physical',
+    kind: raw.kind === 'ebook' || raw.kind === 'course' ? raw.kind : 'physical',
+    course: raw.kind === 'course' && COURSES[String(raw.course)] ? String(raw.course) : undefined,
     price, look: raw.look === 'book' || raw.look === 'photo' ? raw.look : 'box',
     images, zsu: raw.zsu !== false,
     related: (Array.isArray(raw.related) ? raw.related : []).map((s) => clean(s, 40)).filter(Boolean).slice(0, 3),
@@ -85,6 +88,16 @@ function parseProduct(raw: Record<string, unknown>, id: string, prev?: Product):
     file: file && typeof file.key === 'string' && file.key.startsWith('ebook/') ? { key: file.key, name: clean(file.name, 120), size: Number(file.size) || 0 } : (prev?.file ?? null),
     uk, en,
   };
+}
+
+/** Курси в оплаченому замовленні → доступ у кабінет (worker/learn.ts). */
+export async function courseAccess(env: Env, o: OrderRow, origin: string): Promise<string> {
+  const d = JSON.parse(o.data) as { name: string; lang: string; lines: { id: string; kind: string }[] };
+  const lines = d.lines.filter((l) => l.kind === 'course');
+  if (!lines.length) return '';
+  const products = await allProducts(env);
+  const ids = lines.map((l) => products.find((p) => p.id === l.id)?.course).filter((x): x is string => !!x);
+  return enrollFromOrder(env, origin, o, d.name, ids, d.lang).catch((e) => { console.error('lms enroll', o.number, String(e)); return `⚠️ Курс не відкрито автоматично (${String(e).slice(0, 120)}). Відкрийте вручну в адмінці → Учні.`; });
 }
 
 // ---------- Маршрути ----------
@@ -96,6 +109,7 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
   const p = url.pathname.replace(/^\/api\/admin/, '');
   const m = req.method;
   try {
+    if (p.startsWith('/learn/')) return await handleLearnAdmin(req, env, url, p);
     if (p === '/me') return json({ ok: true, user, db: !!env.DB, files: !!env.FILES, email: !!env.EMAIL, payments: paymentsAvailable(env) });
 
     if (p === '/products' && m === 'GET') return json({ ok: true, products: await allProducts(env) });
@@ -154,7 +168,10 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
         const note = b.note === undefined ? o.note : String(b.note).slice(0, 2000);
         const paidAt = !o.paid_at && (status === 'paid' || status === 'shipped' || status === 'done') ? new Date().toISOString() : o.paid_at;
         await env.DB.prepare(`UPDATE orders SET status = ?, note = ?, paid_at = ? WHERE id = ?`).bind(status, note, paidAt, o.id).run();
-        return json({ ok: true });
+        // Оплату підтверджено вручну (напр. переказ на картку): відкрити курси із замовлення.
+        let lms = '';
+        if (!o.paid_at && paidAt) lms = await courseAccess(env, o, url.origin);
+        return json({ ok: true, lms });
       }
     }
   } catch (e) {

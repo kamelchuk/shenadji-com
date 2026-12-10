@@ -58,3 +58,23 @@
 .adm-order .row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end}
 .adm-order .row label{flex:1 1 220px}
 .adm-empty{color:var(--ink-soft);padding:1rem 0}
+
+/* Учні (LMS) */
+.adm-grant{margin-bottom:1.4rem}
+.adm-link{background:#EEF7F0;border-radius:12px;padding:.8rem 1rem;font-size:.9rem;display:block}
+.adm-link input{margin:.5rem 0;font-size:.85rem!important}
+.adm-student{cursor:default;align-items:flex-start;flex-wrap:wrap}
+.adm-student:hover{border-color:var(--line)}
+.adm-prog{display:block;height:6px;border-radius:6px;background:#EEF2FA;overflow:hidden;margin:.5rem 0 .3rem;max-width:360px}
+.adm-prog i{display:block;height:100%;background:var(--rose)}
+.adm-st-a{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.adm-st-a .btn{padding:.45rem .9rem;font-size:.85rem}
+.adm-st-a .del{border:0;background:none;color:#B3261E;font-weight:600;cursor:pointer}
+.adm section{padding-block:0}
+.adm-pw{font-size:1.15rem;background:#fff;padding:.1rem .5rem;border-radius:6px;letter-spacing:.05em}
+.adm-link .btn{margin-top:.6rem}
+.adm-journal{flex-basis:100%;border-top:1px solid var(--line);padding-top:.8rem;display:grid;gap:1rem}
+.adm-jl h3{font-family:var(--body);font-size:1rem;font-weight:700}
+.adm-jl h3 small{font-weight:400;color:var(--ink-soft);font-size:.8rem}
+.adm-jl .q{font-size:.85rem;color:var(--cobalt);font-weight:600;margin-top:.5rem}
+.adm-jl .a{white-space:pre-line;background:var(--milk);border-radius:10px;padding:.5rem .7rem;font-size:.92rem}
