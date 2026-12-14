@@ -35,6 +35,7 @@ const uid = mode === 'dialog' ? 'lead-d' : 'lead-i';
 )}
 
 <script>
+  import { captchaToken } from '../scripts/captcha';
   type Stored = { name: string; t: number };
   const KEY = 'shena_meditations';
 
@@ -67,7 +68,7 @@ const uid = mode === 'dialog' ? 'lead-d' : 'lead-i';
         const res = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname }),
+          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname, cf_turnstile: await captchaToken(form) }),
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.ok) throw new Error(out.error || String(res.status));

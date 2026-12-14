@@ -49,6 +49,9 @@ export interface Env {
   BLOG_BRANCH?: string;
   BLOG_CHANNEL?: string; // @username Telegram-каналу Шени (worker/channel.ts)
   BLOG_CHANNEL_EN?: string; // @username англійського каналу (worker/channel.ts, worker/mirror.ts)
+  // Захист форм від ботів: Cloudflare Turnstile. Працює, лише коли задано обидва (див. README, «Захист від спаму»).
+  TURNSTILE_SITEKEY?: string; // Site Key (звичайна змінна)
+  TURNSTILE_SECRET?: string;  // Secret Key (тип Secret)
 }
 
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -58,11 +61,98 @@ export const clean = (v: unknown, max: number) => String(v ?? '').replace(/[\u00
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-/** Запит зі сторінок цього ж сайту (захист від чужих форм). */
+/** Запит зі сторінок цього ж сайту (захист від чужих форм і скриптів).
+ *  Браузер завжди додає Origin до POST/PUT/PATCH/DELETE, тож запит без нього надіслав не наш сайт. */
 export const sameOrigin = (req: Request) => {
   const origin = req.headers.get('origin');
-  return !origin || new URL(origin).host === new URL(req.url).host;
+  if (!origin) return false;
+  try { return new URL(origin).host === new URL(req.url).host; } catch { return false; }
 };
+
+/** IP відвідувача (Cloudflare додає заголовок сам). */
+export const clientIp = (req: Request) => req.headers.get('cf-connecting-ip') || 'unknown';
+
+// ---------- Ліміти запитів (D1, таблиця rl) ----------
+let rlReady: Promise<void> | null = null;
+export function ensureRl(db: D1): Promise<void> {
+  rlReady ??= db.prepare(`CREATE TABLE IF NOT EXISTS rl (k TEXT PRIMARY KEY, n INTEGER NOT NULL, reset INTEGER NOT NULL)`).run()
+    .then(() => undefined).catch((e) => { rlReady = null; throw e; });
+  return rlReady;
+}
+
+/** Рахує запит і повідомляє, чи він ще в межах ліміту: не більше `limit` за `windowSec` секунд з одного ключа.
+ *  Без бази або при збої бази пропускає (краще пропустити заявку, ніж загубити справжню). */
+export async function rateLimit(env: Env, key: string, limit: number, windowSec: number): Promise<boolean> {
+  if (!env.DB) return true;
+  try {
+    await ensureRl(env.DB);
+    const now = Date.now();
+    const row = await env.DB.prepare(`INSERT INTO rl (k, n, reset) VALUES (?, 1, ?)
+      ON CONFLICT(k) DO UPDATE SET n = CASE WHEN rl.reset < ? THEN 1 ELSE rl.n + 1 END, reset = CASE WHEN rl.reset < ? THEN excluded.reset ELSE rl.reset END
+      RETURNING n`).bind(key, now + windowSec * 1000, now, now).first<{ n: number }>();
+    // Зрідка прибираємо старі записи.
+    if (Math.random() < 0.02) await env.DB.prepare(`DELETE FROM rl WHERE reset < ?`).bind(now - 86400_000).run();
+    return (row?.n ?? 1) <= limit;
+  } catch (e) {
+    console.error('rate limit', String(e));
+    return true;
+  }
+}
+
+// ---------- Cloudflare Turnstile ----------
+export const turnstileOn = (env: Env) => !!(env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET);
+
+/** Перевірка токена Turnstile з форми. Якщо ключі не задано, перевірки немає. */
+export async function checkTurnstile(env: Env, req: Request, token: unknown): Promise<boolean> {
+  if (!turnstileOn(env)) return true;
+  if (typeof token !== 'string' || !token || token.length > 4096) return false;
+  try {
+    const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET!, response: token, remoteip: clientIp(req) });
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const out = await r.json() as { success?: boolean; 'error-codes'?: string[] };
+    if (!out.success) console.log('turnstile fail', JSON.stringify(out['error-codes'] ?? []));
+    return !!out.success;
+  } catch (e) {
+    // Turnstile недоступний: не блокуємо людей, ліміти все одно працюють.
+    console.error('turnstile', String(e));
+    return true;
+  }
+}
+
+// ---------- Заголовки безпеки ----------
+// Ті самі заголовки для статики задає public/_headers. Тут — для відповідей самого Worker (API, кабінет).
+export const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob: https:",
+  "connect-src 'self' https://cloudflareinsights.com",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com",
+  "form-action 'self' https://secure.wayforpay.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+export const SECURITY_HEADERS: Record<string, string> = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'content-security-policy': CSP,
+};
+
+/** Додає заголовки безпеки до відповіді (не чіпаючи вже заданих). */
+export function secure(res: Response): Response {
+  // Редиректи й відповіді fetch бувають незмінні: копіюємо.
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
+  return out;
+}
 
 /** Повідомлення Шені в Telegram (HTML). Без секретів просто пропускається. */
 export async function tgSend(env: Env, html: string) {

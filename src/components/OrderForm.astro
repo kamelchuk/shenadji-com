@@ -47,6 +47,7 @@ const f = meditationsText[lang].form;
 </dialog>
 
 <script>
+  import { captchaToken } from '../scripts/captcha';
   const dialog = document.getElementById('order-dialog') as HTMLDialogElement | null;
   if (dialog) {
     const form = dialog.querySelector<HTMLFormElement>('[data-order-form]')!;
@@ -102,7 +103,7 @@ const f = meditationsText[lang].form;
         const res = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname }),
+          body: JSON.stringify({ ...data, source: form.dataset.source, lang: form.dataset.lang, page: location.pathname, cf_turnstile: await captchaToken(form) }),
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.ok) throw new Error(out.error || String(res.status));

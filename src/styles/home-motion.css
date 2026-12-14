@@ -54,12 +54,16 @@
 .hero-c .gold{position:absolute;left:0;right:0;bottom:6%;width:100%;height:120px;z-index:2;fill:none;stroke:var(--gold);stroke-width:1.2;opacity:.7;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 6px rgba(217,183,126,.7))}
 .motion .hero-c .gold{animation:draw 3.2s var(--ease) both 1.2s}
 @media (max-width:860px){
-  /* На телефоні фото зверху, текст нижче на темному тлі, щоб не перекривати обличчя */
+  /* На телефоні фото зверху, текст нижче на темному тлі, щоб не перекривати обличчя.
+     Фото нижче, ніж було (76svh), щоб заголовок і кнопка запису були видні на першому екрані (аудит 14.12.2026). */
   .hero-c{display:block;min-height:0}
-  .hero-c .bg{inset:auto 0;top:-4%;height:76svh}
-  .hero-c .bg img{object-position:73% 30%}
-  .hero-c::before{inset:0 0 auto;height:74svh;background:linear-gradient(180deg,rgba(11,30,68,0) 45%,rgba(11,30,68,.75) 82%,#0B1E44 100%)}
-  .hero-c .wrap{padding-block:56svh 4.5rem}
+  .hero-c .bg{inset:auto 0;top:-4%;height:58svh}
+  .hero-c .bg img{object-position:73% 26%}
+  .hero-c::before{inset:0 0 auto;height:56svh;background:linear-gradient(180deg,rgba(11,30,68,0) 40%,rgba(11,30,68,.75) 80%,#0B1E44 100%)}
+  .hero-c .wrap{padding-block:38svh 4rem}
+  .hero-c h1{margin-top:.6rem}
+  .hero-c .lead{font-size:1rem;margin-top:.9rem}
+  .hero-c .actions{margin-top:1.4rem}
   .hero-c .gold{bottom:2%;height:70px}
 }
 .stats{background:#003366}

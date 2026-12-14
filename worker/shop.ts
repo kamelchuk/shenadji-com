@@ -23,7 +23,7 @@
 import { createHmac } from 'node:crypto';
 import { SEED, visible, canBuy, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
 import { courseAccess } from './admin';
-import { json, clean, esc, sameOrigin, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
+import { json, clean, esc, sameOrigin, clientIp, rateLimit, checkTurnstile, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
 
 // ---------- База ----------
 let schemaReady: Promise<void> | null = null;
@@ -96,6 +96,9 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   let raw: Record<string, unknown>;
   try { raw = await req.json(); } catch { return json({ ok: false, error: 'bad request' }, 400); }
   if (clean(raw.website, 200)) return json({ ok: true, number: '—' });
+  // Захист від спаму: не більше 5 замовлень за 10 хвилин з однієї адреси, Turnstile (якщо ввімкнено).
+  if (!(await rateLimit(env, `order:${clientIp(req)}`, 5, 600))) return json({ ok: false, error: 'rate' }, 429);
+  if (!(await checkTurnstile(env, req, raw.cf_turnstile))) return json({ ok: false, error: 'captcha' }, 403);
 
   const products = await allProducts(env);
   // Знижки військовим і ветеранам у магазині немає (рішення Юрія 09.12.2026): лише на послуги.
@@ -306,6 +309,7 @@ async function orderStatus(env: Env, url: URL): Promise<Response> {
 
 async function repay(req: Request, env: Env): Promise<Response> {
   if (!sameOrigin(req)) return json({ ok: false, error: 'origin' }, 403);
+  if (!(await rateLimit(env, `repay:${clientIp(req)}`, 10, 600))) return json({ ok: false, error: 'rate' }, 429);
   const b = await req.json().catch(() => ({})) as Record<string, string>;
   const o = await findOrder(env, clean(b.o, 30), clean(b.t, 40));
   if (!o || o.status !== 'pending') return json({ ok: false, error: 'state' }, 409);

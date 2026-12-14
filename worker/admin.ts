@@ -8,7 +8,8 @@
 //  2. Пароль: Secret ADMIN_PASSWORD; сторінка /admin попросить його один раз (зберігається в браузері).
 // Нічого не налаштовано → адмінка закрита (503).
 import { ORDER_STATUSES, type Product, type OrderStatus } from '../src/data/shop';
-import { json, clean, sameOrigin, type Env } from './common';
+import { json, clean, sameOrigin, clientIp, ensureRl, type Env } from './common';
+import { blogBotSetup } from './blogbot';
 import { handleLearnAdmin, enrollFromOrder } from './learn';
 import { COURSES } from '../src/data/courses';
 import { allProducts, ensureDB, saveProductStmt, paymentsAvailable, sendEbooks, type OrderRow } from './shop';
@@ -50,10 +51,45 @@ async function sameText(a: string, b: string) {
   return d === 0;
 }
 
-async function adminUser(req: Request, env: Env): Promise<string | null> {
-  try { const email = await accessEmail(req, env); if (email) return email; } catch (e) { console.error('access jwt', String(e)); }
+// Захист пароля від підбору: 5 невірних паролів з однієї IP за 15 хвилин → вхід за паролем з неї закрито на 15 хвилин.
+const MAX_FAILS = 5;
+const LOCK_MS = 15 * 60_000;
+
+async function lockedUntil(env: Env, ip: string): Promise<number> {
+  if (!env.DB) return 0;
+  await ensureRl(env.DB);
+  const r = await env.DB.prepare(`SELECT n, reset FROM rl WHERE k = ?`).bind(`admin:${ip}`).first<{ n: number; reset: number }>();
+  return r && r.n >= MAX_FAILS && r.reset > Date.now() ? r.reset : 0;
+}
+
+async function countFail(env: Env, ip: string) {
+  if (!env.DB) return;
+  const now = Date.now();
+  await env.DB.prepare(`INSERT INTO rl (k, n, reset) VALUES (?, 1, ?)
+    ON CONFLICT(k) DO UPDATE SET
+      n = CASE WHEN rl.reset < ? THEN 1 ELSE rl.n + 1 END,
+      reset = CASE WHEN rl.reset < ? THEN excluded.reset WHEN rl.n + 1 >= ? THEN ? ELSE rl.reset END`)
+    .bind(`admin:${ip}`, now + LOCK_MS, now, now, MAX_FAILS, now + LOCK_MS).run();
+  console.log('admin: wrong password from', ip);
+}
+
+type Auth = { user: string } | { locked: number } | null;
+
+async function adminUser(req: Request, env: Env): Promise<Auth> {
+  try { const email = await accessEmail(req, env); if (email) return { user: email }; } catch (e) { console.error('access jwt', String(e)); }
   const pass = req.headers.get('x-admin-password');
-  if (env.ADMIN_PASSWORD && pass && await sameText(pass, env.ADMIN_PASSWORD)) return 'password';
+  if (!env.ADMIN_PASSWORD || !pass) return null;
+  const ip = clientIp(req);
+  try {
+    const until = await lockedUntil(env, ip);
+    if (until) return { locked: until };
+    if (await sameText(pass, env.ADMIN_PASSWORD)) return { user: 'password' };
+    await countFail(env, ip);
+  } catch (e) {
+    // Збій бази не має відкривати адмінку: лише перевіряємо пароль без лічильника.
+    console.error('admin lock', String(e));
+    if (await sameText(pass, env.ADMIN_PASSWORD)) return { user: 'password' };
+  }
   return null;
 }
 
@@ -104,12 +140,15 @@ export async function courseAccess(env: Env, o: OrderRow, origin: string): Promi
 export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Response> {
   if (!env.ADMIN_PASSWORD && !(env.ACCESS_AUD && env.ACCESS_TEAM_DOMAIN)) return json({ ok: false, error: 'not configured' }, 503);
   if (req.method !== 'GET' && !sameOrigin(req)) return json({ ok: false, error: 'origin' }, 403);
-  const user = await adminUser(req, env);
-  if (!user) return json({ ok: false, error: 'auth', password: !!env.ADMIN_PASSWORD }, 401);
+  const auth = await adminUser(req, env);
+  if (auth && 'locked' in auth) return json({ ok: false, error: 'locked', until: auth.locked }, 429);
+  if (!auth) return json({ ok: false, error: 'auth', password: !!env.ADMIN_PASSWORD }, 401);
+  const user = auth.user;
   const p = url.pathname.replace(/^\/api\/admin/, '');
   const m = req.method;
   try {
     if (p.startsWith('/learn/')) return await handleLearnAdmin(req, env, url, p);
+    if (p === '/blogbot-setup' && m === 'POST') return await blogBotSetup(env);
     if (p === '/me') return json({ ok: true, user, db: !!env.DB, files: !!env.FILES, email: !!env.EMAIL, payments: paymentsAvailable(env) });
 
     if (p === '/products' && m === 'GET') return json({ ok: true, products: await allProducts(env) });

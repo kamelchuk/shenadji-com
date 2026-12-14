@@ -21,7 +21,7 @@
 // Таблиці D1 (та сама база DB, що й магазин) створюються самі: lms_users, lms_enroll, lms_tokens, lms_progress.
 // Щоденник і практику учениці бачить також Шена в адмінці (рішення Юрія 10.12.2026).
 import { COURSES, paceFor } from '../src/data/courses';
-import { json, clean, esc, sameOrigin, sendMail, tgSend, type Env, type D1 } from './common';
+import { json, clean, esc, sameOrigin, clientIp, rateLimit, sendMail, tgSend, type Env, type D1 } from './common';
 
 const SESSION_DAYS = 120;
 const COOKIE = 'sl_s';
@@ -194,6 +194,8 @@ export async function handleLearn(req: Request, env: Env, url: URL): Promise<Res
 
   try {
     if (p === '/login' && m === 'POST') {
+      // Крім блоку на акаунт після 5 помилок: не більше 20 спроб входу за 15 хвилин з однієї адреси.
+      if (!(await rateLimit(env, `login:${clientIp(req)}`, 20, 900))) return json({ ok: false, error: 'locked' }, 429);
       const email = clean(body.email, 150).toLowerCase();
       const password = String(body.password ?? '').trim().slice(0, 200);
       if (!validEmail(email) || !password) return json({ ok: false, error: 'wrong' }, 400);
