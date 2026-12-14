@@ -17,7 +17,7 @@
 // у колонку «Що хоче» йде «Формат · тема».
 
 import { ORDER_FORMATS, VETERAN_FORMATS } from '../src/i18n/order';
-import { json, clean, esc, sameOrigin, tgSend, toSheet as sheetRow, sendMail, type Env, type ExecutionContext } from './common';
+import { json, clean, esc, sameOrigin, clientIp, rateLimit, checkTurnstile, turnstileOn, secure, tgSend, toSheet as sheetRow, sendMail, type Env, type ExecutionContext } from './common';
 import { handleShop } from './shop';
 import { handleAdmin } from './admin';
 import { handleBlogBot } from './blogbot';
@@ -100,9 +100,11 @@ async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promis
   if (clean(raw.website, 200)) return json({ ok: true });
   const lead = parseLead(raw);
   if (typeof lead === 'string') return json({ ok: false, error: lead }, 422);
+  const ip = clientIp(req);
 
   // Самоперевірка запису в таблицю (без листа й Telegram): source=selftest, відповідь містить статус.
   if (lead.source === 'selftest') {
+    if (!(await rateLimit(env, `selftest:${ip}`, 3, 3600))) return json({ ok: false, error: 'rate' }, 429);
     // Telegram перевіряємо без повідомлення Шені: getChat показує, чи бот бачить її чат.
     let telegram = 'skip';
     if (env.TG_BOT_TOKEN && env.TG_CHAT_ID) {
@@ -113,6 +115,9 @@ async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promis
     try { return json({ ok: true, sheet: await toSheet(env, lead), telegram }); }
     catch (e) { return json({ ok: false, sheet: String(e) }, 502); }
   }
+  // Захист від спаму: не більше 5 заявок за 10 хвилин з однієї адреси й перевірка Turnstile (якщо ввімкнено).
+  if (!(await rateLimit(env, `lead:${ip}`, 5, 600))) return json({ ok: false, error: 'rate' }, 429);
+  if (!(await checkTurnstile(env, req, raw.cf_turnstile))) return json({ ok: false, error: 'captcha' }, 403);
   const results = await Promise.allSettled([toSheet(env, lead), toEmail(env, lead), toTelegram(env, lead)]);
   const names = ['sheet', 'email', 'telegram'];
   const status = Object.fromEntries(results.map((r, i) => [names[i], r.status === 'fulfilled' ? r.value : 'error']));
@@ -123,21 +128,27 @@ async function handleLead(req: Request, env: Env, ctx: ExecutionContext): Promis
   return json({ ok: true });
 }
 
+async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(req.url);
+  // Ключ Turnstile для форм (публічний). null — захист не ввімкнено, форми надсилаються без нього.
+  if (url.pathname === '/api/turnstile') return json({ ok: true, sitekey: turnstileOn(env) ? env.TURNSTILE_SITEKEY : null }, 200, { 'cache-control': 'public, max-age=300' });
+  if (url.pathname === '/api/lead') {
+    if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+    return handleLead(req, env, ctx);
+  }
+  if (url.pathname.startsWith('/api/blogbot/')) return handleBlogBot(req, env, url);
+  if (url.pathname.startsWith('/api/tg/')) return handleTgLink(env, url);
+  if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
+  if (url.pathname.startsWith('/api/learn/')) return handleLearn(req, env, url);
+  if (url.pathname === '/learn' || url.pathname.startsWith('/learn/')) return gateLearn(req, env, url);
+  if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
+  if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
+  return env.ASSETS.fetch(req);
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const url = new URL(req.url);
-    if (url.pathname === '/api/lead') {
-      if (req.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
-      return handleLead(req, env, ctx);
-    }
-    if (url.pathname.startsWith('/api/blogbot/')) return handleBlogBot(req, env, url);
-    if (url.pathname.startsWith('/api/tg/')) return handleTgLink(env, url);
-    if (url.pathname.startsWith('/api/admin/')) return handleAdmin(req, env, url);
-    if (url.pathname.startsWith('/api/learn/')) return handleLearn(req, env, url);
-    if (url.pathname === '/learn' || url.pathname.startsWith('/learn/')) return gateLearn(req, env, url);
-    if (url.pathname.startsWith('/api/shop/') || url.pathname.startsWith('/api/np/')) return handleShop(req, env, ctx, url);
-    if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
-    return env.ASSETS.fetch(req);
+    return secure(await route(req, env, ctx));
   },
   // Cron (wrangler.jsonc → triggers): статті блогу в Telegram-канал Шени.
   async scheduled(_ev: unknown, env: Env, ctx: ExecutionContext) {

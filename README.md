@@ -161,6 +161,14 @@ Self-hosted, шляхи `shenadji.com/admin` і `shenadji.com/api/admin`, пол
 
 Локально: `npm run build && npx wrangler dev --local` з `.dev.vars` (`ADMIN_PASSWORD=...`, тестовий WayForPay `test_merch_n1`).
 
+## Захист від зламу й спаму
+
+- **Адмінка**: 5 невірних паролів з однієї IP → вхід за паролем з неї закрито на 15 хвилин (таблиця `rl` у D1). Рекомендовано додатково Cloudflare Access (вхід кодом на пошту), див. «Магазин і адмінка».
+- **Форми** (`/api/lead`, `/api/shop/order`): приймаються лише з браузера на цьому ж сайті (заголовок Origin), не більше 5 заявок чи замовлень за 10 хвилин з однієї IP, приховане поле-пастка, а за ключами — Cloudflare Turnstile.
+- **Кабінет**: блок акаунта після 5 невірних паролів на 15 хв і не більше 20 спроб входу за 15 хв з однієї IP.
+- **Заголовки безпеки** (HSTS, CSP, X-Frame-Options, nosniff): `public/_headers` для сторінок і `worker/common.ts` (`SECURITY_HEADERS`) для відповідей Worker. Новий зовнішній сервіс (скрипт, iframe, шрифт) треба додати в CSP в обох місцях.
+- **Turnstile** вмикається без зміни коду: Cloudflare → Turnstile → Add widget (домени shenadji.com і shenadji-com.kamelchuk-yuriy.workers.dev, режим Managed) → у Worker змінна `TURNSTILE_SITEKEY` (Site Key, тип Text) і `TURNSTILE_SECRET` (Secret Key, тип Secret). Поки задано не обидві, перевірки немає. Самоперевірка `source: "selftest"` Turnstile не потребує (ліміт 3 на годину).
+
 ## Бот блогу (Telegram)
 
 Шена і Юрій надсилають окремому боту посилання на пост Instagram або текст і фото (можна альбомом чи пересланим повідомленням).
@@ -177,7 +185,8 @@ Instagram часто не віддає пости серверам Cloudflare. �
 2. Cloudflare → Workers → shenadji-com → Settings → Variables and Secrets, тип **Secret**:
    `BLOG_BOT_TOKEN` (токен), `BLOG_BOT_USERS` (Telegram id через кому; бот показує id у відповідь на будь-яке повідомлення),
    `GITHUB_TOKEN` (fine-grained token: лише репозиторій kamelchuk/shenadji-com, Contents: Read and write).
-3. Відкрити https://shenadji.com/api/blogbot/setup — реєструє webhook і меню бота, показує, чого бракує.
+3. Відкрити https://shenadji.com/admin і натиснути «Бот блогу» — реєструє webhook і меню бота, показує, чого бракує.
+   (Пряме посилання /api/blogbot/setup закрите: раніше будь-хто міг перереєструвати webhook.)
 
 ### Статті в Telegram-канал Шени
 
@@ -186,6 +195,6 @@ Instagram часто не віддає пости серверам Cloudflare. �
 2. Змінна `BLOG_CHANNEL` = @username каналу (у `wrangler.jsonc` → vars і previews.vars) і те саме в `src/site.ts` → `SOCIAL.telegramChannel` (повне посилання https://t.me/...).
 3. У боті команда `/kanal`: «Показати наступну мені» (тест), «Опублікувати 1 зараз», «Залити всі тихо» (по 5 щохвилини без звуку, потім режим «Лише нові статті»), «Вимкнути».
 
-Англійський канал (`BLOG_CHANNEL_EN`, `SOCIAL.telegramChannelEn`): статті з `/en/blog/telegram.json` (архів доливається сам по 5 на хвилину без звуку), а власні пости Шени з українського каналу бот перекладає й публікує туди (worker/mirror.ts). Після зміни webhook відкрити `/api/blogbot/setup` ще раз.
+Англійський канал (`BLOG_CHANNEL_EN`, `SOCIAL.telegramChannelEn`): статті з `/en/blog/telegram.json` (архів доливається сам по 5 на хвилину без звуку), а власні пости Шени з українського каналу бот перекладає й публікує туди (worker/mirror.ts). Після зміни webhook натиснути «Бот блогу» в адмінці ще раз.
 
 Стрічка статей для каналу: `/blog/telegram.json` (src/pages/blog/telegram.json.ts). Що вже в каналі, бот пам'ятає в D1 (`blog_channel`), дублів немає. Cron щохвилини (`triggers` у wrangler.jsonc). Під статтею на сайті посилання `/api/tg/<slug>` веде на її пост у каналі.

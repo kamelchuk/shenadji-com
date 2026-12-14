@@ -476,24 +476,9 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
   env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: (env.BLOG_BOT_USERS?.match(/\d{5,}/g) ?? []).join(',') };
   // Зі списку беремо лише числа: «Ваш id: 123», пробіли, крапки з комою тощо не заважають.
 
-  if (url.pathname === '/api/blogbot/setup') {
-    // Кожен крок окремо, щоб сторінка показала, що саме не так (замість помилки 1101).
-    const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).map((id) => `…${id.slice(-3)}`), ai: !!env.AI, db: !!env.DB };
-    try { out.bot = `@${(await tg<{ username: string }>(env, 'getMe', {})).username}`; }
-    catch (e) { return json({ ok: false, step: 'Telegram getMe: перевірте BLOG_BOT_TOKEN', error: String(e), ...out }, 500); }
-    try {
-      out.webhook = await tg(env, 'setWebhook', {
-        url: `${url.origin}/api/blogbot/hook`, secret_token: await webhookSecret(env),
-        allowed_updates: ['message', 'callback_query', 'channel_post'], max_connections: 1, drop_pending_updates: true,
-      });
-      await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'kanal', description: 'Telegram-канал: статті блогу' }, { command: 'start', description: 'Як користуватися' }] });
-    } catch (e) { return json({ ok: false, step: 'Telegram setWebhook', error: String(e), ...out }, 500); }
-    if (env.GITHUB_TOKEN) {
-      try { const r = await gh(env, `/git/ref/heads/${env.BLOG_BRANCH || 'main'}`); out.github = r.status === 200 ? 'ok' : `GitHub ${r.status}: токен не бачить репозиторій`; }
-      catch (e) { out.github = String(e); }
-    } else out.github = 'GITHUB_TOKEN не задано';
-    return json({ ok: true, ...out });
-  }
+  // Налаштування бота (webhook, меню) — лише з адмінки, кнопка «Бот блогу» (worker/admin.ts → blogBotSetup).
+  // Відкрите посилання дозволяло будь-кому перереєструвати webhook і скинути чергу повідомлень бота.
+  if (url.pathname === '/api/blogbot/setup') return json({ ok: false, error: 'Відкрийте shenadji.com/admin і натисніть «Бот блогу»' }, 403);
 
   if (url.pathname !== '/api/blogbot/hook' || req.method !== 'POST') return json({ ok: false, error: 'not found' }, 404);
   if (req.headers.get('x-telegram-bot-api-secret-token') !== await webhookSecret(env)) return json({ ok: false }, 403);
@@ -525,4 +510,27 @@ export async function handleBlogBot(req: Request, env: Env, url: URL): Promise<R
     if (chat) await say(env, chat, `Сталася помилка: ${esc(String(e)).slice(0, 300)}`).catch(() => {});
   }
   return json({ ok: true });
+}
+
+/** Реєструє webhook і меню команд бота. Викликає адмінка (POST /api/admin/blogbot-setup). */
+export async function blogBotSetup(env: Env): Promise<Response> {
+  // Webhook завжди на основний домен: кнопка на прев'ю не має перевести бота на прев'ю.
+  if (!env.BLOG_BOT_TOKEN) return json({ ok: false, error: 'BLOG_BOT_TOKEN не задано' }, 503);
+  env = { ...env, BLOG_BOT_TOKEN: env.BLOG_BOT_TOKEN.trim(), GITHUB_TOKEN: env.GITHUB_TOKEN?.trim(), BLOG_BOT_USERS: (env.BLOG_BOT_USERS?.match(/\d{5,}/g) ?? []).join(',') };
+  // Кожен крок окремо, щоб сторінка показала, що саме не так (замість помилки 1101).
+  const out: Record<string, unknown> = { users: (env.BLOG_BOT_USERS ?? '').split(',').filter(Boolean).map((id) => `…${id.slice(-3)}`), ai: !!env.AI, db: !!env.DB };
+  try { out.bot = `@${(await tg<{ username: string }>(env, 'getMe', {})).username}`; }
+  catch (e) { return json({ ok: false, step: 'Telegram getMe: перевірте BLOG_BOT_TOKEN', error: String(e), ...out }, 500); }
+  try {
+    out.webhook = await tg(env, 'setWebhook', {
+      url: `${SITE}/api/blogbot/hook`, secret_token: await webhookSecret(env),
+      allowed_updates: ['message', 'callback_query', 'channel_post'], max_connections: 1, drop_pending_updates: true,
+    });
+    await tg(env, 'setMyCommands', { commands: [{ command: 'new', description: 'Новий пост' }, { command: 'cancel', description: 'Скасувати чернетку' }, { command: 'kanal', description: 'Telegram-канал: статті блогу' }, { command: 'start', description: 'Як користуватися' }] });
+  } catch (e) { return json({ ok: false, step: 'Telegram setWebhook', error: String(e), ...out }, 500); }
+  if (env.GITHUB_TOKEN) {
+    try { const r = await gh(env, `/git/ref/heads/${env.BLOG_BRANCH || 'main'}`); out.github = r.status === 200 ? 'ok' : `GitHub ${r.status}: токен не бачить репозиторій`; }
+    catch (e) { out.github = String(e); }
+  } else out.github = 'GITHUB_TOKEN не задано';
+  return json({ ok: true, ...out });
 }

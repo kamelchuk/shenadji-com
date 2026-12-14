@@ -1,6 +1,7 @@
 // Магазин у браузері: живий каталог, вікно товару, форма замовлення з Новою Поштою й оплатою.
 // Розмітка діалогів: src/components/ShopDialogs.astro. Сервер: worker/shop.ts.
 import { relatedFor, canBuy, type Product } from '../data/shop';
+import { captchaToken } from './captcha';
 import type { ShopText } from '../i18n/shop';
 import { cardHTML, picHTML, esc, money, actionLabel } from './shop-render';
 
@@ -268,6 +269,7 @@ export function initShop() {
     const label = submit.textContent;
     submit.disabled = true; submit.textContent = t.sending;
     try {
+      (body as Record<string, unknown>).cf_turnstile = await captchaToken(form);
       const res = await fetch('/api/shop/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(out.error || String(res.status));

@@ -34,13 +34,24 @@ export function initAdmin() {
     const r = await fetch(`/api/admin${path}`, { ...opts, headers });
     const out = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
     if (r.status === 401) { showLogin(out.password); throw new Error('auth'); }
+    if (r.status === 429 && out.error === 'locked') {
+      // Забагато невірних паролів з цієї адреси: сервер не приймає вхід 15 хвилин.
+      pw = ''; localStorage.removeItem('shop_admin_pw');
+      hideAll(); q('[data-login]').hidden = false;
+      say(`Забагато невірних спроб. Вхід за паролем заблоковано до ${new Date(out.until).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}.`, true);
+      throw new Error('locked');
+    }
     if (!r.ok || !out.ok) throw new Error(out.error || `HTTP ${r.status}`);
     return out;
   }
 
   function showLogin(password: boolean) {
     hideAll();
-    if (password) { q('[data-login]').hidden = false; say(pw ? 'Невірний пароль.' : '', !!pw); }
+    if (password) {
+      q('[data-login]').hidden = false; say(pw ? 'Невірний пароль.' : '', !!pw);
+      // Невірний пароль не зберігаємо: інакше кожне оновлення сторінки рахувалося б як нова помилка.
+      if (pw) { pw = ''; localStorage.removeItem('shop_admin_pw'); }
+    }
     else say('Немає доступу. Увійдіть через Cloudflare Access зі своєю поштою (оновіть сторінку).', true);
   }
   q<HTMLFormElement>('[data-login]').addEventListener('submit', (e) => {
@@ -60,6 +71,14 @@ export function initAdmin() {
   document.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.tab === 'orders') void loadOrders(); else if (b.dataset.tab === 'students') void loadStudents(); else void loadProducts();
   }));
+
+  q('[data-blogbot]').addEventListener('click', async () => {
+    try {
+      say('Налаштовую бота блогу…');
+      const out = await api('/blogbot-setup', { method: 'POST' });
+      say(`Бот блогу: ${out.bot ?? ''} · webhook ${out.webhook ? 'ок' : '—'} · GitHub: ${out.github ?? '—'}`);
+    } catch (e) { say(`Бот блогу: ${String((e as Error).message)}`, true); }
+  });
 
   async function start() {
     try {
