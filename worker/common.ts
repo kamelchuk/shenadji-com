@@ -32,6 +32,9 @@ export interface Env {
   WFP_SECRET?: string;
   WFP_DOMAIN?: string;
   MONO_TOKEN?: string;
+  LIQPAY_PUBLIC_KEY?: string;
+  LIQPAY_PRIVATE_KEY?: string;
+  LIQPAY_SIGN?: string; // 'sha1' — запасний алгоритм підпису LiqPay (worker/liqpay.ts)
   NP_API_KEY?: string;
   // LMS (worker/learn.ts): "1" лише на прев'ю — уроки відкриті без входу, прогрес у браузері.
   LMS_DEMO?: string;

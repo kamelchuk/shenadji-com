@@ -5,7 +5,7 @@ import type { ShopText } from '../i18n/shop';
 import { cardHTML, picHTML, esc, money, actionLabel } from './shop-render';
 
 type Lang = 'uk' | 'en';
-type Payments = { wayforpay: boolean; monobank: boolean; cod: boolean };
+type Payments = { wayforpay: boolean; monobank: boolean; liqpay?: boolean; cod: boolean };
 interface Line { id: string; qty: number; opt: number; on: boolean }
 
 const $ = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => root.querySelector<T>(sel)!;
@@ -185,8 +185,9 @@ export function initShop() {
     const methods: (keyof typeof t.pay)[] = [];
     if (payments.wayforpay) methods.push('wayforpay');
     if (payments.monobank) methods.push('monobank');
+    if (payments.liqpay) methods.push('liqpay');
     if (physical && !ebook && payments.cod) methods.push('cod');
-    if (!payments.wayforpay && !payments.monobank) methods.push('manual');
+    if (!payments.wayforpay && !payments.monobank && !payments.liqpay) methods.push('manual');
     codNote.hidden = !(physical && ebook && payments.cod);
     const cur = (form.querySelector<HTMLInputElement>('input[name="pay"]:checked')?.value ?? '') as keyof typeof t.pay;
     const sel = methods.includes(cur) ? cur : methods[0];
@@ -195,7 +196,7 @@ export function initShop() {
     // Знижки військовим у магазині немає (рішення Юрія 09.12.2026): вона діє лише на послуги.
     const total = chosen.reduce((s, c) => s + c.p.price * c.l.qty, 0);
     totals.innerHTML = `<p class="co-total"><span>${esc(t.total)}</span><b>${money(total, lang)}</b></p>${zsuHTML(chosen.some((c) => c.p.zsu))}`;
-    submit.textContent = sel === 'wayforpay' || sel === 'monobank' ? t.submitPay : t.submit;
+    submit.textContent = sel === 'wayforpay' || sel === 'monobank' || sel === 'liqpay' ? t.submitPay : t.submit;
   }
 
   // ---------- Нова Пошта ----------

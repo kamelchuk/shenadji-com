@@ -48,6 +48,7 @@ export const shopText = {
     pay: {
       wayforpay: ['Карткою через WayForPay', 'Visa, Mastercard, Apple Pay, Google Pay'],
       monobank: ['Карткою через monobank', 'Будь-яка картка, Apple Pay, Google Pay'],
+      liqpay: ['Карткою через LiqPay', 'Visa, Mastercard, Apple Pay, Google Pay, Приват24'],
       cod: ['При отриманні', 'Накладений платіж на Новій Пошті (+ комісія за переказ)'],
       manual: ['Посилання на оплату', 'Шена підтвердить замовлення й надішле посилання'],
     },
@@ -122,6 +123,7 @@ export const shopText = {
     pay: {
       wayforpay: ['Card via WayForPay', 'Visa, Mastercard, Apple Pay, Google Pay'],
       monobank: ['Card via monobank', 'Any card, Apple Pay, Google Pay'],
+      liqpay: ['Card via LiqPay', 'Visa, Mastercard, Apple Pay, Google Pay, Privat24'],
       cod: ['On delivery', 'Cash on delivery at Nova Poshta (+ transfer fee)'],
       manual: ['Payment link', 'Shena will confirm the order and send a payment link'],
     },

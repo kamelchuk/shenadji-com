@@ -74,6 +74,7 @@ export function initAdmin() {
         me.files ? '✓ сховище фото й файлів' : '✗ сховище R2 не підключене (завантаження фото не працює)',
         me.payments.wayforpay ? '✓ WayForPay' : '○ WayForPay не налаштовано',
         me.payments.monobank ? '✓ monobank' : '○ monobank не налаштовано',
+        me.payments.liqpay ? '✓ LiqPay' : '○ LiqPay не налаштовано',
         me.email ? '✓ пошта' : '○ пошта сайту',
       ];
       const st = q('[data-status]'); st.hidden = false; st.textContent = flags.join(' · ');

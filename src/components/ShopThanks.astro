@@ -1,6 +1,6 @@
 ---
 import TgChannelCta from './TgChannelCta.astro';
-// Сторінка після оплати /shop/thanks?o=<номер>&t=<токен>. Сюди веде /api/shop/return після WayForPay чи monobank.
+// Сторінка після оплати /shop/thanks?o=<номер>&t=<токен>. Сюди веде /api/shop/return після WayForPay, monobank чи LiqPay.
 // Показує стан оплати (питає /api/shop/status кілька разів, поки банк підтверджує) і посилання на е-книгу.
 import Base from '../layouts/Base.astro';
 import { shopText } from '../i18n/shop';

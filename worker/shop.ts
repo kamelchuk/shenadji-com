@@ -1,4 +1,4 @@
-// Магазин: каталог, замовлення, оплата (WayForPay, monobank), Нова Пошта, е-книги.
+// Магазин: каталог, замовлення, оплата (WayForPay, monobank, LiqPay), Нова Пошта, е-книги.
 //
 // Дані: Cloudflare D1 (binding DB) — таблиці products, orders; файли: R2 (binding FILES) — фото товарів (img/…) і е-книги (ebook/…).
 // Таблиці створюються самі під час першого запиту, а порожній каталог заповнюється стартовими товарами (src/data/shop.ts → SEED).
@@ -12,6 +12,7 @@
 //   GET|POST /api/shop/return?o=&t=    повернення з платіжної сторінки → /shop/thanks
 //   POST /api/shop/wayforpay           serviceUrl WayForPay (підпис HMAC-MD5)
 //   POST /api/shop/monobank            webhook monobank (стан перевіряємо запитом до API)
+//   POST /api/shop/liqpay              server_url LiqPay (data + signature, підпис перевіряємо приватним ключем)
 //   GET  /api/shop/img/<key>           фото з R2
 //   GET  /api/shop/download?o=&t=&p=   файл е-книги для оплаченого замовлення
 //   GET  /api/np/cities?q=, /api/np/warehouses?city=&q=   пошук Нової Пошти
@@ -19,10 +20,13 @@
 // Секрети (Workers → shenadji-com → Settings → Variables and Secrets, тип Secret):
 //   WFP_MERCHANT, WFP_SECRET   — WayForPay: Merchant login і Merchant secret key (кабінет → Налаштування магазину)
 //   MONO_TOKEN                 — monobank еквайринг: токен з web.monobank.ua (X-Token)
+//   LIQPAY_PUBLIC_KEY, LIQPAY_PRIVATE_KEY — LiqPay: публічний і приватний ключі магазину (кабінет liqpay.ua → магазин → API)
+//   LIQPAY_SIGN                — (за бажанням) sha1, якщо LiqPay не приймає підпис SHA3-256 (див. worker/liqpay.ts)
 //   NP_API_KEY                 — (за бажанням) ключ API Нової Пошти
 import { createHmac } from 'node:crypto';
 import { SEED, visible, canBuy, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
 import { courseAccess } from './admin';
+import { liqpayCheckout, liqpayCallback, liqpayStatus, liqpayPaid } from './liqpay';
 import { json, clean, esc, sameOrigin, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
 
 // ---------- База ----------
@@ -69,6 +73,7 @@ export function paymentsAvailable(env: Env) {
   return {
     wayforpay: !!(env.DB && env.WFP_MERCHANT && env.WFP_SECRET),
     monobank: !!(env.DB && env.MONO_TOKEN),
+    liqpay: !!(env.DB && env.LIQPAY_PUBLIC_KEY && env.LIQPAY_PRIVATE_KEY),
     cod: true,
   };
 }
@@ -133,8 +138,8 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   const pay = paymentsAvailable(env);
   const payment = String(raw.pay) as PaymentMethod;
   const allowed: PaymentMethod[] = [
-    ...(pay.wayforpay ? ['wayforpay' as const] : []), ...(pay.monobank ? ['monobank' as const] : []),
-    ...(physical && !ebook ? ['cod' as const] : []), ...(!pay.wayforpay && !pay.monobank ? ['manual' as const] : []),
+    ...(pay.wayforpay ? ['wayforpay' as const] : []), ...(pay.monobank ? ['monobank' as const] : []), ...(pay.liqpay ? ['liqpay' as const] : []),
+    ...(physical && !ebook ? ['cod' as const] : []), ...(!pay.wayforpay && !pay.monobank && !pay.liqpay ? ['manual' as const] : []),
   ];
   if (!allowed.includes(payment)) return json({ ok: false, error: 'pay' }, 422);
 
@@ -144,7 +149,7 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
     source: `${clean(raw.source, 80)} ${clean(raw.page, 120)}`.trim(),
   };
   const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
-  const online = payment === 'wayforpay' || payment === 'monobank';
+  const online = payment === 'wayforpay' || payment === 'monobank' || payment === 'liqpay';
   const status: OrderStatus = online ? 'pending' : 'new';
   const token = rand(24);
   const created = new Date().toISOString();
@@ -202,6 +207,15 @@ async function startPayment(env: Env, order: OrderRow, d: OrderData, origin: str
       },
     };
   }
+  if (order.payment === 'liqpay') {
+    // LiqPay Checkout: форма POST data + signature; номер спроби унікальний, бо «Оплатити ще раз» створює новий платіж.
+    const ref = `${order.number}-${rand(4)}`;
+    await env.DB!.prepare(`UPDATE orders SET pay_ref = ? WHERE id = ?`).bind(ref, order.id).run();
+    return liqpayCheckout(env, {
+      orderId: ref, amount: order.total, description: `Замовлення ${order.number} на shenadji.com: ${names.join(', ')}`,
+      resultUrl: back, serverUrl: `${origin}/api/shop/liqpay`, lang: d.lang, expiresHours: 24,
+    });
+  }
   // monobank: рахунок через API, людину ведемо на pageUrl.
   const res = await fetch('https://api.monobank.ua/api/merchant/invoice/create', {
     method: 'POST', headers: { 'x-token': env.MONO_TOKEN!, 'content-type': 'application/json' },
@@ -237,6 +251,10 @@ async function checkPayment(env: Env, o: OrderRow): Promise<boolean> {
       });
       const s = await r.json() as { transactionStatus?: string; amount?: number };
       return s.transactionStatus === 'Approved' && Number(s.amount) === o.total;
+    }
+    if (o.payment === 'liqpay' && env.LIQPAY_PUBLIC_KEY && env.LIQPAY_PRIVATE_KEY) {
+      const s = await liqpayStatus(env, o.pay_ref);
+      return s.order_id === o.pay_ref && liqpayPaid(s, o.total);
     }
   } catch (e) { console.error('check payment', o.number, String(e)); }
   return false;
@@ -277,6 +295,19 @@ async function monoWebhook(req: Request, env: Env): Promise<Response> {
   await ensureDB(env.DB);
   const o = await env.DB.prepare(`SELECT * FROM orders WHERE pay_ref = ?`).bind(b.invoiceId).first<OrderRow>();
   if (o && await checkPayment(env, o)) await markPaid(env, o, new URL(req.url).origin);
+  return json({ ok: true });
+}
+
+async function liqpayHandler(req: Request, env: Env): Promise<Response> {
+  // LiqPay шле форму data (base64 JSON) + signature. Статусу віримо лише після перевірки підпису приватним ключем.
+  if (!env.LIQPAY_PRIVATE_KEY || !env.DB) return json({ ok: false }, 503);
+  const form = await req.formData().catch(() => null);
+  const p = await liqpayCallback(env, { data: form?.get('data') as string | null, signature: form?.get('signature') as string | null });
+  if (!p) return json({ ok: false, error: 'signature' }, 400);
+  await ensureDB(env.DB);
+  const o = p.order_id ? await env.DB.prepare(`SELECT * FROM orders WHERE pay_ref = ?`).bind(p.order_id).first<OrderRow>() : null;
+  if (o && o.payment === 'liqpay' && liqpayPaid(p, o.total)) await markPaid(env, o, new URL(req.url).origin);
+  else console.log('liqpay callback', p.order_id, p.status, p.err_code ?? '');
   return json({ ok: true });
 }
 
@@ -459,9 +490,10 @@ export async function handleShop(req: Request, env: Env, ctx: ExecutionContext, 
     if (p === '/api/shop/repay' && req.method === 'POST') return await repay(req, env);
     if (p === '/api/shop/wayforpay' && req.method === 'POST') return await wfpCallback(req, env);
     if (p === '/api/shop/monobank' && req.method === 'POST') return await monoWebhook(req, env);
+    if (p === '/api/shop/liqpay' && req.method === 'POST') return await liqpayHandler(req, env);
     if (p === '/api/shop/download') return await download(env, url);
     if (p === '/api/shop/return') {
-      // Сюди повертає платіжна сторінка (WayForPay — POST-ом, monobank — GET-ом).
+      // Сюди повертає платіжна сторінка (WayForPay — POST-ом, monobank і LiqPay — переходом на result_url).
       const o = await findOrder(env, clean(url.searchParams.get('o'), 30), clean(url.searchParams.get('t'), 40));
       const en = o ? (JSON.parse(o.data) as OrderData).lang === 'en' : false;
       const to = `${en ? '/en' : ''}/shop/thanks?o=${encodeURIComponent(url.searchParams.get('o') ?? '')}&t=${encodeURIComponent(url.searchParams.get('t') ?? '')}`;
