@@ -12,9 +12,10 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Через код Worker ідуть /api/* і кабінет навчання /learn/* (перевірка доступу до уроків, worker/learn.ts);
+    // Через код Worker ідуть /api/* і кабінет навчання /learn/* (перевірка доступу до уроків, worker/learn.ts),
+    // а також сторінка адмінки /admin і прихована адреса /k/<ADMIN_PATH> (worker/admin-gate.ts);
     // решта сторінок віддається напряму як статика.
-    "run_worker_first": ["/api/*", "/learn", "/learn/*"]
+    "run_worker_first": ["/api/*", "/learn", "/learn/*", "/admin", "/admin/*", "/k", "/k/*"]
   },
   // Пошта про заявки через Cloudflare Email Service. Відправник має бути на домені shenadji.com,
   // домен треба увімкнути в Email → Email Sending (див. README, розділ «Заявки»).
@@ -44,6 +45,7 @@
   // WFP_MERCHANT, WFP_SECRET — WayForPay; MONO_TOKEN — monobank еквайринг; NP_API_KEY — Нова Пошта (за бажанням).
   // BLOG_BOT_TOKEN, BLOG_BOT_USERS, GITHUB_TOKEN — Telegram-бот блогу (worker/blogbot.ts, README «Бот блогу»).
   // ADMIN_PASSWORD — пароль адмінки; або Cloudflare Access: ACCESS_TEAM_DOMAIN, ACCESS_AUD, ADMIN_EMAILS (див. worker/admin.ts).
+  // ADMIN_PATH — прихована адреса сторінки адмінки /k/<ADMIN_PATH>, щонайменше 16 символів (worker/admin-gate.ts, README).
   "observability": { "enabled": true },
   // Прев'ю гілок і PR: Cloudflare запускає для них `npx wrangler preview`,
   // а він вимагає цей блок. Змінні з "vars" вище прев'ю НЕ успадковують, тому дублюємо.

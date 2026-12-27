@@ -1,7 +1,8 @@
-// Адмінка магазину: /api/admin/* (сторінка /admin, src/pages/admin.astro).
+// Адмінка магазину: /api/admin/* (сторінка /admin або /k/<ADMIN_PATH>, src/pages/admin.astro, worker/admin-gate.ts).
 //
 // Вхід (будь-який із двох, налаштовується в Cloudflare):
-//  1. Cloudflare Access (рекомендовано): застосунок Zero Trust на shenadji.com/admin і shenadji.com/api/admin,
+//  1. Cloudflare Access (рекомендовано): застосунок Zero Trust на shenadji.com/admin (з ADMIN_PATH — shenadji.com/k/<ADMIN_PATH>)
+//     і shenadji.com/api/admin,
 //     вхід кодом на пошту. Worker перевіряє підпис токена Access (заголовок Cf-Access-Jwt-Assertion).
 //     Змінні: ACCESS_TEAM_DOMAIN (напр. shena.cloudflareaccess.com), ACCESS_AUD (Application Audience tag),
 //     ADMIN_EMAILS (через кому; порожньо — будь-хто, кого пустив Access).

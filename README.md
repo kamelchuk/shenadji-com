@@ -48,7 +48,7 @@ src/
 |---|---|---|---|
 | Головна | `/` | `/en/` | за макетом редизайну |
 | Нейрокомпас | `/neurocompass` | `/en/neurocompass` | лендінг колоди; кнопки замовлення відкривають форму магазину |
-| Магазин | `/shop` | `/en/shop` | каталог з D1, адмінка `/admin` |
+| Магазин | `/shop` | `/en/shop` | каталог з D1, адмінка `/admin` (або прихована `/k/<ADMIN_PATH>`) |
 | 24 руни | `/programs/24-runy` | `/en/programs/24-runes` | заглушка «скоро» |
 | Кабінет навчання (LMS) | `/learn` | — | курс «Шлях 24 рун», вхід за логіном (пошта) і паролем, адмінка «Учні» |
 
@@ -133,7 +133,7 @@ src/
 | Вікно товару, форма, Нова Пошта, перехід до оплати | `src/components/ShopDialogs.astro`, `src/scripts/shop.ts` |
 | Сторінка після оплати | `/shop/thanks` (`src/components/ShopThanks.astro`) |
 | Сервер: каталог, замовлення, оплата, НП, е-книги | `worker/shop.ts` |
-| Адмінка: сторінка і API | `/admin` (`src/pages/admin.astro`, `src/scripts/admin.ts`), `worker/admin.ts` |
+| Адмінка: сторінка і API | `/admin` або `/k/<ADMIN_PATH>` (`src/pages/admin.astro`, `src/scripts/admin.ts`, `worker/admin-gate.ts`), `worker/admin.ts` |
 
 **Дані.** Товари й замовлення в D1 (`DB`), фото й файли е-книг у R2 (`FILES`). Cloudflare створює обидва ресурси сам під час
 першого деплою; таблиці створює Worker, а порожній каталог заповнює товарами з `SEED`. Статичний HTML показує `SEED`,
@@ -158,6 +158,24 @@ src/
 **Вхід в адмінку.** Найпростіше: Secret `ADMIN_PASSWORD`. Надійніше: Cloudflare Access (Zero Trust → Access → Applications →
 Self-hosted, шляхи `shenadji.com/admin` і `shenadji.com/api/admin`, політика з email) і змінні `ACCESS_TEAM_DOMAIN`,
 `ACCESS_AUD`, `ADMIN_EMAILS`. Без жодного адмінка закрита.
+
+**Прихована адреса адмінки (ADMIN_PATH).** Репозиторій публічний, тож адресу `/admin` знає кожен. Щоб сторінка адмінки
+відкривалася лише за секретною адресою, задайте Secret `ADMIN_PATH` (щонайменше 16 символів; літери, цифри, `-` і `_`,
+придумати самому, напр. `openssl rand -hex 16`). Значення живе лише в Cloudflare, у коді й git його немає.
+- `ADMIN_PATH` не задано: усе як раніше, сторінка на `/admin`.
+- `ADMIN_PATH` задано: сторінка лише на `https://shenadji.com/k/<ADMIN_PATH>`, а `/admin` віддає звичайну сторінку 404.
+  API лишається на `/api/admin/*` з тим самим входом (Access або `ADMIN_PASSWORD`).
+
+Як увімкнути:
+1. Злити гілку з цією зміною в main (Cloudflare сам перезбере й викладе сайт; до кроку 2 усе працює як раніше).
+2. Cloudflare → Workers & Pages → shenadji-com → Settings → Variables and Secrets → Add → тип **Secret**,
+   назва `ADMIN_PATH`, значення — ваш секрет → Deploy (або `npx wrangler secret put ADMIN_PATH`).
+3. Якщо вхід через Cloudflare Access: Zero Trust → Access → Applications → застосунок адмінки → у шляхах замінити
+   `shenadji.com/admin` на `shenadji.com/k/<ADMIN_PATH>`; `shenadji.com/api/admin` лишити. Інакше сторінка відкриється,
+   а запити до API не пройдуть, доки браузер не увійде через Access.
+4. Перевірити: `https://shenadji.com/admin` дає 404, `https://shenadji.com/k/<ADMIN_PATH>` відкриває адмінку.
+
+Змінити секрет: нове значення `ADMIN_PATH` (і новий шлях в Access). Повернути `/admin`: видалити `ADMIN_PATH` (і повернути шлях в Access).
 
 Локально: `npm run build && npx wrangler dev --local` з `.dev.vars` (`ADMIN_PASSWORD=...`, тестовий WayForPay `test_merch_n1`).
 

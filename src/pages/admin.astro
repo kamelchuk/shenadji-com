@@ -1,6 +1,7 @@
 ---
 // Адмінка магазину: товари й замовлення. Сторінка статична, дані через /api/admin/* (worker/admin.ts).
 // Захист: Cloudflare Access на /admin і /api/admin або пароль ADMIN_PASSWORD (див. worker/admin.ts, README).
+// Адреса: /admin; якщо задано ADMIN_PATH — лише /k/<ADMIN_PATH>, а /admin дає 404 (worker/admin-gate.ts).
 import '../styles/global.css';
 import '../styles/admin.css';
 import { COURSES, courseLessons } from '../lib/learn';

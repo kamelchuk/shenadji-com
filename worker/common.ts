@@ -40,6 +40,8 @@ export interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   ACCESS_AUD?: string;
   ADMIN_PASSWORD?: string;
+  // Прихована адреса сторінки адмінки /k/<ADMIN_PATH> (worker/admin-gate.ts); не задано — сторінка на /admin
+  ADMIN_PATH?: string;
   // Telegram-бот блогу (worker/blogbot.ts)
   AI?: { run(model: string, input: Record<string, unknown>): Promise<unknown> };
   BLOG_BOT_TOKEN?: string;
