@@ -7,7 +7,9 @@
 
 export type ProductStatus = 'active' | 'preorder' | 'soldout' | 'hidden';
 export type ProductKind = 'physical' | 'ebook' | 'course';
-export type ProductLook = 'book' | 'box' | 'photo';
+export type ProductLook = 'book' | 'box' | 'photo' | 'canvas';
+/** Розділ магазину. Картини (painting) мають окрему сторінку /shop/paintings; кожна існує в одному примірнику. */
+export type ProductCategory = 'goods' | 'painting';
 
 export interface ProductText {
   title: string;
@@ -26,9 +28,11 @@ export interface Product {
   sort: number;
   status: ProductStatus;
   kind: ProductKind;
-  /** Ціна в гривнях, ціле число. */
+  /** Розділ; порожньо = goods. */
+  category?: ProductCategory;
+  /** Ціна в гривнях, ціле число. 0: ціну ще не визначено, купити не можна. */
   price: number;
-  /** Як показувати фото в картці: книга (тінь), коробка (контур), звичайне фото (на всю площу). */
+  /** Як показувати фото в картці: книга (тінь), коробка (контур), звичайне фото (на всю площу), картина (ціла, без обрізки). */
   look: ProductLook;
   /** Фото: перше — обкладинка. Шляхи /shop/... (статичні) або /api/shop/img/... (завантажені в адмінці). */
   images: string[];
@@ -82,7 +86,21 @@ export const SEED: Product[] = [
     en: { title: 'Shena Tea, 100 g', text: 'Numbered hand-painted pack. Two kinds.', badge: 'No. 001–100',
       desc: 'Pressed tea cake, 100 g, in a numbered pack with Shena’s painting.\n\nTwo kinds to choose from: Shu Puer and White tea.' },
   },
+  {
+    id: 'three-birds-theravada', sort: 100, status: 'active', kind: 'physical', category: 'painting', price: 12000, look: 'canvas',
+    images: ['/shop/paintings/three-birds-theravada.webp', '/shop/paintings/three-birds-theravada-birds.webp', '/shop/paintings/three-birds-theravada-signature.webp'],
+    zsu: true, related: [], options: [], link: '', file: null,
+    uk: { title: '«Три птахи Тхеравади»', text: 'Золоте рельєфне тло, синя лінія і три червоні птахи. 80 × 40 см.', badge: 'Оригінал',
+      desc: 'Золоте тло з живим рельєфом, одна синя лінія і три червоні птахи над нею.\n\nТхеравада, «вчення старійшин», є найдавнішою зі шкіл буддизму, що збереглися до сьогодні. Вона вчить бачити три властивості всього сущого: непостійність, незадоволеність і відсутність незмінного «я». Три птахи нагадують про них легко, без слів: вони вже в польоті, і їх не втримати.\n\nСиня лінія йде через усе полотно, як подих або обрій. Золото змінюється разом зі світлом у кімнаті, тому вранці й увечері картина виглядає по-різному.\n\nАвторська робота Шени в одному примірнику, з підписом на полотні. Розмір 80 × 40 см.' },
+    en: { title: '“Three Birds of Theravada”', text: 'A textured gold ground, a blue line and three red birds. 80 × 40 cm.', badge: 'Original',
+      desc: 'A gold ground with a living texture, a single blue line and three red birds above it.\n\nTheravada, “the teaching of the elders”, is the oldest surviving school of Buddhism. It teaches us to see three marks of all existence: impermanence, unsatisfactoriness and the absence of a fixed self. The three birds recall them lightly, without words: they are already in flight and cannot be held.\n\nThe blue line crosses the canvas like a breath or a horizon. The gold shifts with the light in the room, so the painting looks different in the morning and in the evening.\n\nAn original work by Shena, one of a kind, signed on the canvas. Size 80 × 40 cm.' },
+  },
 ];
+
+export const isPainting = (p: Pick<Product, 'category'>) => p.category === 'painting';
+
+/** Товари одного розділу. */
+export const inCategory = (all: Product[], cat: ProductCategory) => all.filter((p) => (p.category ?? 'goods') === cat);
 
 /** Видимі на сайті товари, за порядком. */
 export const visible = (all: Product[]) => all.filter((p) => p.status !== 'hidden').sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id));
@@ -98,7 +116,8 @@ export function relatedFor(p: Product, all: Product[]): Product[] {
   const start = Math.max(0, list.findIndex((x) => x.id === p.id));
   for (let i = 1; i < list.length && out.length < 3; i++) {
     const r = list[(start + i) % list.length];
-    if (r.id !== p.id && !out.includes(r)) out.push(r);
+    // Картину автоматично пропонуємо лише поруч з іншою картиною; до решти товарів її можна додати вручну в адмінці.
+    if (r.id !== p.id && !out.includes(r) && (!isPainting(r) || isPainting(p))) out.push(r);
   }
   return out.filter((r) => r.status !== 'soldout').slice(0, 3);
 }
@@ -107,7 +126,7 @@ export function relatedFor(p: Product, all: Product[]): Product[] {
  *  тож сервер завжди передає veteran = false; функцію лишено для старих замовлень і можливих акцій. */
 export const unitPrice = (price: number, veteran: boolean) => (veteran ? Math.round(price / 2) : price);
 
-export const canBuy = (p: Product) => p.status === 'active' || p.status === 'preorder';
+export const canBuy = (p: Product) => p.price > 0 && (p.status === 'active' || p.status === 'preorder');
 
 export const ORDER_STATUSES = ['new', 'pending', 'paid', 'shipped', 'done', 'cancelled'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];

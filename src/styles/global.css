@@ -490,3 +490,26 @@ html.med-ok .med-locked{display:none}
 .tg-cta-text span{color:var(--ink-soft);font-size:.88rem}
 .tg-cta-btn{flex:none;white-space:nowrap}
 @media (max-width:520px){.tg-cta{flex-wrap:wrap}.tg-cta-btn{width:100%;text-align:center}}
+
+/* Картини: ціла робота без обрізки, ширша картка й вікно (look = canvas) */
+.products.paintings{grid-template-columns:repeat(2,1fr)}
+.prod-canvas .img{aspect-ratio:16/10}
+.prod .img .pic-canvas{inset:9% 7%}
+.prod .pic-canvas img,.pd-media .pic-canvas img{width:auto;height:auto;max-width:100%;max-height:100%;box-shadow:0 18px 34px -14px rgba(16,42,92,.5),0 2px 6px rgba(16,42,92,.2)}
+.prod-canvas h3{font-size:1.25rem}
+.pd-canvas{grid-template-columns:1fr}
+.pd-canvas .pd-media .prod-img-frame{aspect-ratio:16/9}
+.pd-media .prod-img-frame .pic-canvas{inset:5% 4%}
+a.eyebrow{text-decoration:none}
+@media (max-width:700px){.products.paintings{grid-template-columns:1fr}.pd-canvas .pd-media .prod-img-frame{aspect-ratio:16/10}}
+/* Одна картина в розділі: велика горизонтальна картка на всю ширину */
+@media (min-width:701px){
+  .paintings>.prod:only-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .paintings>.prod:only-child .body{padding:2rem;justify-content:center}
+  .paintings>.prod:only-child h3{font-size:1.7rem}
+  .paintings>.prod:only-child .body>p{font-size:1rem}
+  .paintings>.prod:only-child .row{margin-top:.6rem}
+}
+.pd-canvas{margin-top:1.4rem}
+.paintings-about{max-width:62ch;margin-top:1rem}
+.paintings-about p{margin:0 0 .8rem;max-width:none}

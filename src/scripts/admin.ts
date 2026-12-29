@@ -1,5 +1,5 @@
 // Адмінка магазину в браузері (src/pages/admin.astro). Сервер: worker/admin.ts.
-import { ORDER_STATUSES, ORDER_STATUS_UK, PAYMENT_UK, type Product, type OrderStatus, type PaymentMethod } from '../data/shop';
+import { ORDER_STATUSES, ORDER_STATUS_UK, PAYMENT_UK, type Product, type ProductCategory, type OrderStatus, type PaymentMethod } from '../data/shop';
 import { esc } from './shop-render';
 import { COURSES } from '../data/courses';
 
@@ -17,7 +17,8 @@ interface Order {
 
 const STATUS_P: Record<Product['status'], string> = { active: 'В наявності', preorder: 'Передзамовлення', soldout: 'Немає в наявності', hidden: 'Приховано' };
 const KIND: Record<Product['kind'], string> = { physical: 'Фізичний товар (доставка НП)', ebook: 'Е-книга (файл на пошту)', course: 'Онлайн-курс (доступ у кабінет)' };
-const LOOK: Record<Product['look'], string> = { box: 'Коробка / предмет (з тінню)', book: 'Книга (обкладинка з тінню)', photo: 'Фото на всю картку' };
+const LOOK: Record<Product['look'], string> = { box: 'Коробка / предмет (з тінню)', book: 'Книга (обкладинка з тінню)', photo: 'Фото на всю картку', canvas: 'Картина (ціла, без обрізки)' };
+const CATEGORY: Record<ProductCategory, string> = { goods: 'Товари', painting: 'Картини (один примірник)' };
 
 export function initAdmin() {
   const q = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -129,6 +130,7 @@ export function initAdmin() {
         <label>Ціна, грн <input name="price" type="number" min="1" step="1" value="${d.price || ''}" required /></label>
         <label>Статус ${sel('status', STATUS_P, d.status)}</label>
         <label>Порядок <input name="sort" type="number" step="1" value="${d.sort}" /></label>
+        <label>Розділ ${sel('category', CATEGORY, d.category ?? 'goods')}</label>
         <label>Тип ${sel('kind', KIND, d.kind)}</label>
         <label data-course-box>Курс <small>після оплати відкривається кабінет, пароль іде листом</small>${sel('course', LMS_COURSES, d.course ?? Object.keys(LMS_COURSES)[0])}</label>
         <label>Вигляд фото ${sel('look', LOOK, d.look)}</label>
@@ -215,7 +217,7 @@ export function initAdmin() {
       const id = isNew ? v('id').trim().toLowerCase() : d.id;
       if (isNew && products.some((x) => x.id === id)) { editMsg.textContent = 'Товар з таким кодом уже є.'; return; }
       const body = {
-        sort: Number(v('sort')), status: v('status'), kind: v('kind'), course: v('course'), price: Number(v('price')), look: v('look'),
+        sort: Number(v('sort')), status: v('status'), kind: v('kind'), category: v('category'), course: v('course'), price: Number(v('price')), look: v('look'),
         images, zsu: (form.elements.namedItem('zsu') as HTMLInputElement).checked, link: v('link').trim(), file,
         related: [v('rel0'), v('rel1'), v('rel2')].filter(Boolean),
         options: v('options').split('\n').map((s) => s.split('|').map((x) => x.trim())).filter((a) => a[0]).map(([uk, en]) => ({ uk, en: en || uk })),

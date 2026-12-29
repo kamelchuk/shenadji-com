@@ -24,13 +24,15 @@
 //   MONO_TOKEN                 — monobank еквайринг: токен з web.monobank.ua (X-Token)
 //   NP_API_KEY                 — (за бажанням) ключ API Нової Пошти
 import { createHmac } from 'node:crypto';
-import { SEED, visible, canBuy, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
+import { SEED, visible, canBuy, isPainting, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
 import { REQUISITES, paymentPurpose } from '../src/data/requisites';
 import { courseAccess } from './admin';
 import { json, clean, esc, sameOrigin, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
 
 // ---------- База ----------
 let schemaReady: Promise<void> | null = null;
+
+const SEED_LATER = ['three-birds-theravada'];
 
 export function ensureDB(db: D1): Promise<void> {
   schemaReady ??= (async () => {
@@ -46,6 +48,17 @@ export function ensureDB(db: D1): Promise<void> {
       await db.batch([
         ...SEED.map((p) => saveProductStmt(db, p)),
         db.prepare(`INSERT OR REPLACE INTO meta (k, v) VALUES ('seeded', ?)`).bind(new Date().toISOString()),
+      ]);
+    }
+    // Товари, додані в SEED після першого запуску: один раз дописати в живу базу (видалене в адмінці не повертається).
+    for (const id of SEED_LATER) {
+      const key = `seed:${id}`;
+      if (await db.prepare(`SELECT v FROM meta WHERE k = ?`).bind(key).first()) continue;
+      const p = SEED.find((x) => x.id === id);
+      const exists = await db.prepare(`SELECT id FROM products WHERE id = ?`).bind(id).first();
+      await db.batch([
+        ...(p && !exists ? [saveProductStmt(db, p)] : []),
+        db.prepare(`INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)`).bind(key, new Date().toISOString()),
       ]);
     }
   })().catch((e) => { schemaReady = null; throw e; });
@@ -110,7 +123,7 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   for (const it of (Array.isArray(raw.items) ? raw.items : []).slice(0, 10) as Record<string, unknown>[]) {
     const p = products.find((x) => x.id === it?.id);
     if (!p || !canBuy(p) || lines.some((l) => l.id === p.id)) return json({ ok: false, error: 'item' }, 422);
-    const qty = Math.min(10, Math.max(1, Math.floor(Number(it.qty) || 1)));
+    const qty = isPainting(p) ? 1 : Math.min(10, Math.max(1, Math.floor(Number(it.qty) || 1)));
     const opt = p.options[Math.max(0, Math.floor(Number(it.opt) || 0))] ?? p.options[0];
     lines.push({ id: p.id, title: p.uk.title, option: opt?.uk ?? '', qty, price: p.price, unit: unitPrice(p.price, veteran), kind: p.kind });
   }
@@ -151,6 +164,17 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   };
   const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
   const online = payment === 'wayforpay' || payment === 'monobank';
+  // Картина в одному примірнику: без онлайн-оплати резервуємо її одразу, з онлайн-оплатою — коли гроші надійшли (markPaid).
+  const art = products.filter((p) => isPainting(p) && lines.some((l) => l.id === p.id));
+  const reserved: Product[] = [];
+  if (!online && env.DB) {
+    for (const p of art) {
+      if (await takePainting(env, p.id)) { reserved.push(p); continue; }
+      for (const r of reserved) await env.DB.prepare(`UPDATE products SET status = ? WHERE id = ? AND status = 'soldout'`).bind(r.status, r.id).run();
+      return json({ ok: false, error: 'item' }, 422);
+    }
+  }
+  const artNote = reserved.length ? `Картину знято з продажу (${reserved.map((p) => p.uk.title).join(', ')}). Якщо замовлення скасовано, поверніть їй статус «В наявності» в адмінці.` : '';
   const status: OrderStatus = online || payment === 'iban' ? 'pending' : 'new';
   const token = rand(24);
   const created = new Date().toISOString();
@@ -172,13 +196,13 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   if (payment === 'iban') {
     const url = thanksUrl(order, lang);
     ctx.waitUntil(Promise.all([
-      notifyOrder(env, order, data, 'new', 'Покупець платить переказом на IBAN. Коли гроші надійдуть, поставте замовленню статус «Оплачено» в адмінці.'),
+      notifyOrder(env, order, data, 'new', 'Покупець платить переказом на IBAN. Коли гроші надійдуть, поставте замовленню статус «Оплачено» в адмінці.' + (artNote ? `\n${artNote}` : '')),
       mailRequisites(env, order, lang, new URL(req.url).origin + url),
     ]));
     return json({ ok: true, number: order.number, pay: { method: 'GET', url } });
   }
   if (!online) {
-    ctx.waitUntil(notifyOrder(env, order, data, 'new'));
+    ctx.waitUntil(notifyOrder(env, order, data, 'new', artNote));
     return json({ ok: true, number: order.number });
   }
   try {
@@ -189,6 +213,12 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
     await env.DB!.prepare(`UPDATE orders SET note = ? WHERE id = ?`).bind(`Помилка створення оплати: ${String(e).slice(0, 200)}`, order.id).run();
     return json({ ok: false, error: 'payment' }, 502);
   }
+}
+
+/** Зняти картину з продажу. false: її вже продано або приховано. Один запит, тож двоє покупців одночасно її не отримають. */
+async function takePainting(env: Env, id: string): Promise<boolean> {
+  const r = await env.DB!.prepare(`UPDATE products SET status = 'soldout', updated_at = ? WHERE id = ? AND status IN ('active', 'preorder')`).bind(new Date().toISOString(), id).run();
+  return !!r.meta.changes;
 }
 
 // ---------- Оплата ----------
@@ -288,7 +318,12 @@ async function markPaid(env: Env, o: OrderRow, origin: string) {
   if (d.lines.some((l) => l.kind === 'ebook')) ebookNote = await sendEbooks(env, fresh, origin);
   // Курс: відкрити кабінет навчання, пароль новій учениці листом (worker/learn.ts).
   const lmsNote = d.lines.some((l) => l.kind === 'course') ? await courseAccess(env, fresh, origin) : '';
-  await notifyOrder(env, fresh, d, 'paid', [ebookNote, lmsNote].filter(Boolean).join('\n'));
+  const products = await allProducts(env);
+  let artNote = '';
+  for (const p of products.filter((x) => isPainting(x) && d.lines.some((l) => l.id === x.id))) {
+    if (!(await takePainting(env, p.id))) artNote = `⚠️ Картину ${p.uk.title} уже було знято з продажу до цієї оплати: перевірте, чи немає іншого замовлення на неї.`;
+  }
+  await notifyOrder(env, fresh, d, 'paid', [ebookNote, lmsNote, artNote].filter(Boolean).join('\n'));
 }
 
 async function wfpCallback(req: Request, env: Env): Promise<Response> {
@@ -346,6 +381,9 @@ async function repay(req: Request, env: Env): Promise<Response> {
   const b = await req.json().catch(() => ({})) as Record<string, string>;
   const o = await findOrder(env, clean(b.o, 30), clean(b.t, 40));
   if (!o || o.status !== 'pending' || o.payment === 'iban') return json({ ok: false, error: 'state' }, 409);
+  // Картину тим часом міг купити хтось інший.
+  const ids = (JSON.parse(o.data) as OrderData).lines.map((l) => l.id);
+  if ((await allProducts(env)).some((p) => isPainting(p) && ids.includes(p.id) && !canBuy(p))) return json({ ok: false, error: 'item' }, 409);
   try { return json({ ok: true, pay: await startPayment(env, o, JSON.parse(o.data), new URL(req.url).origin) }); }
   catch (e) { console.error('repay', String(e)); return json({ ok: false, error: 'payment' }, 502); }
 }
