@@ -1,8 +1,8 @@
 // Магазин у браузері: живий каталог, вікно товару, форма замовлення з Новою Поштою й оплатою.
 // Розмітка діалогів: src/components/ShopDialogs.astro. Сервер: worker/shop.ts.
-import { relatedFor, canBuy, type Product } from '../data/shop';
+import { relatedFor, canBuy, inCategory, isPainting, type Product, type ProductCategory } from '../data/shop';
 import type { ShopText } from '../i18n/shop';
-import { cardHTML, picHTML, esc, money, actionLabel } from './shop-render';
+import { cardHTML, picHTML, esc, money, priceLabel, actionLabel } from './shop-render';
 
 type Lang = 'uk' | 'en';
 type Payments = { wayforpay: boolean; monobank: boolean; cod: boolean; iban?: boolean };
@@ -23,7 +23,7 @@ export function initShop() {
   const find = (id: string) => products.find((p) => p.id === id);
 
   // ---------- Живий каталог ----------
-  const sig = (list: Product[]) => JSON.stringify(list.map((p) => [p.id, p.price, p.status, p.images[0], p[lang].title, p[lang].text, p[lang].badge, p.zsu]));
+  const sig = (list: Product[]) => JSON.stringify(list.map((p) => [p.id, p.price, p.status, p.images[0], p.category, p.look, p[lang].title, p[lang].text, p[lang].badge, p.zsu]));
   const ready = fetch('/api/shop/products', { headers: { accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : null))
     .then((out: { products?: Product[]; payments?: Payments } | null) => {
@@ -33,7 +33,7 @@ export function initShop() {
       if (out.payments) payments = out.payments;
       if (changed) document.querySelectorAll<HTMLElement>('[data-shop-grid]').forEach((grid) => {
         const limit = Number(grid.dataset.limit) || 999;
-        grid.innerHTML = products.slice(0, limit).map((p) => cardHTML(p, lang)).join('');
+        grid.innerHTML = inCategory(products, (grid.dataset.category || 'goods') as ProductCategory).slice(0, limit).map((p) => cardHTML(p, lang)).join('');
       });
     })
     .catch(() => {});
@@ -67,12 +67,12 @@ export function initShop() {
       ? `<div class="pd-thumbs">${p.images.map((src, i) => `<button type="button" data-pd-img="${i}" class="${i ? '' : 'on'}"><img src="${esc(src)}" alt="" loading="lazy" /></button>`).join('')}</div>` : '';
     const opts = p.options.length ? `<p class="pd-opts"><b>${esc(t.option)}:</b> ${p.options.map((o) => esc(o[lang])).join(' · ')}</p>` : '';
     pdBody.innerHTML = `
-      <div class="pd-grid">
+      <div class="pd-grid${p.look === 'canvas' ? ' pd-canvas' : ''}">
         <div class="pd-media"><div class="prod-img-frame">${x.badge ? `<span class="badge">${esc(x.badge)}</span>` : ''}${picHTML(p, lang, '(max-width: 700px) 80vw, 360px')}</div>${gallery}</div>
         <div class="pd-info">
           <span class="eyebrow">${esc(t.eyebrow)}</span>
           <h2>${esc(x.title)}</h2>
-          <p class="pd-price">${money(p.price, lang)}</p>
+          <p class="pd-price">${esc(priceLabel(p, lang))}</p>
           ${x.desc.split(/\n\s*\n/).map((para) => `<p>${esc(para)}</p>`).join('')}
           ${opts}
           ${p.zsu ? `<p class="zsu"><span class="flag" aria-hidden="true"></span>${esc(t.zsu)}</p>` : ''}
@@ -85,7 +85,7 @@ export function initShop() {
       ${rel.length ? `<div class="pd-related"><p class="co-h">${esc(t.related)}</p><div class="pd-rel">${rel.map((r) => `
         <button type="button" class="pd-rel-item" data-pd-goto="${esc(r.id)}">
           <span class="thumb"><img src="${esc(r.images[0] || '')}" alt="" loading="lazy" /></span>
-          <span><b>${esc(r[lang].title)}</b><small>${money(r.price, lang)}</small></span>
+          <span><b>${esc(r[lang].title)}</b><small>${esc(priceLabel(r, lang))}</small></span>
         </button>`).join('')}</div></div>` : ''}`;
     pdBody.querySelectorAll<HTMLElement>('[data-pd-img]').forEach((b) => b.addEventListener('click', () => {
       const img = pdBody.querySelector<HTMLImageElement>('.pd-media .pic img');
@@ -141,9 +141,9 @@ export function initShop() {
     itemsEl.innerHTML = `<div class="co-line co-main">
       <span class="thumb"><img src="${esc(mp.images[0] || '')}" alt="" /></span>
       <div class="co-line-info"><b>${esc(mp[lang].title)}</b>${optSelect(mp, main)}${zsuHTML(mp.zsu)}</div>
-      <div class="co-qty" role="group" aria-label="${esc(t.qty)}">
+      ${isPainting(mp) ? '' : `<div class="co-qty" role="group" aria-label="${esc(t.qty)}">
         <button type="button" data-qty="-1" aria-label="−">−</button><output>${main.qty}</output><button type="button" data-qty="1" aria-label="+">+</button>
-      </div>
+      </div>`}
       <span class="co-sum">${money(mp.price * main.qty, lang)}</span>
     </div>`;
     addonsWrap.hidden = !adds.length;

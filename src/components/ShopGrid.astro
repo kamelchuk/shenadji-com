@@ -1,15 +1,16 @@
 ---
 // Сітка товарів. Спершу статичні картки зі стартового каталогу (SEED), потім src/scripts/shop.ts
 // підміняє їх живим каталогом з /api/shop/products (те, що додано в адмінці).
+// category: розділ (goods — усе, крім картин; painting — картини).
 // limit: скільки карток показати (на головній 4), без нього всі.
-import { SEED, visible } from '../data/shop';
+import { SEED, visible, inCategory, type ProductCategory } from '../data/shop';
 import { cardHTML } from '../scripts/shop-render';
 import type { Lang } from '../i18n/utils';
 
-interface Props { lang: Lang; limit?: number }
-const { lang, limit } = Astro.props;
-const items = visible(SEED).slice(0, limit ?? 999);
+interface Props { lang: Lang; limit?: number; category?: ProductCategory }
+const { lang, limit, category = 'goods' } = Astro.props;
+const items = inCategory(visible(SEED), category).slice(0, limit ?? 999);
 ---
-<div class="products" data-shop-grid data-limit={limit ?? ''} data-lang={lang} data-stagger>
+<div class:list={['products', category === 'painting' && 'paintings']} data-shop-grid data-category={category} data-limit={limit ?? ''} data-lang={lang} data-stagger>
   {items.map((p) => <Fragment set:html={cardHTML(p, lang)} />)}
 </div>
