@@ -513,3 +513,12 @@ a.eyebrow{text-decoration:none}
 .pd-canvas{margin-top:1.4rem}
 .paintings-about{max-width:62ch;margin-top:1rem}
 .paintings-about p{margin:0 0 .8rem;max-width:none}
+/* Плашка «Замовити картину під свій запит» */
+.pt-custom{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;align-items:center;background:var(--cobalt);color:var(--on-cobalt);border-radius:18px;padding:2.6rem;overflow:hidden}
+.pt-custom .eyebrow{color:var(--rose-soft)}
+.pt-custom h2{color:var(--on-cobalt);font-size:clamp(1.5rem,2.6vw,2.1rem);margin-top:.6rem}
+.pt-custom p{color:var(--on-cobalt-soft);margin:.9rem 0 1.5rem}
+.pt-canvas{position:relative;aspect-ratio:2/1;background:url(/shop/paintings/blank-gold.webp) center/cover;box-shadow:0 26px 50px -18px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);transform:rotate(-1.5deg)}
+.pt-canvas svg{position:absolute;inset:0;width:100%;height:100%}
+.pt-canvas span{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:var(--display);font-size:clamp(1.1rem,2vw,1.5rem);color:var(--cobalt)}
+@media (max-width:760px){.pt-custom{grid-template-columns:1fr;gap:1.6rem;padding:1.8rem 1.3rem}.pt-custom-art{order:-1}}

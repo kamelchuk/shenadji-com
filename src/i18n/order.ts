@@ -11,6 +11,7 @@ export const ORDER_FORMATS = [
   { id: 'runes', uk: 'Курс «Шлях 24 РУН»', en: 'Course “The Path of 24 RUNES”' },
   { id: 'neurocompass', uk: 'Колода «Нейрокомпас»', en: 'Neurocompass card deck' },
   { id: 'tea', uk: 'Чайна церемонія', en: 'Tea ceremony' },
+  { id: 'painting', uk: 'Картина під ваш запит', en: 'A painting made for you' },
   { id: 'kintsugi', uk: 'Книга «Кінцугі»', en: 'Book “Kintsugi”' },
   { id: 'club', uk: 'Коло Шени (підписка)', en: 'Shena’s Circle (membership)' },
   { id: 'event', uk: 'Подія чи зустріч', en: 'Event or meeting' },
