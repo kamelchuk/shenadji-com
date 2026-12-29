@@ -89,7 +89,7 @@ export const SEED: Product[] = [
   {
     id: 'three-birds-theravada', sort: 100, status: 'active', kind: 'physical', category: 'painting', price: 12000, look: 'canvas',
     images: ['/shop/paintings/three-birds-theravada.webp', '/shop/paintings/three-birds-theravada-birds.webp', '/shop/paintings/three-birds-theravada-signature.webp'],
-    zsu: false, related: [], options: [], link: '', file: null,
+    zsu: true, related: [], options: [], link: '', file: null,
     uk: { title: '«Три птахи Тхеравади»', text: 'Золоте рельєфне тло, синя лінія і три червоні птахи. 80 × 40 см.', badge: 'Оригінал',
       desc: 'Золоте тло з живим рельєфом, одна синя лінія і три червоні птахи над нею.\n\nТхеравада, «вчення старійшин», є найдавнішою зі шкіл буддизму, що збереглися до сьогодні. Вона вчить бачити три властивості всього сущого: непостійність, незадоволеність і відсутність незмінного «я». Три птахи нагадують про них легко, без слів: вони вже в польоті, і їх не втримати.\n\nСиня лінія йде через усе полотно, як подих або обрій. Золото змінюється разом зі світлом у кімнаті, тому вранці й увечері картина виглядає по-різному.\n\nАвторська робота Шени в одному примірнику, з підписом на полотні. Розмір 80 × 40 см.' },
     en: { title: '“Three Birds of Theravada”', text: 'A textured gold ground, a blue line and three red birds. 80 × 40 cm.', badge: 'Original',
