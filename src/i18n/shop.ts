@@ -17,7 +17,7 @@ export const shopText = {
       custom: {
         eyebrow: 'Під ваш запит', title: 'Ви можете замовити картину для себе, під свій запит',
         text: 'Розкажіть, для кого ця картина, де вона висітиме і який стан ви хочете мати поруч. Розмір, кольори, термін і ціну Шена обговорить з вами особисто.',
-        action: 'Замовити картину', canvas: 'Тут буде ваша картина',
+        action: 'Замовити картину',
       } },
     priceSoon: 'Ціну уточнюємо',
     soon: 'Скоро у продажу',
@@ -114,7 +114,7 @@ export const shopText = {
       custom: {
         eyebrow: 'Made for you', title: 'You can commission a painting for yourself, around your own request',
         text: 'Tell us who the painting is for, where it will hang and what state you want to have near you. Shena will discuss the size, colours, timing and price with you personally.',
-        action: 'Commission a painting', canvas: 'Your painting goes here',
+        action: 'Commission a painting',
       } },
     priceSoon: 'Price to be confirmed',
     soon: 'Coming soon',
