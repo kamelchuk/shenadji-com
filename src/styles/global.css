@@ -511,3 +511,5 @@ a.eyebrow{text-decoration:none}
   .paintings>.prod:only-child .row{margin-top:.6rem}
 }
 .pd-canvas{margin-top:1.4rem}
+.paintings-about{max-width:62ch;margin-top:1rem}
+.paintings-about p{margin:0 0 .8rem;max-width:none}

@@ -11,7 +11,7 @@ const t = shopText[lang];
 ---
 <Base title={t.paintings.title} description={t.paintings.text}>
   <section class="shop-bg shop-page"><div class="wrap">
-    <div class="head"><div><a class="eyebrow" href={localize('/shop', lang)}>← {t.eyebrow}</a><h1 style="margin-top:.5rem">{t.paintings.title}</h1><p>{t.paintings.text}</p></div></div>
+    <div class="head"><div><a class="eyebrow" href={localize('/shop', lang)}>← {t.eyebrow}</a><h1 style="margin-top:.5rem">{t.paintings.title}</h1><div class="paintings-about">{t.paintings.about.map((p) => <p>{p}</p>)}<p><b>{t.paintings.text}</b></p></div></div></div>
     <ShopGrid lang={lang} category="painting" />
   </div></section>
 </Base>
