@@ -4,18 +4,41 @@ import TgChannelCta from './TgChannelCta.astro';
 // Показує стан оплати (питає /api/shop/status кілька разів, поки банк підтверджує) і посилання на е-книгу.
 import Base from '../layouts/Base.astro';
 import { shopText } from '../i18n/shop';
+import { REQUISITES, ibanGroups, paymentPurpose } from '../data/requisites';
 import { localize, type Lang } from '../i18n/utils';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = shopText[lang];
+const r = t.ibanRows;
+// Що показати, що скопіювати. Сума й призначення з'являються, коли прийде стан замовлення.
+const rows = [
+  { k: 'name', label: r.name, show: REQUISITES.name, copy: REQUISITES.name },
+  { k: 'iban', label: r.iban, show: ibanGroups(REQUISITES.iban), copy: REQUISITES.iban },
+  { k: 'code', label: r.code, show: REQUISITES.code, copy: REQUISITES.code },
+  { k: 'bank', label: r.bank, show: REQUISITES.bank, copy: '' },
+  { k: 'total', label: r.total, show: '', copy: '' },
+  { k: 'purpose', label: r.purpose, show: '', copy: '' },
+];
 ---
 <Base title={t.thanksTitle} noindex>
   <section class="shop-thanks"><div class="wrap">
-    <div class="thanks-card" data-thanks data-t={JSON.stringify({ paid: t.thanksPaid, pending: t.thanksPending, failed: t.thanksFailed, unknown: t.thanksUnknown, done: t.doneText, manual: t.doneManual })}>
+    <div class="thanks-card" data-thanks data-t={JSON.stringify({ paid: t.thanksPaid, pending: t.thanksPending, failed: t.thanksFailed, unknown: t.thanksUnknown, done: t.doneText, manual: t.doneManual, iban: t.ibanText, ibanCancelled: t.ibanCancelled, purpose: paymentPurpose('{n}'), currency: t.currency, copy: t.copy, copied: t.copied })}>
       <span class="eyebrow">{t.eyebrow}</span>
       <h1>{t.thanksTitle}</h1>
       <p class="lead-intro" data-thanks-text>{t.thanksPending.replace('{n}', '…')}</p>
+      <div class="iban-box" data-thanks-iban hidden>
+        <dl>
+          {rows.map((x) => (
+            <div>
+              <dt>{x.label}</dt>
+              <dd data-iban={x.k}>{x.show}</dd>
+              {x.k !== 'bank' && <button type="button" data-copy={x.copy} data-copy-for={x.k} aria-label={`${t.copy}: ${x.label}`}>{t.copy}</button>}
+            </div>
+          ))}
+        </dl>
+        <p class="co-note">{t.ibanNote}</p>
+      </div>
       <TgChannelCta lang={lang} source="shop_thanks" />
       <div data-thanks-ebooks hidden>
         <p>{t.thanksEbook}</p>
@@ -39,6 +62,27 @@ const t = shopText[lang];
     const q = new URLSearchParams(location.search);
     const o = q.get('o') || ''; const tk = q.get('t') || '';
     let tries = 0;
+    const ibanBox = box.querySelector<HTMLElement>('[data-thanks-iban]')!;
+    const showIban = (number: string, total: number) => {
+      const put = (k: string, show: string, copy: string) => {
+        ibanBox.querySelector(`[data-iban="${k}"]`)!.textContent = show;
+        ibanBox.querySelector<HTMLElement>(`[data-copy-for="${k}"]`)!.dataset.copy = copy;
+      };
+      const purpose = t.purpose.replace('{n}', number);
+      put('total', `${total} ${t.currency}`, String(total));
+      put('purpose', purpose, purpose);
+      text.textContent = t.iban.replace('{n}', number);
+      ibanBox.hidden = false;
+    };
+    ibanBox.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+      if (!b) return;
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy || '');
+        b.textContent = t.copied;
+        setTimeout(() => { b.textContent = t.copy; }, 2000);
+      } catch { /* буфер недоступний: текст можна виділити вручну */ }
+    });
     const check = async () => {
       tries++;
       try {
@@ -51,6 +95,9 @@ const t = shopText[lang];
             eb.hidden = false;
             eb.querySelector('ul')!.innerHTML = s.ebooks.map((b: { title: string; url: string }) => `<li><a href="${b.url}">${b.title.replace(/[<>&"]/g, '')}</a></li>`).join('');
           }
+        } else if (s.payment === 'iban') {
+          if (s.status === 'cancelled') text.textContent = t.ibanCancelled.replace('{n}', s.number);
+          else showIban(s.number, s.total);
         } else if (s.status === 'pending') {
           if (tries < 8) { text.textContent = t.pending.replace('{n}', s.number); setTimeout(check, 2500 * tries); }
           else { text.textContent = t.failed.replace('{n}', s.number); retry.hidden = false; }

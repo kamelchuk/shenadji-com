@@ -120,10 +120,11 @@ export const ORDER_STATUS_UK: Record<OrderStatus, string> = {
   cancelled: 'Скасовано',
 };
 
-export type PaymentMethod = 'wayforpay' | 'monobank' | 'cod' | 'manual';
+export type PaymentMethod = 'wayforpay' | 'monobank' | 'cod' | 'iban' | 'manual';
 export const PAYMENT_UK: Record<PaymentMethod, string> = {
   wayforpay: 'WayForPay (картка)',
   monobank: 'Monobank (картка)',
   cod: 'Накладений платіж Нової Пошти',
+  iban: 'Переказ на IBAN',
   manual: 'Посилання на оплату від Шени',
 };
