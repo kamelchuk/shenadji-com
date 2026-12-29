@@ -450,6 +450,15 @@ html.med-ok .med-locked{display:none}
 .thanks-card h1{font-size:clamp(1.8rem,4vw,2.4rem);margin-top:.5rem}
 .thanks-card ul{margin:.6rem 0 0 1.2rem}
 .thanks-card a:not(.btn){color:var(--rose-ink);font-weight:700}
+.iban-box{margin-top:1.2rem}
+.iban-box dl{margin:0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.iban-box dl>div{display:grid;grid-template-columns:1fr auto;column-gap:.8rem;align-items:center;padding:.7rem 1rem}
+.iban-box dl>div+div{border-top:1px solid var(--line)}
+.iban-box dt{grid-column:1;font-size:.8rem;color:var(--ink-soft)}
+.iban-box dd{grid-column:1;margin:0;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.iban-box button{grid-column:2;grid-row:1/span 2;min-height:40px;padding:0 .9rem;border:1px solid var(--line);border-radius:999px;background:none;color:var(--rose-ink);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.iban-box button:hover{background:var(--powder)}
+@media (max-width:480px){.thanks-card{padding:1.8rem 1.1rem}.iban-box dl>div{padding:.65rem .8rem;column-gap:.5rem}.iban-box dd{font-size:.94rem}.iban-box button{padding:0 .65rem;font-size:.78rem}}
 .thanks-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
 .co-radio input[type=radio]{width:18px!important;height:18px!important;padding:0!important;margin:.15rem 0 0;border:0}
 .co-form fieldset{margin-top:1.1rem}

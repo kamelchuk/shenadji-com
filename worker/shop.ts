@@ -16,12 +16,16 @@
 //   GET  /api/shop/download?o=&t=&p=   файл е-книги для оплаченого замовлення
 //   GET  /api/np/cities?q=, /api/np/warehouses?city=&q=   пошук Нової Пошти
 //
+// Переказ на IBAN (src/data/requisites.ts): покупець бачить реквізити на /shop/thanks і в листі, а оплату
+// підтверджує людина: в адмінці ставить замовленню статус «Оплачено» (worker/admin.ts).
+//
 // Секрети (Workers → shenadji-com → Settings → Variables and Secrets, тип Secret):
 //   WFP_MERCHANT, WFP_SECRET   — WayForPay: Merchant login і Merchant secret key (кабінет → Налаштування магазину)
 //   MONO_TOKEN                 — monobank еквайринг: токен з web.monobank.ua (X-Token)
 //   NP_API_KEY                 — (за бажанням) ключ API Нової Пошти
 import { createHmac } from 'node:crypto';
 import { SEED, visible, canBuy, unitPrice, type Product, type OrderStatus, type PaymentMethod, PAYMENT_UK, ORDER_STATUS_UK } from '../src/data/shop';
+import { REQUISITES, paymentPurpose } from '../src/data/requisites';
 import { courseAccess } from './admin';
 import { json, clean, esc, sameOrigin, tgSend, toSheet, sendMail, type Env, type ExecutionContext, type D1 } from './common';
 
@@ -70,6 +74,7 @@ export function paymentsAvailable(env: Env) {
     wayforpay: !!(env.DB && env.WFP_MERCHANT && env.WFP_SECRET),
     monobank: !!(env.DB && env.MONO_TOKEN),
     cod: true,
+    iban: !!env.DB, // сторінка з реквізитами читає замовлення з бази
   };
 }
 
@@ -134,7 +139,8 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   const payment = String(raw.pay) as PaymentMethod;
   const allowed: PaymentMethod[] = [
     ...(pay.wayforpay ? ['wayforpay' as const] : []), ...(pay.monobank ? ['monobank' as const] : []),
-    ...(physical && !ebook ? ['cod' as const] : []), ...(!pay.wayforpay && !pay.monobank ? ['manual' as const] : []),
+    ...(physical && !ebook ? ['cod' as const] : []), ...(pay.iban ? ['iban' as const] : []),
+    ...(!pay.wayforpay && !pay.monobank ? ['manual' as const] : []),
   ];
   if (!allowed.includes(payment)) return json({ ok: false, error: 'pay' }, 422);
 
@@ -145,7 +151,7 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
   };
   const total = lines.reduce((s, l) => s + l.unit * l.qty, 0);
   const online = payment === 'wayforpay' || payment === 'monobank';
-  const status: OrderStatus = online ? 'pending' : 'new';
+  const status: OrderStatus = online || payment === 'iban' ? 'pending' : 'new';
   const token = rand(24);
   const created = new Date().toISOString();
 
@@ -163,6 +169,14 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
     order = { id: 0, number: `SD-${Date.now().toString(36).toUpperCase()}`, token, created_at: created, status, payment, total, email, pay_ref: null, paid_at: null, ebook_sent_at: null, note: '', data: JSON.stringify(data) };
   }
 
+  if (payment === 'iban') {
+    const url = thanksUrl(order, lang);
+    ctx.waitUntil(Promise.all([
+      notifyOrder(env, order, data, 'new', 'Покупець платить переказом на IBAN. Коли гроші надійдуть, поставте замовленню статус «Оплачено» в адмінці.'),
+      mailRequisites(env, order, lang, new URL(req.url).origin + url),
+    ]));
+    return json({ ok: true, number: order.number, pay: { method: 'GET', url } });
+  }
   if (!online) {
     ctx.waitUntil(notifyOrder(env, order, data, 'new'));
     return json({ ok: true, number: order.number });
@@ -178,6 +192,29 @@ async function createOrder(req: Request, env: Env, ctx: ExecutionContext): Promi
 }
 
 // ---------- Оплата ----------
+const thanksUrl = (o: OrderRow, lang: 'uk' | 'en') => `${lang === 'en' ? '/en' : ''}/shop/thanks?o=${encodeURIComponent(o.number)}&t=${o.token}`;
+
+/** Лист покупцю з реквізитами. Без тексту з форми: адресу ніхто не перевіряв, тож чужих слів у листі бути не повинно. */
+async function mailRequisites(env: Env, o: OrderRow, lang: 'uk' | 'en', link: string) {
+  const en = lang === 'en';
+  const rows: [string, string][] = [
+    [en ? 'Recipient' : 'Отримувач', REQUISITES.name], ['IBAN', REQUISITES.iban],
+    [en ? 'Recipient tax ID (РНОКПП)' : 'РНОКПП', REQUISITES.code], [en ? 'Bank' : 'Банк', REQUISITES.bank],
+    [en ? 'Amount' : 'Сума', `${o.total} ${en ? 'UAH' : 'грн'}`], [en ? 'Payment purpose' : 'Призначення платежу', paymentPurpose(o.number)],
+  ];
+  const intro = en ? `Thank you for your order ${o.number}. Bank details for the transfer:` : `Дякуємо за замовлення ${o.number}. Реквізити для переказу:`;
+  const outro = en ? 'We will process the order once the money arrives. Order page:' : 'Замовлення передамо в роботу, щойно надійдуть кошти. Сторінка замовлення:';
+  const sign = en ? 'With warmth,\nShena' : 'З теплом,\nШена';
+  try {
+    await sendMail(env, {
+      to: [o.email], subject: en ? `Bank details · order ${o.number}` : `Реквізити для оплати · замовлення ${o.number}`,
+      replyTo: env.LEAD_EMAIL_TO?.split(',')[0]?.trim(),
+      text: `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${outro} ${link}\n\n${sign}`,
+      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1E2430"><p>${esc(intro)}</p><table cellpadding="6">${rows.map(([k, v]) => `<tr><td style="color:#4A5263">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table><p>${esc(outro)} <a href="${esc(link)}">${esc(o.number)}</a></p><p>${sign.replace('\n', '<br>')}</p></div>`,
+    });
+  } catch (e) { console.error('requisites mail', o.number, String(e)); }
+}
+
 const hmacMd5 = (key: string, s: string) => createHmac('md5', key).update(s, 'utf8').digest('hex');
 
 async function startPayment(env: Env, order: OrderRow, d: OrderData, origin: string) {
@@ -308,7 +345,7 @@ async function repay(req: Request, env: Env): Promise<Response> {
   if (!sameOrigin(req)) return json({ ok: false, error: 'origin' }, 403);
   const b = await req.json().catch(() => ({})) as Record<string, string>;
   const o = await findOrder(env, clean(b.o, 30), clean(b.t, 40));
-  if (!o || o.status !== 'pending') return json({ ok: false, error: 'state' }, 409);
+  if (!o || o.status !== 'pending' || o.payment === 'iban') return json({ ok: false, error: 'state' }, 409);
   try { return json({ ok: true, pay: await startPayment(env, o, JSON.parse(o.data), new URL(req.url).origin) }); }
   catch (e) { console.error('repay', String(e)); return json({ ok: false, error: 'payment' }, 502); }
 }

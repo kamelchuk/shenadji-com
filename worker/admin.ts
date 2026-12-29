@@ -171,7 +171,9 @@ export async function handleAdmin(req: Request, env: Env, url: URL): Promise<Res
         // Оплату підтверджено вручну (напр. переказ на картку): відкрити курси із замовлення.
         let lms = '';
         if (!o.paid_at && paidAt) lms = await courseAccess(env, o, url.origin);
-        return json({ ok: true, lms });
+        // Е-книга за переказ на IBAN: платіжної системи немає, тож файл іде покупцю звідси.
+        const ebook = !o.paid_at && paidAt && o.payment === 'iban' && !o.ebook_sent_at ? await sendEbooks(env, o, url.origin) : '';
+        return json({ ok: true, lms: [ebook, lms].filter(Boolean).join('\n') });
       }
     }
   } catch (e) {

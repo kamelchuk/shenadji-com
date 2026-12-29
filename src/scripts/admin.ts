@@ -73,6 +73,7 @@ export function initAdmin() {
         me.db ? '✓ база товарів' : '✗ база D1 не підключена (зміни не збережуться)',
         me.files ? '✓ сховище фото й файлів' : '✗ сховище R2 не підключене (завантаження фото не працює)',
         me.payments.wayforpay ? '✓ WayForPay' : '○ WayForPay не налаштовано',
+        me.payments.iban ? '✓ переказ на IBAN' : '○ переказ на IBAN: немає бази',
         me.payments.monobank ? '✓ monobank' : '○ monobank не налаштовано',
         me.email ? '✓ пошта' : '○ пошта сайту',
       ];
