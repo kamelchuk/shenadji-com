@@ -513,3 +513,10 @@ a.eyebrow{text-decoration:none}
 .pd-canvas{margin-top:1.4rem}
 .paintings-about{max-width:62ch;margin-top:1rem}
 .paintings-about p{margin:0 0 .8rem;max-width:none}
+/* Плашка «Замовити картину під свій запит» */
+.pt-custom{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2.5rem;align-items:center;background:var(--cobalt);color:var(--on-cobalt);border-radius:18px;padding:2.6rem;overflow:hidden}
+.pt-custom .eyebrow{color:var(--rose-soft)}
+.pt-custom h2{color:var(--on-cobalt);font-size:clamp(1.5rem,2.6vw,2.1rem);margin-top:.6rem}
+.pt-custom p{color:var(--on-cobalt-soft);margin:.9rem 0 1.5rem}
+.pt-custom-art img{display:block;width:100%;height:auto}
+@media (max-width:760px){.pt-custom{grid-template-columns:1fr;gap:1.6rem;padding:1.8rem 1.3rem}.pt-custom-art{order:-1}}
